@@ -40,7 +40,7 @@ print(f"Connected to Tempo at block {block_number}")
 
 ## Send a Tempo transaction with Python
 
-These examples use Moderato testnet (`42431`). The script below sends 1 AlphaUSD, a TIP-20 test stablecoin, to a newly generated address. It funds the sender from the testnet [faucet](/docs/quickstart/faucet) first, so any new key works. Create a test key and set `PRIVATE_KEY`:
+These examples use testnet (`42431`). The script below sends 1 AlphaUSD, a TIP-20 test stablecoin, to a newly generated address. It funds the sender from the testnet [faucet](/docs/quickstart/faucet) first, so any new key works. Create a test key and set `PRIVATE_KEY`:
 
 ```bash [Terminal]
 export PRIVATE_KEY=$(python -c "from eth_account import Account; print(Account.create().key.to_0x_hex())")
