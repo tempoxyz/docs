@@ -7,6 +7,7 @@ const env = loadEnv('production', process.cwd(), '')
 for (const key of Object.keys(env)) {
   if (!(key in process.env)) process.env[key] = env[key]
 }
+process.env.DOCS_DEPLOY_TARGET = 'cloudflare'
 const { default: config } = await import('../vocs.config')
 
 await mkdir('dist/cloudflare', { recursive: true })
@@ -24,7 +25,10 @@ const manifest =
         },
       })
     : undefined
-if (manifest) console.log(`Built semantic search index with ${manifest.vectorStore.count} chunks`)
+if (manifest) {
+  const { count, format } = manifest.vectorStore
+  console.log(`Built semantic search index with ${count} chunks (${format})`)
+}
 await writeFile(
   'dist/cloudflare/cloudflare-build.json',
   JSON.stringify({
