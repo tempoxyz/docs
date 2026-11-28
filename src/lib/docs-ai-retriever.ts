@@ -1,11 +1,12 @@
-import { Embedding, Reranker, Retriever } from 'vocs/config'
+import { Embedding, Reranker, Retriever, VectorStore } from 'vocs/config'
 
-export function docsRetriever(endpoint?: string) {
+export function docsRetriever(endpoint?: string, vectorFormat?: VectorStore.Format) {
   return Retriever.local({
     embedding: Embedding.cloudflare(),
     endpoint,
     hybrid: true,
     reranker: Reranker.cloudflare(),
+    vectorStore: VectorStore.static({ format: vectorFormat }),
     sources: [
       { url: 'https://viem.sh/llms.txt', label: 'viem' },
       { url: 'https://wagmi.sh/llms.txt', label: 'wagmi' },

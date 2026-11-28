@@ -249,6 +249,7 @@ export default defineConfig({
             deployEnvironment() === 'production'
               ? 'https://tempo.com/developers/api/search'
               : undefined,
+            process.env.DOCS_DEPLOY_TARGET === 'cloudflare' ? 'int8' : undefined,
           )
         : undefined,
   },
