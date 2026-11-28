@@ -21,10 +21,14 @@ jobs:
       attestations: write
       contents: read
       id-token: write
-    uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@17f31bd87aa328218ba40bf54b04fc7ef3dd457e # 2026-11-27T22-14-34Z-17f31bd8
+    uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@d83b733948486790531e7632a0aa18f107d1fa01
     with:
       artifact-name: tempo-docs
-      build-command: NODE_OPTIONS=--max-old-space-size=6144 pnpm build:cloudflare
+      build-command: |
+        NODE_OPTIONS=--max-old-space-size=6144 pnpm build:cloudflare
+        node -e 'if (!require("./dist/cloudflare/cloudflare-build.json").aiSearch) throw new Error("Vocs semantic search index is missing")'
+      workers-ai-sts-policy: workers-ai-build
+      workers-ai-sts-account: prd
       wrangler-config: wrangler.jsonc
     secrets:
       build-environment: ${{ vars.DOCS_CLOUDFLARE_BUILD_ENV }}

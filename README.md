@@ -67,8 +67,10 @@ check the same assets and API handlers locally.
 
 Set the Vercel production values for `INDEXSUPPLY_API_KEY`,
 `ROUTES_QUOTE_API_KEY`, `SLACK_FEEDBACK_WEBHOOK`, and `ZONE_RPC_BASIC_AUTH`
-as Worker secrets. Semantic search uses `CLOUDFLARE_ACCOUNT_ID` and
-`CLOUDFLARE_API_TOKEN` both at build time and as runtime bindings.
+as Worker secrets. For live semantic search, set `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_API_TOKEN` in the Worker. The GitHub Actions build gets its own
+account ID and short-lived Workers AI token from Cloudflare STS to generate
+the Vocs search index.
 
 The GitHub Actions repository variable `DOCS_CLOUDFLARE_BUILD_ENV` accepts one
 `NAME=value` per line for public build settings. Use it for `VITE_POSTHOG_KEY`,
