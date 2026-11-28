@@ -21,7 +21,7 @@ jobs:
       attestations: write
       contents: read
       id-token: write
-    uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@d83b733948486790531e7632a0aa18f107d1fa01
+    uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@d83b733948486790531e7632a0aa18f107d1fa01 # 2026-11-28T21-46-58Z-d83b7339
     with:
       artifact-name: tempo-docs
       build-command: |
