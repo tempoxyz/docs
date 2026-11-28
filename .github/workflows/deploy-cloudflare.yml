@@ -27,7 +27,7 @@ jobs:
       build-command: NODE_OPTIONS=--max-old-space-size=6144 pnpm build:cloudflare
       wrangler-config: wrangler.jsonc
     secrets:
-      build-environment: ${{ secrets.DOCS_CLOUDFLARE_BUILD_ENV }}
+      build-environment: ${{ vars.DOCS_CLOUDFLARE_BUILD_ENV }}
 
   deploy:
     name: Deploy
