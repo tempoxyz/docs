@@ -1,24 +1,39 @@
-import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { gzipSync } from 'node:zlib'
-import config from '../vocs.config'
+import { loadEnv } from 'vite'
+import { Retriever } from 'vocs/config'
+
+const env = loadEnv('production', process.cwd(), '')
+for (const key of Object.keys(env)) {
+  if (!(key in process.env)) process.env[key] = env[key]
+}
+const { default: config } = await import('../vocs.config')
 
 await mkdir('dist/cloudflare', { recursive: true })
 
-// Vocs already builds the index and emits its server-side manifest. Ship it as
-// a private Worker module, where loading it needs neither disk nor a self-fetch.
-const serverAssets = 'dist/server/assets'
-const manifests = (await readdir(serverAssets)).filter((name) =>
-  /^ai-search-manifest(?:\.json-[\w-]+|-[\w-]+\.json)\.gz$/.test(name),
-)
-if (manifests.length > 1) throw new Error('Expected one Vocs AI search manifest')
+// Build the index after Vite finishes so the external source requests can
+// complete while the build is no longer compiling the site.
+const skipEmbeddings = ['1', 'true'].includes(process.env.VOCS_SKIP_EMBEDDINGS ?? '')
+const manifest =
+  config.ai?.retriever && !skipEmbeddings
+    ? await Retriever.buildIndex(config, {
+        onProgress(progress) {
+          if (progress.type === 'sources:done') {
+            console.log(`Loaded ${progress.pages} external docs for semantic search`)
+          }
+        },
+      })
+    : undefined
+if (manifest) console.log(`Built semantic search index with ${manifest.vectorStore.count} chunks`)
 await writeFile(
   'dist/cloudflare/cloudflare-build.json',
   JSON.stringify({
     redirects: config.redirects ?? [],
-    aiSearch: Boolean(manifests[0]),
+    aiSearch: Boolean(manifest),
     posthog: { key: process.env.VITE_POSTHOG_KEY ?? '', host: process.env.VITE_POSTHOG_HOST ?? '' },
   }),
 )
-const target = 'dist/cloudflare/ai-search.gz'
-if (manifests[0]) await copyFile(`${serverAssets}/${manifests[0]}`, target)
-else await writeFile(target, gzipSync('null'))
+await writeFile(
+  'dist/cloudflare/ai-search.gz',
+  gzipSync(JSON.stringify(manifest ?? null), { level: 9 }),
+)
