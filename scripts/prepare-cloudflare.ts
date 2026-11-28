@@ -8,7 +8,7 @@ await mkdir('dist/cloudflare', { recursive: true })
 // a private Worker module, where loading it needs neither disk nor a self-fetch.
 const serverAssets = 'dist/server/assets'
 const manifests = (await readdir(serverAssets)).filter((name) =>
-  /^ai-search-manifest-.*\.json\.gz$/.test(name),
+  /^ai-search-manifest(?:\.json-[\w-]+|-[\w-]+\.json)\.gz$/.test(name),
 )
 if (manifests.length > 1) throw new Error('Expected one Vocs AI search manifest')
 await writeFile(
