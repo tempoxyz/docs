@@ -1,0 +1,9 @@
+# Permit the API release job to queue a Cloudflare docs build after its health check.
+subject: repo:tempoxyz@211589300/api@1251823703:ref:refs/heads/main
+claim_pattern:
+  event_name: push
+  workflow_ref: tempoxyz/api/\.github/workflows/main\.yml@refs/heads/main
+  job_workflow_ref: tempoxyz/api/\.github/workflows/dispatch-docs\.yml@refs/heads/main
+permissions:
+  actions: write
+max_ttl: 5m
