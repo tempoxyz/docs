@@ -39,7 +39,7 @@ Vocs-powered documentation site for Tempo protocol. Use this guidance when creat
 
 ### Moving, renaming, or removing pages
 
-- Add the redirect in `vocs.config.ts` and mirror it under `/developers` in `vercel.json`; `docs-routing.test.ts` enforces the mirror. Point older redirects at the final destination instead of chaining.
+- Add the redirect in `vocs.config.ts` and mirror it under `/developers` in `edge-routing.json`. `docs-routing.test.ts` enforces the mirror. Point older redirects at the final destination.
 - Repoint inbound links instead of relying on redirects: search `src/pages`, `src/lib/docs-link-cards.ts`, `src/lib/docs-setup.ts`, and `SKILL.md`.
 - Keep linked heading anchors working with `<span id="old-anchor" />` above the renamed heading.
 - Every page needs a sidebar home; `sidebar-coverage.test.ts` fails otherwise. Merge redundant pages into the canonical page and redirect, rather than keeping link-only pages.
@@ -116,7 +116,7 @@ Before finishing docs-only changes, run at least `pnpm check:types` when practic
 - `api/` - Vercel serverless functions, including OG image generation
 - `public/` - static assets
 - `vocs.config.ts` - Vocs config, sidebar, nav, SEO, redirects
-- `vercel.json` - Vercel deployment config
+- `edge-routing.json` - Worker redirects and rewrites
 
 ## Adding or Moving Pages
 

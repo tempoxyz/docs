@@ -11,8 +11,8 @@ import {
   traceRedirects,
 } from './redirect-chains'
 
-const vercelConfig = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), 'vercel.json'), 'utf-8'),
+const edgeRouting = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), 'edge-routing.json'), 'utf-8'),
 ) as { redirects: RedirectRule[] }
 
 async function productionVocsRedirects() {
@@ -51,7 +51,7 @@ function samplePaths(rules: readonly RedirectRule[]) {
 }
 
 describe('redirect chain resolver', () => {
-  it('matches Vercel source patterns', () => {
+  it('matches section and wildcard patterns', () => {
     const { regex } = compileSource('/:section(api|guide)/:path*')
     expect(regex.test('/api')).toBe(true)
     expect(regex.test('/guide/a/b')).toBe(true)
@@ -74,9 +74,9 @@ describe('redirect chain resolver', () => {
 
 describe('production redirects', async () => {
   const vocsRedirects = await productionVocsRedirects()
-  const edgeRedirects = vercelConfig.redirects.filter((redirect) => !redirect.has)
-  const hostRedirects = vercelConfig.redirects.filter((redirect) => redirect.has)
-  // Vercel evaluates vercel.json before the app; Vocs serves its own redirects after it.
+  const edgeRedirects = edgeRouting.redirects.filter((redirect) => !redirect.has)
+  const hostRedirects = edgeRouting.redirects.filter((redirect) => redirect.has)
+  // The Worker evaluates edge rules before Vocs redirects.
   const rules = compileRules([...edgeRedirects, ...vocsRedirects])
   const traces = samplePaths([...edgeRedirects, ...vocsRedirects]).map((start) =>
     traceRedirects({ path: start, rules, canonicalOrigin: canonicalDevelopersOrigin }),
@@ -98,7 +98,7 @@ describe('production redirects', async () => {
     for (const condition of hostConditions) {
       // A host-scoped request sees the unscoped rules too, in file order.
       const applicable = compileRules(
-        vercelConfig.redirects.filter(({ has }) => !has || JSON.stringify(has) === condition),
+        edgeRouting.redirects.filter(({ has }) => !has || JSON.stringify(has) === condition),
       )
       for (const redirect of hostRedirects.filter(({ has }) => JSON.stringify(has) === condition)) {
         for (const start of sampleSourcePaths(redirect.source)) {

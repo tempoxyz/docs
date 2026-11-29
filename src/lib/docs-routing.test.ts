@@ -22,8 +22,8 @@ type VocsRedirect = {
   destination: string
 }
 
-const vercelConfig = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), 'vercel.json'), 'utf-8'),
+const edgeRouting = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), 'edge-routing.json'), 'utf-8'),
 ) as { redirects: Redirect[]; rewrites: Redirect[]; trailingSlash?: boolean }
 
 describe('public assets on the docs deployment host', () => {
@@ -32,13 +32,13 @@ describe('public assets on the docs deployment host', () => {
     ['/developers/images/:path*', '/images/:path*'],
     ['/developers/api/og', '/api/og'],
   ])('serves %s from %s without a cross-host redirect', (source, destination) => {
-    expect(vercelConfig.rewrites).toContainEqual({ source, destination })
-    expect(vercelConfig.redirects.find((redirect) => redirect.source === source)).toBeUndefined()
+    expect(edgeRouting.rewrites).toContainEqual({ source, destination })
+    expect(edgeRouting.redirects.find((redirect) => redirect.source === source)).toBeUndefined()
   })
 })
 
-const redirects = vercelConfig.redirects.filter((redirect) => !redirect.has)
-const hostRedirects = vercelConfig.redirects.filter((redirect) => redirect.has)
+const redirects = edgeRouting.redirects.filter((redirect) => !redirect.has)
+const hostRedirects = edgeRouting.redirects.filter((redirect) => redirect.has)
 const vocsRedirects = vocsConfig.redirects as VocsRedirect[]
 const legacyDocsHosts = ['docs.tempo.xyz', 'mainnet.docs.tempo.xyz', 'next.docs.tempo.xyz']
 const legacySectionPathSource =
@@ -75,13 +75,12 @@ function findHostRedirect(source: string, host: string) {
 }
 
 function findHostRedirectIndex(source: string, host: string) {
-  return vercelConfig.redirects.findIndex(
+  return edgeRouting.redirects.findIndex(
     (redirect) => redirect.source === source && matchesHostCondition(redirect, host),
   )
 }
 
-// Vercel's redirects name the public mount, so a proxied request lands on its final URL in one
-// hop instead of leaving the mount first.
+// Edge redirects use the public mount so proxied requests reach their final URL in one hop.
 function developersProxyDestination(destination: string) {
   if (URL.canParse(destination)) return destination
   return `${canonicalDevelopersOrigin}${destination === '/' ? '' : destination}`
@@ -210,7 +209,7 @@ describe('docs routing redirects', () => {
   })
 
   it('normalizes trailing slashes before static route handling', () => {
-    expect(vercelConfig.trailingSlash).toBe(false)
+    expect(edgeRouting.trailingSlash).toBe(false)
   })
 
   describe('TIP index', () => {
@@ -233,7 +232,7 @@ describe('docs routing redirects', () => {
     })
 
     it('evaluates the exact redirects before legacy docs-host catch-alls', () => {
-      const firstTipRedirect = vercelConfig.redirects.findIndex(
+      const firstTipRedirect = edgeRouting.redirects.findIndex(
         (redirect) => redirect.source === '/developers/docs/protocol/tips' && !redirect.has,
       )
 

@@ -84,7 +84,7 @@ from the tailnet before changing the Tempo web proxy's origin.
 ```mermaid
 flowchart LR
   Legacy["docs.tempo.xyz\nnext.docs.tempo.xyz"] -->|"301"| Canonical["tempo.com/developers"]
-  Canonical -->|"Tempo web proxy"| Edge["Docs Vercel edge"]
+  Canonical -->|"Tempo web proxy"| Edge["Cloudflare docs Worker"]
   Edge -->|"redirects and RSC rewrites"| Vocs["Vocs /docs routes"]
   Vocs --> Pages["Documentation pages"]
 ```
@@ -114,10 +114,10 @@ workflow run for the build and deploy result. Production jobs run only on
 | Surface | Owner | Purpose |
 | --- | --- | --- |
 | `tempo.com/developers/*` | Tempo web | Canonical public mount and proxy to this deployment. |
-| `docs.tempo.xyz` and `next.docs.tempo.xyz` | `vercel.json` | Permanent redirects to the canonical public URL. |
+| `docs.tempo.xyz` and `next.docs.tempo.xyz` | `edge-routing.json` | Permanent redirects to the canonical public URL. |
 | Native `/docs/*` paths | `vocs.config.ts` | Page-level redirects after a request reaches Vocs. |
-| Proxied `/developers/docs/*` paths | `vercel.json` | Compatibility redirects that must run before Vocs. |
-| RSC artifacts | `vercel.json`, Vite, and the docs layout | Normalize the proxy mount until the docs runtime can own `/developers` natively. |
+| Proxied `/developers/docs/*` paths | `edge-routing.json` | Compatibility redirects that must run before Vocs. |
+| RSC artifacts | `edge-routing.json`, Vite, and the docs layout | Normalize the proxy mount until the docs runtime can own `/developers` natively. |
 
 `developers.tempo.xyz` is a proxy origin. Do not add it to the legacy-host redirect matcher: that creates a redirect loop through Tempo web.
 
@@ -127,12 +127,12 @@ workflow run for the build and deploy result. Production jobs run only on
 - Native and proxied forms of a removed docs page both remain supported. Production Vocs redirects must use the canonical absolute destination so a proxy-relative `Location` cannot escape `/developers`.
 - Preserve path parameters and query strings unless a route intentionally maps to one replacement page.
 - Keep API compatibility routes exact. A broad `/api/:path*` redirect would shadow real handlers such as `/api/og` and `/api/feedback`.
-- Keep Vercel's `trailingSlash: false` and Vocs' `trailingSlashRedirect: false` paired. Changing only one can reintroduce the `/developers/docs` loop.
+- Keep Vocs' `trailingSlashRedirect: false` to preserve the `/developers/docs` redirect.
 
 ### Move or remove a docs page
 
-1. Add the native redirect in `vocs.config.ts`. For a proxied legacy route, add it to [`src/lib/docs-routing.ts`](./src/lib/docs-routing.ts) so the Vercel mirror, tests, and smoke check share the contract.
-2. Add the matching `/developers/docs/...` Vercel redirect when the page is publicly available through the proxy mount.
+1. Add the native redirect in `vocs.config.ts`. For a proxied legacy route, add it to [`src/lib/docs-routing.ts`](./src/lib/docs-routing.ts) so the edge routing tests and smoke check share the contract.
+2. Add the matching `/developers/docs/...` redirect to `edge-routing.json` when the page is publicly available through the proxy mount.
 3. Run `pnpm test`, `pnpm check:types`, and `pnpm test:routing:smoke` against a deployment. The smoke command requires `DOCS_ROUTING_SMOKE_CANONICAL_ORIGIN` and `DOCS_ROUTING_SMOKE_LEGACY_ORIGIN`.
 4. For proxy or canonical URL changes, coordinate the Tempo web deployment first. Verify the public canonical URL before enabling legacy-host redirects.
 

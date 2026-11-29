@@ -95,7 +95,7 @@ function developersProxyBasePath(): Plugin {
       // tempo.com (and the legacy tempo.xyz host) strips /developers before requests reach Waku,
       // so the server routes at root. Prerendered HTML is read at the public mount, so its links
       // carry /developers; the browser picks the mount from the host it runs on. The deployment
-      // host redirects /developers/* to its root (vercel.json).
+      // host uses edge-routing.json to resolve requests at the /developers mount.
       const basePath = {
         client:
           "(['tempo.com', 'tempo.xyz'].includes(window.location.hostname) ? '/developers/' : '/')",
