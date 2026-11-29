@@ -1,12 +1,11 @@
 import { compile, match } from 'path-to-regexp'
 import build from '../dist/cloudflare/cloudflare-build.json'
+import edgeRouting from '../edge-routing.json'
 import * as Redirects from '../node_modules/vocs/dist/internal/redirects.js'
-import config from '../vercel.json'
 
 function createRoute(source: string, destination: string) {
   const matches = match(source)
-  // Vercel accepts destination parameters inside absolute URLs and fragments.
-  // Compile only the path/query/fragment after the fixed origin.
+  // Interpolate destination parameters in the path, query, and fragment after the fixed origin.
   const origin = destination.match(/^https:\/\/[^/]+/)?.[0] ?? ''
   const template = destination.slice(origin.length)
   const interpolate = /:\w+/.test(template)
@@ -19,12 +18,14 @@ function createRoute(source: string, destination: string) {
   }
 }
 
-const redirects = config.redirects.map(({ source, destination, permanent, has }) => ({
+const redirects = edgeRouting.redirects.map(({ source, destination, permanent, has }) => ({
   route: createRoute(source, destination),
   status: permanent ? 308 : 307,
   hosts: has?.map(({ value }) => (value.startsWith('^') ? new RegExp(value) : value)),
 }))
-const rewrites = config.rewrites.map(({ source, destination }) => createRoute(source, destination))
+const rewrites = edgeRouting.rewrites.map(({ source, destination }) =>
+  createRoute(source, destination),
+)
 
 function withQuery(destination: string, source: URL) {
   const location = Redirects.appendSearch(destination, source.search)

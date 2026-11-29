@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import vocsConfig from '../../vocs.config'
 import { blogMigrationRedirects, engineeringBlogUrl, migratedBlogSlugs } from './blog-migration'
 
-const vercel = JSON.parse(fs.readFileSync('vercel.json', 'utf8')) as {
+const edgeRouting = JSON.parse(fs.readFileSync('edge-routing.json', 'utf8')) as {
   redirects: { source: string; destination: string; permanent: boolean; has?: unknown[] }[]
   rewrites: { source: string; destination: string }[]
 }
@@ -20,12 +20,14 @@ describe('engineering blog retirement', () => {
   )('redirects $source directly to $destination in both mounts', (route) => {
     expect(vocsConfig.redirects).toContainEqual({ ...route, status: 301 })
     for (const prefix of ['', '/developers']) {
-      const matches = vercel.redirects.filter(({ source }) => source === `${prefix}${route.source}`)
+      const matches = edgeRouting.redirects.filter(
+        ({ source }) => source === `${prefix}${route.source}`,
+      )
       expect(matches).toEqual([
         { source: `${prefix}${route.source}`, destination: route.destination, permanent: true },
       ])
-      const index = vercel.redirects.indexOf(matches[0])
-      const firstHostRedirect = vercel.redirects.findIndex(({ has }) => has?.length)
+      const index = edgeRouting.redirects.indexOf(matches[0])
+      const firstHostRedirect = edgeRouting.redirects.findIndex(({ has }) => has?.length)
       expect(index).toBeLessThan(firstHostRedirect)
       expect(new URL(route.destination).origin).toBe('https://tempo.com')
       expect(new URL(route.destination).pathname).not.toMatch(/^\/developers(?:\/|$)/)
@@ -36,8 +38,8 @@ describe('engineering blog retirement', () => {
   })
 
   it('keeps incoming category and tracking query parameters available to the website', () => {
-    // Vercel retains incoming query keys unless the destination sets that key.
-    // The website accepts the source category slugs, so do not overwrite category.
+    // The Worker preserves incoming query keys unless the destination sets them.
+    // Preserve category so the website receives the original category slug.
     for (const source of ['/blog', '/blog/']) {
       const route = blogMigrationRedirects.find((redirect) => redirect.source === source)
       expect(route?.destination).toBe(engineeringBlogUrl)
@@ -85,16 +87,18 @@ describe('engineering blog retirement', () => {
     for (const asset of assets) {
       for (const prefix of ['', '/developers']) {
         expect(
-          vercel.redirects.some(({ source, has }) => !has && source === `${prefix}/blog/${asset}`),
+          edgeRouting.redirects.some(
+            ({ source, has }) => !has && source === `${prefix}/blog/${asset}`,
+          ),
         ).toBe(false)
       }
     }
     expect(
-      vercel.redirects
+      edgeRouting.redirects
         .filter(({ source }) => /^\/(?:developers\/)?blog/.test(source))
         .every(({ source }) => !source.includes(':') && !source.includes('*')),
     ).toBe(true)
-    expect(vercel.rewrites).toContainEqual({
+    expect(edgeRouting.rewrites).toContainEqual({
       source: '/developers/blog/:path*',
       destination: '/blog/:path*',
     })
