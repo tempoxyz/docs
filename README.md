@@ -89,6 +89,26 @@ flowchart LR
   Vocs --> Pages["Documentation pages"]
 ```
 
+#### Dispatch a deploy by webhook
+
+Send an authenticated POST to GitHub's workflow dispatch endpoint to rebuild
+the docs after an API release. Use a GitHub App installation token with
+`Actions: write` on `tempoxyz/docs`.
+
+```bash
+curl --fail-with-body --silent --show-error --request POST \
+  --header 'Accept: application/vnd.github+json' \
+  --header "Authorization: Bearer ${DOCS_DISPATCH_TOKEN}" \
+  --header 'Content-Type: application/json' \
+  --header 'X-GitHub-Api-Version: 2026-03-10' \
+  --data '{"ref":"main","inputs":{"source":"api-release"}}' \
+  https://api.github.com/repos/tempoxyz/docs/actions/workflows/deploy-cloudflare.yml/dispatches
+```
+
+GitHub labels the run `Deploy Cloudflare Docs (API release)`. Check the
+workflow run for the build and deploy result. Production jobs run only on
+`main`.
+
 ### Routing ownership
 
 | Surface | Owner | Purpose |

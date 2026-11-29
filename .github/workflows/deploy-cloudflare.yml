@@ -1,9 +1,18 @@
 name: Deploy Cloudflare Docs
+run-name: ${{ inputs.source == 'api-release' && 'Deploy Cloudflare Docs (API release)' || '' }}
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      source:
+        description: What triggered the deploy
+        type: choice
+        options:
+          - manual
+          - api-release
+        default: manual
 
 permissions: {}
 
