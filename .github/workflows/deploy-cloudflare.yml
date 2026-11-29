@@ -54,7 +54,7 @@ jobs:
         uses: tempoxyz/gh-actions/actions/secure-runner@35019557465e3c38ee3468be171771fd73577584 # 2026-10-20T06-22-38Z-35019557
 
       - name: Deploy Worker
-        uses: tempoxyz/gh-actions/actions/cloudflare-deploy-broker@17f31bd87aa328218ba40bf54b04fc7ef3dd457e # 2026-11-27T22-14-34Z-17f31bd8
+        uses: tempoxyz/gh-actions/actions/cloudflare-deploy-broker@3b48f6372c71d89bb4f9b581ba523f9537dc56eb # 2026-11-29T00-40-38Z-3b48f637
         with:
           deployment-id: tempo-docs
           artifact-id: ${{ needs.build.outputs.artifact-id }}
