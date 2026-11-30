@@ -36,7 +36,7 @@ The default covers every transaction the account pays the fee for. That includes
 
 Its final fallback tries pathUSD, then OUSD. OUSD is tried only when pathUSD cannot cover the maximum fee. This fallback does not override an explicit token, a stored preference, or a token inferred from the transaction.
 
-In the code, `account` is a funded configurable account from [Create an account](/docs/accounts/create#create-an-account-from-a-signing-key). Configurable accounts run on testnet until T14 reaches mainnet. `client.ts` connects to [testnet](/docs/accounts/create#connect-to-testnet). The examples pay fees in its faucet's test stablecoins. A single-key account on mainnet or testnet sets and overrides its fee token the same way, with that network's stablecoins.
+In the code, `account` is a funded configurable account from [Create an account](/docs/accounts/create#create-an-account-from-a-signing-key). `client.ts` connects to [testnet](/docs/accounts/create#connect-to-testnet). The examples pay fees in its faucet's test stablecoins. Either kind of account on mainnet or testnet sets and overrides its fee token the same way, with that network's stablecoins.
 
 ::::code-group
 
