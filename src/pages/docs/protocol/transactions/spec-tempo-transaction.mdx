@@ -677,8 +677,8 @@ When a limited Access Key attempts to call any mutable keychain function:
 The protocol tracks and enforces spending limits for TIP20 token transfers:
 
 **Scope:** Direct TIP-20 transfers and approval increases are tracked, along with account-paid fees and token pulls by approved protocol precompiles. T12 additionally tracks `burnAt` when burning the transaction originator's tokens.
-- Spending limits only apply when `msg.sender == tx.origin` (direct EOA calls)
-- When a contract makes transfers on behalf of the user, spending limits do NOT apply (e.g., `transferFrom()`)
+- For ordinary direct TIP-20 transfers and approval increases, limits apply when `msg.sender == tx.origin`.
+- A contract's ordinary `transferFrom()` call does not charge the user's spending limit; this exception does not cover the protocol paths listed above.
 - Native value transfers are unsupported: every Tempo call MUST have `value = 0`
 - NFT transfers are NOT limited
 - Other asset types are NOT limited
