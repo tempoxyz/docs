@@ -2,6 +2,26 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/resources",
+      "destination": "https://tempo.com/developers/docs/resources/guides",
+      "permanent": true
+    },
+    {
+      "source": "/developers/resources",
+      "destination": "https://tempo.com/developers/docs/resources/guides",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources",
+      "destination": "https://tempo.com/developers/docs/resources/guides",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources",
+      "destination": "https://tempo.com/developers/docs/resources/guides",
+      "permanent": true
+    },
+    {
       "source": "/blog",
       "destination": "https://tempo.com/blog/?channel=engineering",
       "permanent": true
