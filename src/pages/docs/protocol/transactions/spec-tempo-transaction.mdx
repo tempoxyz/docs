@@ -322,7 +322,7 @@ The Tempo Transaction Type (0x76) supports **gas sponsorship** where a third par
 For computing the transaction hash that the sender signs:
 
 * Fields are preceded by transaction type byte `0x76`
-* Field 11 (`fee_token`) is encoded as empty string (`0x80`) **if and only if** `fee_payer_signature` is present. This allows the fee payer to specify the fee token.
+* If `fee_payer_signature` is present, field 11 (`fee_token`) is forced to the empty string (`0x80`), allowing the fee payer to specify the fee token. Otherwise, encode the selected token address, or `0x80` when no token is selected.
 * Field 12 (`fee_payer_signature`) is encoded as:
   - Single byte `0x00` if fee payer signature will be present (placeholder)
   - Empty string `0x80` if no fee payer
