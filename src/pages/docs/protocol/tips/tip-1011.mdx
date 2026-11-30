@@ -312,7 +312,7 @@ On each spend attempt for `(account, key, token)`:
 2. MUST set `remainingInPeriod = newLimit`.
 3. MUST NOT change `period`.
 4. MUST NOT change `periodEnd`.
-5. Therefore changing `period` requires re-authorizing the key (or removing and recreating that token limit entry).
+5. An existing key-token limit's `period` cannot be changed. To use a different period, authorize a new access key with a different `keyId`.
 
 #### Call Validation Logic
 
