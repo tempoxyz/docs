@@ -318,7 +318,7 @@ Concretely, for any TIP-20 entrypoint covered by TIP-1022:
 1. Compute `effectiveRecipient = resolveRecipient(to)`.
 2. Apply the existing sender / recipient / mint-recipient authorization rules to `effectiveRecipient`, not the literal virtual address.
 
-This preserves view/execution symmetry with the TIP-20 authorization path defined by TIP-1015: any internal TIP-20 helper such as `isTransferAuthorized(from, to)` MUST evaluate recipient authorization against the resolved master address when `to` is virtual.
+Internal TIP-20 authorization helpers evaluate the supplied address without resolving it. Transfer and mint entrypoints MUST pass the resolved recipient to the TIP-1015 authorization checks.
 
 `balanceOf(virtualAddress)` remains literal and MUST continue to return 0.
 
