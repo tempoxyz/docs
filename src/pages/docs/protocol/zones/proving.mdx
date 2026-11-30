@@ -22,7 +22,7 @@ The Zones Solidity reference verifier still returns `true` without checking exec
 
 During rollout, T13 also accepts the `NoProof` mode. This mode keeps the quorum and continuity checks but skips attestation. A later upgrade removes it. Before relying on execution-proof enforcement, check the network's active hardfork, verifier, and approved enclave measurements.
 
-The sequencer implementation can be configured to wait for a Nitro-attested batch before submitting it. This node-side requirement is separate from onchain enforcement. Forced exits remain unfinished. Withdrawal settlement depends on the operator continuing to process and submit batches.
+The sequencer can be configured to request Nitro attestations, but prover failures can fall back to `NoProof` submission during the T13 rollout. Enabling the prover does not enforce proof-only settlement. Forced exits remain unfinished. Withdrawal settlement depends on the operator continuing to process and submit batches.
 
 ## Batch Submission
 
@@ -112,7 +112,7 @@ The SPF requires each batch to end at a full block's withdrawal finalization bou
 
 ### Validation Deployment Modes
 
-On a sequencer, `--sequencer.enable-prover` requires a prover address for the active Tempo hardfork, currently `--sequencer.prover-address T13=HOST:PORT`. The sequencer waits for the remote prover's successful batch result and nonempty Nitro attestation before submission. It collects the settlement certificate in parallel.
+On a sequencer, `--sequencer.enable-prover` requires a prover address for the active Tempo hardfork, currently `--sequencer.prover-address T13=HOST:PORT`. The sequencer normally waits for the remote prover's successful batch result and nonempty Nitro attestation before submission, collecting the settlement certificate in parallel. If the prover attempt fails, it can instead submit empty proof bytes with a fresh `NoProof` quorum certificate. A prover-hardfork change aborts the attempt rather than falling back.
 
 `--sequencer.enable-prover` requires a sequencer and is rejected on `rpc_only` followers. The unconfigured sequencer compatibility path submits empty proof bytes. It can't satisfy an enforcing verifier.
 
