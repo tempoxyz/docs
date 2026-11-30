@@ -294,6 +294,8 @@ Existing nonce streams and new nonce streams have different costs. New streams c
    - WebAuthn: Parse clientDataJSON, verify challenge and type, then P256 verify
    - Keychain: Verify inner signature, then validate access key authorization via AccountKeychain precompile
 
+P256 and WebAuthn ECDSA signatures MUST use low-s form: `0 < s <= floor(n / 2)`, where `n` is the P256 curve order.
+
 Optional `valid_before`, `valid_after`, and key-authorization `expiry` values MUST be nonzero when present. JSON-RPC requests with an explicit zero timestamp MUST be rejected during deserialization. An absent transaction bound is unconstrained on that side; an absent key expiry means non-expiring. The transaction timestamp MUST be strictly less than `valid_before` and greater than or equal to `valid_after` when those bounds are present.
 
 #### Nonce Validation
