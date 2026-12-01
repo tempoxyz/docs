@@ -244,16 +244,17 @@ export function routeTestRequest(route: TestRoute, input: RouteInput) {
 
 /**
  * Up to `limit` routes the demo can run, offered as one-click starts: Base USDC to Tempo USDC.e
- * first, then Solana USDC to Tempo OUSD, then other routes into Tempo, one per source network
- * where possible.
+ * first, then Solana USDC and Ethereum USDC to Tempo OUSD, then other routes into Tempo, one per
+ * source network where possible.
  */
 export function quickRoutes(routes: TestRoute[], limit = 3) {
   const rank = (route: TestRoute) => {
-    if (!isTempo(route.destinationChain.id)) return 3
-    if (route.sourceToken.symbol !== 'USDC') return 2
+    if (!isTempo(route.destinationChain.id)) return 4
+    if (route.sourceToken.symbol !== 'USDC') return 3
     const [source, destination] = [route.sourceChain.id, route.destinationToken.symbol]
     if (source === 'eip155:8453' && destination === 'USDC.e') return 0
-    return source.startsWith('solana:') && destination === 'OUSD' ? 1 : 2
+    if (source.startsWith('solana:') && destination === 'OUSD') return 1
+    return source === 'eip155:1' && destination === 'OUSD' ? 2 : 3
   }
   const ranked = routes
     .filter((route) => demoMethods(route).length > 0)
