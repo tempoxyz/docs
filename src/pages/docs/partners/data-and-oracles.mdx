@@ -136,4 +136,8 @@ Get started with the [SQD docs](https://docs.sqd.ai/) and deploy indexers via [S
 
 Use [Zerion](https://zerion.io/api) for token balances and transaction history. Its [chain coverage matrix](https://zerion.io/api/chains) lists these products for Tempo, with DeFi and NFT data unavailable. Filter wallet requests with `filter[chain_ids]=tempo`; that API identifier differs from the numeric EVM chain ID.
 
-Create an API key in the [Zerion dashboard](https://dashboard.zerion.io/) and follow its [authentication](https://developers.zerion.io/authentication) and [pagination](https://developers.zerion.io/pagination-and-filtering) instructions.
+Create an API key in the [Zerion dashboard](https://dashboard.zerion.io/) and follow its [authentication](https://developers.zerion.io/authentication) and [pagination](https://developers.zerion.io/pagination-and-filtering) instructions. Use [Zerion webhooks](https://developers.zerion.io/webhooks) to receive new transactions to watched Tempo addresses.
+
+To skip the API key, pay per request in stablecoins on Tempo with [Zerion's MPP support](https://developers.zerion.io/build-with-ai/mpp).
+
+Zerion also offers a [self-custodial wallet](/docs/partners/wallets#zerion) with Tempo portfolio tracking.
