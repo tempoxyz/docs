@@ -5,6 +5,7 @@ import {
   directorySchema,
   linkedRoute,
   quickRoutes,
+  quoteFee,
   routeChoices,
   routeDemoHref,
   routeQuoteRequest,
@@ -189,6 +190,28 @@ describe('route test requests', () => {
       guaranteed: 0n,
       covered: 0n,
     })
+  })
+  it('shows no fee for a 1:1 quote and one fee line otherwise', () => {
+    const eth = (formatted: string) => ({
+      amount: { baseUnits: '1', decimals: 18, formatted },
+      token: { symbol: 'ETH' },
+    })
+    const usdc = { amount: { formatted: '0.02801' }, token: { symbol: 'USDC' } }
+    // A subsidized transfer quote still lists the provider's fee, but the recipient gets 1:1.
+    expect(quoteFee({ subsidize: true, fees: [usdc] })).toBeUndefined()
+    expect(quoteFee({ subsidize: true, fees: [] })).toBeUndefined()
+    expect(quoteFee({ subsidize: false, fees: [usdc] })).toBe('0.02801 USDC')
+    expect(quoteFee({ fees: [] })).toBe('None')
+    expect(quoteFee({})).toBe('None')
+    // Several fees add up into the one line, per token.
+    expect(quoteFee({ fees: [eth('0.0001'), eth('0.0000006'), usdc] })).toBe(
+      '0.0001006 ETH + 0.02801 USDC',
+    )
+    expect(
+      quoteFee({
+        fees: [{ amount: { baseUnits: '1500000', decimals: 6 }, token: { symbol: 'USDC' } }],
+      }),
+    ).toBe('1.5 USDC')
   })
   it('offers wallet transfers for EVM, Tron, and Stellar sources, and deposits everywhere', () => {
     expect(demoMethods(route)).toEqual(['transfer', 'depositAddress'])

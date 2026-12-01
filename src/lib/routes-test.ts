@@ -106,6 +106,40 @@ export function subsidizedDelivery(data: Record<string, unknown>, decimals: numb
   }
 }
 
+type QuoteFee = {
+  amount?: { baseUnits?: string; decimals?: number; formatted?: string }
+  token?: { symbol?: string }
+}
+const feeDigits = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 4 })
+const feeValue = ({ baseUnits, decimals, formatted }: NonNullable<QuoteFee['amount']>) =>
+  formatted !== undefined
+    ? Number(formatted)
+    : baseUnits !== undefined && decimals !== undefined
+      ? Number(baseUnits) / 10 ** decimals
+      : undefined
+
+/**
+ * The quote's one fee line. A subsidized quote delivers 1:1, so it shows none, even when a transfer
+ * quote lists the provider's fee. Otherwise the fees add up per token, such as `0.0001006 ETH`.
+ */
+export function quoteFee(data: Record<string, unknown>) {
+  if (data.subsidize === true) return undefined
+  const fees = Array.isArray(data.fees) ? (data.fees as QuoteFee[]) : []
+  const totals = new Map<string, number | undefined>()
+  for (const fee of fees) {
+    const symbol = fee.token?.symbol ?? ''
+    const value = fee.amount ? feeValue(fee.amount) : undefined
+    const total = totals.has(symbol) ? totals.get(symbol) : 0
+    totals.set(symbol, total === undefined || value === undefined ? undefined : total + value)
+  }
+  if (totals.size === 0) return 'None'
+  return [...totals]
+    .map(([symbol, total]) =>
+      [total === undefined ? '—' : feeDigits.format(total), symbol].filter(Boolean).join(' '),
+    )
+    .join(' + ')
+}
+
 export function toBaseUnits(amount: string, decimals: number): string {
   if (!/^\d+(\.\d+)?$/.test(amount)) throw new Error('Enter a positive decimal amount.')
   const [whole, fraction = ''] = amount.split('.')

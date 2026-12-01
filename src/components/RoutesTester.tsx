@@ -56,6 +56,7 @@ import {
   demoMethods,
   linkedRoute,
   quickRoutes,
+  quoteFee,
   type RoutePick,
   routeChoices,
   routeQuoteRequest,
@@ -417,8 +418,6 @@ function RouteLifecycle({
   // Why the open quote lacks 1:1 delivery, when the API refused it.
   const [subsidyNotice, setSubsidyNotice] = useState('')
   const [quote, setQuote] = useState<ApiResult>()
-  // Without a key, a 1:1 quote is the docs demo organization's preview, not the reader's terms.
-  const [quoteKeyed, setQuoteKeyed] = useState(false)
   const [created, setCreated] = useState<ApiResult>()
   const [hashes, setHashes] = useState<string[]>([])
   const [confirmedCalls, setConfirmedCalls] = useState(0)
@@ -745,7 +744,6 @@ function RouteLifecycle({
         result = await unsubsidizedQuote()
       }
       setQuote(result)
-      setQuoteKeyed(!!apiKey.trim())
       quoteReady.current = true
     })
   // Adding or removing a key changes the price list, so an open quote is priced again.
@@ -1422,12 +1420,6 @@ function RouteLifecycle({
                   {subsidyNotice}
                 </p>
               )}
-              {!quoteKeyed && subsidizedTerms && (
-                <p {...cx(stepBody(), noteStyle())}>
-                  1:1 delivery preview from the docs demo organization. Creating a 1:1 route needs
-                  subsidy approval for your organization.
-                </p>
-              )}
             </>
           ) : (
             <div {...stepForm()}>
@@ -1835,10 +1827,7 @@ function usePolling(
   }, [enabled, intervalMs, maxRuns])
 }
 
-type Fee = { amount?: { formatted?: string }; token?: { symbol?: string } }
-const feeDigits = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 4 })
-
-/** The quote as a receipt: what is sent, what arrives, and the fees the API lists. */
+/** The quote as a receipt: what is sent, what arrives, and any fee when it isn't 1:1. */
 function QuoteSummary({ data, route }: { data: Record<string, unknown>; route: TestRoute }) {
   const subsidized = data.subsidize === true
   const { decimals, symbol } = route.destinationToken
@@ -1846,7 +1835,7 @@ function QuoteSummary({ data, route }: { data: Record<string, unknown>; route: T
   const received = delivery
     ? formatUnits(delivery.guaranteed, decimals)
     : quantity(data.destinationAmount)
-  const fees = Array.isArray(data.fees) ? (data.fees as Fee[]) : []
+  const fee = quoteFee(data)
   return (
     <dl {...quoteSummary()}>
       <Row label="You send">
@@ -1855,21 +1844,7 @@ function QuoteSummary({ data, route }: { data: Record<string, unknown>; route: T
       <Row label="Recipient gets">
         {received} {symbol}
       </Row>
-      {delivery && delivery.covered > 0n && (
-        <Row label="Covered by Tempo">
-          {formatUnits(delivery.covered, decimals)} {symbol}
-        </Row>
-      )}
-      {fees.length === 0 ? (
-        <Row label="Fees">None</Row>
-      ) : (
-        fees.map((fee, index) => (
-          <Row key={`${fee.token?.symbol}-${index}`} label="Fee">
-            {fee.amount?.formatted ? feeDigits.format(Number(fee.amount.formatted)) : '—'}{' '}
-            {fee.token?.symbol}
-          </Row>
-        ))
-      )}
+      {fee && <Row label="Fee">{fee}</Row>}
     </dl>
   )
 }
