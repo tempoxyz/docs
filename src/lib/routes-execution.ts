@@ -39,6 +39,8 @@ const docsKeyGuides: Record<string, string> = {
 const reloadToRestart = 'Reload the page to start a new test.'
 const notFound = 'Not found for this key’s project. Use the key that created it.'
 /** Demo guidance for Routes error codes whose API message does not say what to do next. */
+/** Guides that only say to retry, which an error's own details explain better. */
+const retryGuides = new Set(['deposit_address_not_available', 'quote_not_available'])
 const errorGuides: Record<string, string> = {
   api_key_missing: 'Add your project API key to continue.',
   api_key_invalid: 'The API key was rejected. Check your project API key.',
@@ -101,8 +103,9 @@ export class RoutesApiError extends Error {
     const text =
       (docsKey && code && docsKeyGuides[code]) ||
       subsidy ||
-      // The API's details name the refused field (such as an unapproved sender), so they beat the generic guide.
-      (code && !details && errorGuides[code]) ||
+      // Details name the refused field (such as an unapproved sender), so they replace guides that only say retry.
+      // The docs demo key's refusals aren't the reader's, so its requests keep the guide.
+      (code && !(details && !docsKey && retryGuides.has(code)) && errorGuides[code]) ||
       (error?.message ? `${error.message}${details ? ` ${details}.` : ''}` : undefined) ||
       (result.status >= 500
         ? 'The Routes API could not complete this request. Try again shortly.'

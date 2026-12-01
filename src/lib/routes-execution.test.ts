@@ -343,6 +343,21 @@ it('explains every kind of API failure with its code and request ID', () => {
   ).toBe(
     'No route is available for this request. The sender is not authorized for this route. (quote_not_available · request r2)',
   )
+  // Details never displace a guide with a next step, and the docs demo key's refusals keep the guide.
+  expect(
+    message(409, {
+      error: { code: 'source_transaction_pending', message: 'x', details: [{ message: 'y' }] },
+    }),
+  ).toBe(message(409, { error: { code: 'source_transaction_pending', message: 'x' } }))
+  expect(
+    new RoutesApiError(
+      {
+        status: 404,
+        data: { error: { code: 'quote_not_available', message: 'x', details: [{ message: 'y' }] } },
+      },
+      { docsKey: true },
+    ).message,
+  ).toContain('No quote is available for this route right now.')
   expect(message(503, { error: { code: 'subsidy_inventory_unavailable', message: 'x' } })).toBe(
     'Subsidized delivery is temporarily unavailable. (subsidy_inventory_unavailable)',
   )
