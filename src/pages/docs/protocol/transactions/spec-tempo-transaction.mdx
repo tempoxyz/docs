@@ -402,6 +402,7 @@ fee_payer_hash = keccak256(0x78 || rlp([  // Note: 0x78 magic byte
    - Use the specific fee token
 3. **Domain Separation**: Different magic bytes (`0x76` vs `0x78`) prevent signature reuse attacks between sender and fee payer roles
 4. **Deterministic Fee Payer**: The fee payer address is statically recoverable from the transaction via secp256k1 signature recovery
+5. **Independent Signatures**: Neither hash includes the other party's signature. Once the transaction fields are final, the sender and fee payer can sign in parallel.
 
 #### Validation Rules
 

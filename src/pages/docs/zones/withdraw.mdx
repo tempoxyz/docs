@@ -39,7 +39,7 @@ A callback is a contract call on Tempo that runs with the withdrawal, such as a 
 
 #### Calculate Withdrawal Fees
 
-Read `calculateWithdrawalFee(gasLimit)` from the deployed outbox. `gasLimit` is the gas you reserve for a callback, and `0` for a plain withdrawal. Reserve this fee and the Zone transaction fee on top of the amount withdrawn. The [withdrawal fee rules](/docs/protocol/zones/execution#withdrawal-fees) define the calculation.
+Read `calculateWithdrawalFee(gasLimit)` from the deployed outbox. `gasLimit` is the gas you reserve for a callback, and `0` for a plain withdrawal. Reserve this fee and the Zone transaction fee on top of the amount withdrawn. The [withdrawal fee rules](/docs/protocol/zones/execution#withdrawal-fees) define the calculation. Read the fee before each withdrawal, because the Zone RPC doesn't expose the event that announces [a rate change](/docs/protocol/zones/execution#fee-changes).
 
 <span id="submit-through-the-zone-outbox" />
 <span id="request-a-withdrawal" />
