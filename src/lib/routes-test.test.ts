@@ -260,6 +260,21 @@ describe('quickRoutes', () => {
     ]
     expect(quickRoutes(routes).map((r) => r.id)).toEqual(['base', 'eth-usdt', 'arb'])
   })
+  it('puts Solana USDC, then Ethereum USDC, to Tempo OUSD after Base', () => {
+    const ousd = (id: string, source: string) => ({
+      ...make(id, source, 'eip155:4217'),
+      destinationToken: { tokenKey: 'eip155:4217/erc20:ousd', symbol: 'OUSD', decimals: 6 },
+    })
+    const routes = [
+      make('eth-usdt', 'eip155:1', 'eip155:4217', 'USDT'),
+      make('op', 'eip155:10', 'eip155:4217'),
+      make('base', 'eip155:8453', 'eip155:4217'),
+      make('solana-usdce', 'solana:mainnet', 'eip155:4217'),
+      ousd('solana-ousd', 'solana:mainnet'),
+      ousd('eth-ousd', 'eip155:1'),
+    ]
+    expect(quickRoutes(routes).map((r) => r.id)).toEqual(['base', 'solana-ousd', 'eth-ousd'])
+  })
   it('skips routes the demo cannot run and fills from the rest of the directory', () => {
     const solanaTransferOnly = {
       ...make('solana', 'solana:mainnet', 'eip155:4217'),
