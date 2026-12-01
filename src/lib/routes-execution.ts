@@ -101,7 +101,8 @@ export class RoutesApiError extends Error {
     const text =
       (docsKey && code && docsKeyGuides[code]) ||
       subsidy ||
-      (code && errorGuides[code]) ||
+      // The API's details name the refused field (such as an unapproved sender), so they beat the generic guide.
+      (code && !details && errorGuides[code]) ||
       (error?.message ? `${error.message}${details ? ` ${details}.` : ''}` : undefined) ||
       (result.status >= 500
         ? 'The Routes API could not complete this request. Try again shortly.'

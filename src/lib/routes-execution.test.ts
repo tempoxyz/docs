@@ -331,6 +331,18 @@ it('explains every kind of API failure with its code and request ID', () => {
   expect(message(404, { error: { code: 'quote_not_available', message: 'x' } })).toContain(
     'No quote is available for this route right now.',
   )
+  expect(
+    message(404, {
+      error: {
+        code: 'quote_not_available',
+        message: 'No route is available for this request.',
+        details: [{ message: 'The sender is not authorized for this route', path: ['sender'] }],
+      },
+      requestId: 'r2',
+    }),
+  ).toBe(
+    'No route is available for this request. The sender is not authorized for this route. (quote_not_available · request r2)',
+  )
   expect(message(503, { error: { code: 'subsidy_inventory_unavailable', message: 'x' } })).toBe(
     'Subsidized delivery is temporarily unavailable. (subsidy_inventory_unavailable)',
   )
