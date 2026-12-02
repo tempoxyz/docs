@@ -42,3 +42,6 @@ lighthouse-*.json
 playwright-report/
 test-results/
 .zed
+
+# Upgrade checks
+upgrade-checks-result.json
