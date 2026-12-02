@@ -106,6 +106,73 @@ export function subsidizedDelivery(data: Record<string, unknown>, decimals: numb
   }
 }
 
+type QuoteFee = {
+  amount?: { baseUnits?: string; decimals?: number; formatted?: string }
+  token?: { symbol?: string }
+}
+const feeDigits = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 4 })
+const feeValue = ({ baseUnits, decimals, formatted }: NonNullable<QuoteFee['amount']>) =>
+  formatted !== undefined
+    ? Number(formatted)
+    : baseUnits !== undefined && decimals !== undefined
+      ? Number(baseUnits) / 10 ** decimals
+      : undefined
+
+type Amount = { baseUnits?: string; decimals?: number; currency?: string }
+const exact = (units: bigint, decimals: number) => {
+  const digits = units.toString().padStart(decimals + 1, '0')
+  const fraction = digits.slice(digits.length - decimals).replace(/0+$/, '')
+  return fraction
+    ? `${digits.slice(0, digits.length - decimals)}.${fraction}`
+    : digits.slice(0, -decimals || undefined)
+}
+
+/**
+ * The quote's one fee line. A subsidized quote delivers 1:1, so it shows none. Otherwise the fee is
+ * the whole gap between what is sent and what arrives, so the lines add up: the API's `fees` list
+ * leaves out deductions already taken from `destinationAmount`, such as conversion. Routes between
+ * currencies have no such gap, so they show the listed fees instead.
+ */
+export function quoteFee(data: Record<string, unknown>, sourceSymbol?: string) {
+  if (data.subsidize === true) return undefined
+  const sent = (data.sourceAmount ?? {}) as Amount
+  const received = (data.destinationAmount ?? {}) as Amount
+  if (
+    sent.baseUnits &&
+    received.baseUnits &&
+    sent.decimals !== undefined &&
+    received.decimals !== undefined &&
+    sent.currency &&
+    sent.currency === received.currency
+  ) {
+    const decimals = Math.max(sent.decimals, received.decimals)
+    const scale = (amount: Amount) =>
+      BigInt(amount.baseUnits as string) * 10n ** BigInt(decimals - (amount.decimals as number))
+    const gap = scale(sent) - scale(received)
+    if (gap <= 0n) return 'None'
+    return [exact(gap, decimals), sourceSymbol].filter(Boolean).join(' ')
+  }
+  return listedFees(data)
+}
+
+/** The fees the API lists, added up per token, such as `0.0001006 ETH`. */
+function listedFees(data: Record<string, unknown>) {
+  const fees = Array.isArray(data.fees) ? (data.fees as QuoteFee[]) : []
+  const totals = new Map<string, number | undefined>()
+  for (const fee of fees) {
+    const symbol = fee.token?.symbol ?? ''
+    const value = fee.amount ? feeValue(fee.amount) : undefined
+    const total = totals.has(symbol) ? totals.get(symbol) : 0
+    totals.set(symbol, total === undefined || value === undefined ? undefined : total + value)
+  }
+  if (totals.size === 0) return 'None'
+  return [...totals]
+    .map(([symbol, total]) =>
+      [total === undefined ? '—' : feeDigits.format(total), symbol].filter(Boolean).join(' '),
+    )
+    .join(' + ')
+}
+
 export function toBaseUnits(amount: string, decimals: number): string {
   if (!/^\d+(\.\d+)?$/.test(amount)) throw new Error('Enter a positive decimal amount.')
   const [whole, fraction = ''] = amount.split('.')
