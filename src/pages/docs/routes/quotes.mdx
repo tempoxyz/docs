@@ -1,54 +1,82 @@
 ---
 title: "Quotes and fees"
 seoTitle: "Quotes and fees | Tempo Docs"
-description: "Choose the fixed amount, read destination amounts, fees, and expiry, and offer 1:1 delivery before a transfer or deposit."
+description: "Understand dynamic Routes pricing, compare binding transfer quotes with indicative deposit estimates, show payment terms, and offer 1:1 delivery."
 ogImage: /og/2026-q4/og_2026-q4_docs_routes-quotes_title-f5_v02.png
 ---
 
 # Quotes and fees
 
-Quote the payment before requesting a signature or showing deposit instructions. The route directory lists possible paths; the quote gives terms for the selected amount and recipient.
+Quote a [Tempo Routes](/docs/routes) payment before requesting a wallet signature or showing deposit instructions. The [route directory](/docs/routes/networks) (`GET /v1/routes`) lists supported network and token pairs; a live quote returns current amounts, minimums, and fees for a specific transfer amount and recipient.
 
 <span id="get-a-quote" />
 
 ## Request a quote
 
-Each flow starts with a quote request that needs `routes:read`:
+Routes supports two flows: **deposit addresses** (a reusable source-chain address that senders fund from any wallet) and **transfers** (source-chain calls signed by your user's wallet or backend signer). Each flow starts with a quote request authenticated with an API key carrying the `routes:read` scope:
 
 | Flow | Endpoint | Request builder |
 | --- | --- | --- |
 | Deposit address | `GET /v1/routes/deposit-addresses/quote` | [Quote the deposit](/docs/routes/deposits#quote-the-deposit) |
 | Transfer | `GET /v1/routes/transfers/quote` | [Get a quote](/docs/routes/transfers#get-a-quote) |
 
+Both quote endpoints return `sourceAmount` (amount sent), `destinationAmount` (expected amount received after route deductions), `destinationAmountMin` (guaranteed minimum received, when binding), `fees[]` (any fees charged separately from the routed amount), and `quote.expiresAt` (when the quote stops being valid, when applicable).
+
+## How Routes pricing works
+
+Routes pricing is quote-based and dynamic. There isn't a static global fee schedule across routes or networks.
+
+Total cost depends on the route, transfer size, and live market conditions at quote time, and reflects up to three components:
+
+- **Variable route and liquidity cost.** Scales with transfer size and route liquidity.
+- **Network settlement and withdrawal cost.** Reflects chain-specific delivery costs and can appear as a flat per-transfer component on some networks.
+- **Live exchange rate.** Applies to cross-asset pairs, such as USDT to USDC or [FX routes](/docs/routes/fx), based on market pricing at quote time.
+
+Always fetch a fresh quote for the user's amount and pair instead of publishing a fixed fee table.
+
+### Binding and indicative quotes
+
+Transfer quotes and deposit-address quotes carry different price guarantees:
+
+- **Transfers are binding once created.** `GET /v1/routes/transfers/quote` returns a non-zero `destinationAmountMin` and `quote.expiresAt`. When you create the transfer before `quote.expiresAt`, `destinationAmountMin` is the guaranteed minimum the recipient receives.
+- **Deposit-address quotes are indicative.** Unless the route uses a [1:1 subsidy](#offer-11-delivery), deposits are repriced when funds arrive onchain. `destinationAmountMin` is `0` (or omitted) when there is no binding floor, so treat the quoted `destinationAmount` as an estimate.
+
 ## Choose which amount to fix
 
-For a transfer, choose which side the `mode` parameter fixes:
+For a transfer, choose which side the `mode` parameter fixes. Pass `amount` in integer token base units (the token's smallest unit, such as `1000000` for `1.00` of a 6-decimal stablecoin):
 
 | Your application specifies | Amount mode | `amount` uses |
 | --- | --- | --- |
 | How much to send | `exactSource` | Source token base units |
 | How much the recipient should receive | `exactDestination` | Destination token base units |
 
-Review the returned amounts and minimum destination amount before continuing.
+Review the returned `sourceAmount`, `destinationAmount`, and `destinationAmountMin` before creating the transfer.
 
-For a deposit address, quote the source chain, source token, destination token, and amount. Check the [endpoint reference](/docs/api/routes/deposit-addresses) for the supported parameters.
+For a deposit address, pass the source chain, source token, destination token, and `amount` (along with `recipient` and `refundAddress`). Check the [Deposit addresses API reference](/docs/api/routes/deposit-addresses) for every query parameter.
 
 ## Show the payment terms
 
-Show the source asset and amount, destination asset and amount, minimum destination amount where returned, and fees. Show the network next to each asset, since the same symbol exists on several networks.
+Display the live quote's `sourceAmount` and `destinationAmount`, with the network name next to each asset because the same symbol exists on several networks.
 
-`destinationAmount` already includes route deductions. The `fees` array lists only separately charged fees, so an empty array can still come with deductions.
+- **Binding transfers.** Show `destinationAmountMin` as the guaranteed minimum received and refresh the quote if `quote.expiresAt` passes before transfer creation.
+- **Unsubsidized deposits.** Label `destinationAmount` as an estimate, because unsubsidized deposits reprice when funds arrive onchain.
+- **Fees.** Display any entries in `fees[]` separately. `destinationAmount` already reflects route deductions (such as routing and liquidity costs), while `fees[]` lists only fees charged separately from the routed amount—so `fees[]` can be empty even when deductions apply.
 
-A quote doesn't create or reserve a transfer. Check the terms returned when you create the transfer before asking the signer to sign.
+A quote doesn't reserve liquidity or create a transfer. Transfer creation locks the executable terms and returns the updated amounts alongside the unsigned calls; verify those returned terms before asking the user's wallet or backend signer to sign.
 
 ## Offer 1:1 delivery
 
-Where your organization is approved for subsidies, send `subsidize: true` on the quote and the create request. Tempo then guarantees normalized 1:1 delivery: the recipient receives the amount sent, and `destinationAmountRequired` shows that guaranteed amount. Transfers support this for `exactSource` only.
+To give end users deterministic 1:1 delivery, send `subsidize: true` on both the quote and the create request. Route costs are then covered—either organization-paid or Tempo-paid, depending on the subsidy policy Tempo configured for your organization—rather than deducted from what the recipient receives.
 
-The route directory's `subsidies` field shows which funding methods accept a subsidy on each route. Without approval, the API rejects the request with a `routes_subsidy_*` error code. [Try a route](/docs/routes/test) with your key to see whether a subsidy applies.
+When subsidies apply, Tempo guarantees 1:1 delivery normalized for any decimal difference between source and destination tokens (for example, 6-decimal to 6-decimal delivers the exact unit amount). The response's `destinationAmountRequired` field shows that guaranteed 1:1 amount, matching `destinationAmount` and `destinationAmountMin`.
+
+- **Transfers.** Support `subsidize: true` with `mode: exactSource` only (not `exactDestination`).
+- **Deposit addresses.** Support `subsidize: true` on eligible routes, giving subsidized deposits a guaranteed 1:1 delivery floor rather than an unsubsidized estimate.
+
+Check the `subsidies` field on each entry in the [route directory](/docs/routes/networks) (`GET /v1/routes`) to see which funding methods accept subsidies on that route. Without organization subsidy approval—or if a request exceeds configured subsidy limits—the API rejects the request with a `routes_subsidy_*` error (such as `routes_subsidy_not_enabled`, `routes_subsidy_limit_exceeded`, or `routes_subsidy_budget_exhausted`). [Try a route](/docs/routes/test) with your key to check whether a subsidy applies.
 
 ## Refresh expired quotes
 
 Read `quote.expiresAt` when it is returned. If the quote expires before submission, request a new one and show any changed terms to the user.
 
-Continue with [Accept deposits](/docs/routes/deposits) or [Make a transfer](/docs/routes/transfers).
+Continue with [Accept deposits](/docs/routes/deposits), [Make a transfer](/docs/routes/transfers), or [Track delivery](/docs/routes/delivery).

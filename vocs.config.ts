@@ -387,6 +387,7 @@ export default defineConfig({
         hide: ['MCP', 'Apps', 'Routes Access Requests', 'Zone Delegations'],
         // Each guide sits inside the endpoint group it explains.
         groupItems: {
+          Webhooks: [{ text: 'Guide', link: '/docs/api/webhooks-guide' }],
           'JSON-RPC': [{ text: 'Guide', link: '/docs/api/json-rpc' }],
           Indexer: [{ text: 'Guide', link: '/docs/api/indexer-api' }],
           'API keys': [{ text: 'Guide', link: '/docs/api/console/api-keys' }],
