@@ -1835,7 +1835,7 @@ function QuoteSummary({ data, route }: { data: Record<string, unknown>; route: T
   const received = delivery
     ? formatUnits(delivery.guaranteed, decimals)
     : quantity(data.destinationAmount)
-  const fee = quoteFee(data)
+  const fee = quoteFee(data, route.sourceToken.symbol)
   return (
     <dl {...quoteSummary()}>
       <Row label="You send">

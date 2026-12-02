@@ -191,27 +191,34 @@ describe('route test requests', () => {
       covered: 0n,
     })
   })
-  it('shows no fee for a 1:1 quote and one fee line otherwise', () => {
-    const eth = (formatted: string) => ({
-      amount: { baseUnits: '1', decimals: 18, formatted },
-      token: { symbol: 'ETH' },
-    })
-    const usdc = { amount: { formatted: '0.02801' }, token: { symbol: 'USDC' } }
-    // A subsidized transfer quote still lists the provider's fee, but the recipient gets 1:1.
-    expect(quoteFee({ subsidize: true, fees: [usdc] })).toBeUndefined()
-    expect(quoteFee({ subsidize: true, fees: [] })).toBeUndefined()
-    expect(quoteFee({ subsidize: false, fees: [usdc] })).toBe('0.02801 USDC')
+  it('shows no fee for a 1:1 quote and the whole gap otherwise', () => {
+    const usd = (baseUnits: string, decimals = 6) => ({ baseUnits, decimals, currency: 'USD' })
+    const listed = [{ amount: { formatted: '2.810008' }, token: { symbol: 'USDT' } }]
+    // Live Tron USDT to OUSD: 10000 sent, 9985.605531 arrives, and the API lists only 2.81.
+    const tron = {
+      sourceAmount: usd('10000000000'),
+      destinationAmount: usd('9985605531'),
+      fees: listed,
+    }
+    expect(quoteFee({ ...tron, subsidize: true }, 'USDT')).toBeUndefined()
+    expect(quoteFee({ ...tron, subsidize: false }, 'USDT')).toBe('14.394469 USDT')
+    // Amounts in different decimals compare at the finer one.
+    expect(
+      quoteFee(
+        { sourceAmount: usd('1000000000000000000', 18), destinationAmount: usd('999000') },
+        'USDC',
+      ),
+    ).toBe('0.001 USDC')
+    expect(quoteFee({ sourceAmount: usd('1000000'), destinationAmount: usd('1000000') })).toBe(
+      'None',
+    )
+    // Between currencies the gap is a rate, so the listed fees show instead.
+    const eur = { ...usd('920000'), currency: 'EUR' }
+    expect(quoteFee({ sourceAmount: usd('1000000'), destinationAmount: eur, fees: listed })).toBe(
+      '2.81 USDT',
+    )
     expect(quoteFee({ fees: [] })).toBe('None')
     expect(quoteFee({})).toBe('None')
-    // Several fees add up into the one line, per token.
-    expect(quoteFee({ fees: [eth('0.0001'), eth('0.0000006'), usdc] })).toBe(
-      '0.0001006 ETH + 0.02801 USDC',
-    )
-    expect(
-      quoteFee({
-        fees: [{ amount: { baseUnits: '1500000', decimals: 6 }, token: { symbol: 'USDC' } }],
-      }),
-    ).toBe('1.5 USDC')
   })
   it('offers wallet transfers for EVM, Tron, and Stellar sources, and deposits everywhere', () => {
     expect(demoMethods(route)).toEqual(['transfer', 'depositAddress'])

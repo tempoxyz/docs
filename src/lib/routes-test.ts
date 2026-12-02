@@ -118,12 +118,45 @@ const feeValue = ({ baseUnits, decimals, formatted }: NonNullable<QuoteFee['amou
       ? Number(baseUnits) / 10 ** decimals
       : undefined
 
+type Amount = { baseUnits?: string; decimals?: number; currency?: string }
+const exact = (units: bigint, decimals: number) => {
+  const digits = units.toString().padStart(decimals + 1, '0')
+  const fraction = digits.slice(digits.length - decimals).replace(/0+$/, '')
+  return fraction
+    ? `${digits.slice(0, digits.length - decimals)}.${fraction}`
+    : digits.slice(0, -decimals || undefined)
+}
+
 /**
- * The quote's one fee line. A subsidized quote delivers 1:1, so it shows none, even when a transfer
- * quote lists the provider's fee. Otherwise the fees add up per token, such as `0.0001006 ETH`.
+ * The quote's one fee line. A subsidized quote delivers 1:1, so it shows none. Otherwise the fee is
+ * the whole gap between what is sent and what arrives, so the lines add up: the API's `fees` list
+ * leaves out deductions already taken from `destinationAmount`, such as conversion. Routes between
+ * currencies have no such gap, so they show the listed fees instead.
  */
-export function quoteFee(data: Record<string, unknown>) {
+export function quoteFee(data: Record<string, unknown>, sourceSymbol?: string) {
   if (data.subsidize === true) return undefined
+  const sent = (data.sourceAmount ?? {}) as Amount
+  const received = (data.destinationAmount ?? {}) as Amount
+  if (
+    sent.baseUnits &&
+    received.baseUnits &&
+    sent.decimals !== undefined &&
+    received.decimals !== undefined &&
+    sent.currency &&
+    sent.currency === received.currency
+  ) {
+    const decimals = Math.max(sent.decimals, received.decimals)
+    const scale = (amount: Amount) =>
+      BigInt(amount.baseUnits as string) * 10n ** BigInt(decimals - (amount.decimals as number))
+    const gap = scale(sent) - scale(received)
+    if (gap <= 0n) return 'None'
+    return [exact(gap, decimals), sourceSymbol].filter(Boolean).join(' ')
+  }
+  return listedFees(data)
+}
+
+/** The fees the API lists, added up per token, such as `0.0001006 ETH`. */
+function listedFees(data: Record<string, unknown>) {
   const fees = Array.isArray(data.fees) ? (data.fees as QuoteFee[]) : []
   const totals = new Map<string, number | undefined>()
   for (const fee of fees) {

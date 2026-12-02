@@ -677,9 +677,9 @@ test.describe('Routes demo', () => {
     await openDemo(page)
     await quoteBaseTransfer(page)
 
-    // Transfer fees are charged on top of the routed amount, here in ETH.
+    // Without 1:1 delivery, the fee is the whole gap between what is sent and what arrives.
     await expect(lifecycle(page)).toContainText(
-      'You send1 USDCRecipient gets0.9991 USDC.eFee0.0001006 ETH',
+      'You send1 USDCRecipient gets0.9991 USDC.eFee0.0009 USDC',
     )
     await expect(quoteSummary(page).getByText('Fee', { exact: true })).toHaveCount(1)
     const [quote] = api.to('GET', '/v1/routes/transfers/quote')
@@ -1450,7 +1450,7 @@ test.describe('Routes demo without a key', () => {
       'Quoted without 1:1 delivery. This organization is not approved for 1:1 delivery on this route. (routes_subsidy_not_allowed · request req_sub)',
     )
     // Without the subsidy, the one fee line returns.
-    await expect(quoteSummary(page)).toContainText('Recipient gets0.9591 USDC.eFeeNone')
+    await expect(quoteSummary(page)).toContainText('Recipient gets0.9591 USDC.eFee0.0409 USDC')
     expect(
       api.to('GET', '/v1/routes/deposit-addresses/quote').map((q) => q.query.get('subsidize')),
     ).toEqual(['true', 'false'])
