@@ -19,8 +19,6 @@ An account upgrade turns a single-key account into a configurable account at the
 
 <ConfigurableAccountsT14 />
 
-On mainnet, until T14 activates there on December 8, 2026, the upgrade transaction does nothing. It succeeds and charges its fee, but the original key still approves alone. Tempo rejects transactions from the configurable account.
-
 <UpgradeAccountDemo />
 
 <span id="make-a-single-key-account-recoverable" />
@@ -53,7 +51,7 @@ In any setup, the signers left after losing any one must still reach the thresho
 
 ## Send the Upgrade
 
-The original key signs a transaction with a top-level `upgradeAccount(threshold, owners)` call on Tempo's built-in multisig contract. Call it with `writeContractSync`, and stop unless the client is on testnet. Set `feeToken` to the stablecoin that pays the fee. Without it, Viem sends a standard Ethereum transaction, and the upgrade reverts with `PrimitiveRootRequired`.
+The original key signs a transaction with a top-level `upgradeAccount(threshold, owners)` call on Tempo's built-in multisig contract. Call it with `writeContractSync`. Set `feeToken` to the stablecoin that pays the fee. Without it, Viem sends a standard Ethereum transaction, and the upgrade reverts with `PrimitiveRootRequired`.
 
 `client.ts` connects to [testnet](/docs/accounts/create#connect-to-testnet).
 
@@ -61,12 +59,8 @@ The original key signs a transaction with a top-level `upgradeAccount(threshold,
 
 ```ts [upgrade.ts]
 import { concat, keccak256, parseAbi, toHex } from 'viem'
-import { tempoModerato } from 'viem/chains'
 import { Account, Addresses } from 'viem/tempo'
 import { client } from './client'
-
-// Until T14 activates on mainnet, mainnet accepts the transaction but doesn't upgrade the account.
-if (client.chain.id !== tempoModerato.id) throw new Error('Account upgrades run on testnet until T14 reaches mainnet.') // [!code hl]
 
 // The key that controls the account today
 const original = Account.fromSecp256k1(process.env.PRIVATE_KEY as `0x${string}`)

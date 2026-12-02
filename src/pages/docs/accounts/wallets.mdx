@@ -83,13 +83,13 @@ A hardware wallet also holds one private key, so its account is a single-key acc
 
 ### Move to a New Account
 
-For accounts you create for your users, prefer a [passkey or device key](/docs/accounts/authentication). To move off a browser wallet, a user sends the funds to a new account. Its key is a passkey or device key. On mainnet, that's a [single-key account](/docs/development/single-key-accounts). On testnet, it can also be a [configurable account](/docs/accounts/create) with that key as its first signer.
+For accounts you create for your users, prefer a [passkey or device key](/docs/accounts/authentication). To move off a browser wallet, a user sends the funds to a new account. Its key is a passkey or device key. It can be a [single-key account](/docs/development/single-key-accounts) or a [configurable account](/docs/accounts/create) with that key as its first signer.
 
 <span id="upgrade-an-existing-address-in-place" />
 
 ### Upgrade in Place
 
-To keep the address instead, [upgrade the account in place](/docs/accounts/account-configuration/account-upgrade). The upgrade adds signers, such as backup signers, at the same address. Upgrades run on testnet now and on mainnet from T14 on December 8, 2026. The original key signs it as a Tempo Transaction, so the wallet holding that key must support Tempo Transactions.
+To keep the address instead, [upgrade the account in place](/docs/accounts/account-configuration/account-upgrade). The upgrade adds signers, such as backup signers, at the same address. Upgrades run on mainnet and testnet since [T14](/docs/protocol/upgrades/t14). The original key signs it as a Tempo Transaction, so the wallet holding that key must support Tempo Transactions.
 
 <span id="let-the-provider-run-login-services" />
 <span id="integrate-accounts" />
@@ -144,6 +144,6 @@ Call `connect` from a click handler, since the popup fallback of `dialog.signIn`
 <Cards>
   <Card title="Add Tempo to Your Wallet" description="Use for adding the networks, stablecoin balances, fee tokens, and Tempo Transactions to a wallet." to="/docs/accounts/wallets/add-tempo-to-your-wallet" />
   <Card title="Signing Methods" description="Covers passkeys, device keys, and private keys." to="/docs/accounts/authentication" />
-  <Card title="Account Upgrade" description="Use for adding signers to an existing address. Testnet until T14 reaches mainnet." to="/docs/accounts/account-configuration/account-upgrade" />
+  <Card title="Account Upgrade" description="Use for adding signers to an existing address." to="/docs/accounts/account-configuration/account-upgrade" />
   <Card title="Wallet Partners" description="Covers wallets that support Tempo." to="/docs/partners/wallets" />
 </Cards>

@@ -8,18 +8,18 @@ description: T14 upgrades the Account Keychain so accounts on Tempo support mult
 
 T14 upgrades the Account Keychain so accounts on Tempo support multiple signers, with approval thresholds, key rotation, and recovery built into the protocol. It also ends admin access keys' key management and tightens validator, consensus, and Zone Portal rules.
 
-:::tip[T14 status]
-T14 is active on testnet as of **November 24, 2026 at 15:00 UTC**. Mainnet activation is scheduled for **December 8, 2026 at 15:00 UTC**. [tempo/v1.19.0](https://github.com/tempoxyz/tempo/releases/tag/tempo%2Fv1.19.0) is the required T14 release. Testnet nodes need it now to keep syncing, and mainnet nodes must run it before mainnet activation (`1796742000`). Until T14 activates on mainnet, the account changes run only on [testnet](/docs/accounts/create#connect-to-testnet).
+:::info[T14 status]
+T14 is active on testnet since **November 24, 2026 at 15:00 UTC** and on mainnet since **December 8, 2026 at 15:00 UTC**. [tempo/v1.19.0](https://github.com/tempoxyz/tempo/releases/tag/tempo%2Fv1.19.0) is the required T14 release. See [Node Operator Updates](/docs/guide/node/network-upgrades#t14) for current release guidance.
 :::
 
-**Integration note:** T14 stops new admin access keys and removes existing ones' power to manage other keys. Existing admin keys can still spend without limit until you revoke them. If you use an admin key to manage a user's other keys, plan the change before T14. [See integration impact](#integration-impact).
+**Integration note:** T14 stops new admin access keys and removes existing ones' power to manage other keys. Existing admin keys can still spend without limit until you revoke them. If you used an admin key to manage a user's other keys, add that device as a signer instead. [See integration impact](#integration-impact).
 
 ## Timeline
 
 | Network | Status | Activation date (UTC) | Unix timestamp |
 |---------|--------|-----------------------|----------------|
 | Testnet | Active | November 24, 2026 15:00 | `1795532400` |
-| Mainnet | Scheduled | December 8, 2026 15:00 | `1796742000` |
+| Mainnet | Active | December 8, 2026 15:00 | `1796742000` |
 
 <span id="overview" />
 
@@ -87,8 +87,8 @@ Read the [specification](https://tips.sh/1152).
 ## Integration impact
 
 - **Existing accounts:** single-key accounts and limited access keys keep working unchanged. Adding signers to an account is optional.
-- **Admin access keys:** if you use an admin key to manage a user's other keys, [add that device as a signer](/docs/accounts/account-configuration/configuration-updates#add-a-signer) instead and revoke admin keys you no longer need before T14 ([details](#admin-access-key-removal)).
-- **Account upgrades:** the upgrade call only exists once T14 activates on a network. Sent earlier, the transaction still pays its fee but leaves the account unchanged, so send upgrades only after activation.
+- **Admin access keys:** if you use an admin key to manage a user's other keys, [add that device as a signer](/docs/accounts/account-configuration/configuration-updates#add-a-signer) instead and revoke admin keys you no longer need ([details](#admin-access-key-removal)).
+- **Account upgrades:** the upgrade call exists on mainnet and testnet since T14 activated. An upgrade sent before activation paid its fee but left the account unchanged.
 - **Signature parsing:** accounts with multiple signers sign with the [`0x05` multisig signature](/docs/development/configurable-accounts#multisig-signature-format). Viem builds and reads it. If you parse or verify Tempo transaction signatures yourself, handle this type. It isn't valid as a fee payer signature, in subblock transactions, or in authorization lists.
 - **New configurable accounts:** a derived address for a new configurable account exists only on Tempo and its Zones. Funds sent to it on another chain are lost. Warn users not to share it for other chains.
 - **Contracts that check signatures from configurable accounts:** single-key accounts are unchanged. A configurable account answers ERC-1271 `isValidSignature`. Contracts can also call `verifyConfigurableAccount` on the [signature verifier precompile](/docs/development/configurable-accounts#verify-owner-approvals-in-a-contract). Configurable accounts follow [extra signature rules](#upgrade-impact).
@@ -111,7 +111,7 @@ Integrations that touch configurable accounts need these changes:
 
 | Integration | What to do |
 |---|---|
-| Wallets | Send the upgrade after T14 activates. A fee payer can sponsor it. Before the user confirms, show the signers, threshold, and every access key that carries over. Warn that the original key still controls the address on other EVM chains. |
+| Wallets | A fee payer can sponsor the upgrade. Before the user confirms, show the signers, threshold, and every access key that carries over. Warn that the original key still controls the address on other EVM chains. |
 | Error handling | Treat `RootKeyRetired` as "this key was upgraded", not an invalid signature. Rebuild the account from its [saved configuration](/docs/development/configurable-accounts#keep-the-current-configuration). |
 | Fee sponsors | Configurable accounts can be sponsored but can't sponsor others. Keep a single-key fee payer. |
 | TIP-20 `permit` | Configurable accounts can't sign it. Permits signed before the upgrade also fail, so relayers should drop queued ones. Batch an `approve` instead. |
