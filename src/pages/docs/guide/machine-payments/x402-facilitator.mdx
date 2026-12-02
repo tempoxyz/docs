@@ -34,7 +34,7 @@ Keep selling over [x402](https://x402.org) and get paid in stablecoins on Tempo.
 | Direction | Network | Chain ID | Token | Schemes |
 | --- | --- | --- | --- | --- |
 | Pay in | Base mainnet | `eip155:8453` | [USDC](https://basescan.org/token/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913) | `exact` (EIP-3009 or Permit2) |
-| Pay out | Tempo mainnet | `eip155:4217` | [OUSD](https://explore.tempo.xyz/address/0x20c0000000000000000000006a37da5c996874be) | — |
+| Pay out | Tempo mainnet | `eip155:4217` | [OUSD](/docs/guide/ousd#contract) | — |
 
 Testnet: use `https://api.tempo-dev.workers.dev/v1/x402` with a sandbox key (Base Sepolia USDC in, Moderato OUSD out).
 
@@ -249,7 +249,7 @@ The OUSD arrives a few minutes later, once Base is final: poll `GET /v1/x402/pay
 
 ## Tempo x402 facilitator API
 
-Base URL: `https://api.tempo.xyz/v1/x402`. Send the API key in the `tempo-api-key` header.
+Set the SDK base URL to `https://api.tempo.xyz/v1/x402`. The base URL alone does not handle `GET`. To check the facilitator without an API key, call [`GET /v1/x402/supported`](/docs/api/x402). For authenticated routes, send the API key in the `tempo-api-key` header.
 
 | Route | Auth | Description |
 | --- | --- | --- |
