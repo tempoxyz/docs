@@ -5,7 +5,7 @@ description: Move stablecoins between Tempo and other networks with cross-chain 
 ogImage: /og/2026-q4/og_2026-q4_docs_partners-bridges_title-image_v02.jpg
 ---
 
-import { partnerLogo, partnerLogoAcross, partnerLogoChainlink, partnerLogoLayerzero, partnerLogoRelay, partnerLogoRhinoFi, partnerLogoSquid } from '../../../components/PartnerLogos.styles'
+import { partnerLogo, partnerLogoAcross, partnerLogoChainlink, partnerLogoDebridge, partnerLogoLayerzero, partnerLogoRelay, partnerLogoRhinoFi, partnerLogoSquid } from '../../../components/PartnerLogos.styles'
 
 <span id="bridges--exchanges-for-stablecoin-liquidity" />
 
@@ -33,7 +33,7 @@ Get started with the [Tempo Bungee guide](/docs/guide/bridge-bungee), read the [
 
 View supported tokens, lanes, fees, and contract configuration in the [Tempo Mainnet CCIP Directory](https://docs.chain.link/ccip/directory/mainnet/chain/tempo-mainnet). For a TIP-20 token-pool integration, follow Chainlink's [Tempo guide](https://docs.chain.link/ccip/v1/evm/tools-resources/network-specific/tempo-integration-guide). Its worked procedure uses Moderato testnet and requires Token Manager Expert Mode access and issuer permissions. Select production configuration from the mainnet directory.
 
-## deBridge
+## <span className={`partner-logo partner-logo--debridge ${partnerLogo().className + ' ' + partnerLogoDebridge().className}`} aria-hidden="true" />deBridge
 
 [deBridge](https://debridge.com) provides intent-based cross-chain swaps through the deBridge Liquidity Network (DLN), where solvers compete to fill each order. Funds arrive on Tempo as USDC.e, OUSD, or USDT0 from networks such as Ethereum, Base, Solana, and Tron.
 
