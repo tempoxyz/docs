@@ -7,21 +7,27 @@ ogImage: /og/2026-q4/og_2026-q4_docs_routes-delivery_title-f5_v02.png
 
 # Track delivery
 
-A successful source-chain transaction starts a route. The route completes when the destination receives funds or the refund lands. Keep the Routes object ID with your payment record and follow its status.
+A successful source-chain transaction starts a [Tempo Routes](/docs/routes) transfer or deposit. The route completes when the destination receives funds or a refund lands at your source-chain refund address. Keep the Routes transfer ID (`rtr_…`) or deposit ID (`rdp_…`) with your payment record and follow its status.
 
 <span id="read-the-transfer-or-deposit" />
 <span id="check-status" />
 
 ## Read the status
 
-Read status with a key that has `routes:read`:
+Read status with a Tempo API key that has the `routes:read` scope:
 
 | Flow | Read | Request builder |
 | --- | --- | --- |
 | Deposit address | `GET /v1/routes/deposits?depositAddress=…`, then `GET /v1/routes/deposits/{id}` for each deposit | [Track deposits](/docs/routes/deposits#track-deposits) |
 | Transfer | `GET /v1/routes/transfers/{id}`, after you register the source transaction hashes | [Confirm the transfer](/docs/routes/transfers#confirm-the-transfer) |
 
-An `active` deposit address can receive deposits. Each deposit has its own status.
+An `active` deposit address can receive deposits. Each incoming deposit gets its own `rdp_…` record and status.
+
+## Receive webhook updates
+
+Subscribe to signed webhooks instead of polling status endpoints. Tempo POSTs `routes:transfer.updated` and `routes:deposit.updated` events to your HTTPS endpoint whenever a transfer or deposit changes state, carrying the resource object in `data`.
+
+Delivery is at-least-once and not strictly ordered. Deduplicate on the `tempo-event-id` header, ignore stale updates where `data.version` isn't higher (transfers) or `data.updatedAt` isn't later (deposits), and credit balances only when `data.status` is `completed`. Follow the [Tempo webhooks guide](/docs/api/webhooks-guide) for signature verification, retry schedules, and replay.
 
 <span id="keep-delivery-and-refund-states-distinct" />
 
@@ -33,26 +39,26 @@ An `active` deposit address can receive deposits. Each deposit has its own statu
 | --- | --- | --- |
 | `awaiting-source` | Transfers | Source funding has not been registered. |
 | `detected`, `bridging`, `settling` | Deposits | Funds are moving through delivery. Keep the deposit pending. |
-| `processing` | Transfers | Keep the payment pending. |
-| `completed` | Both | Reconcile the delivered amount and destination transaction references. |
-| `action-required` | Both | Inspect `statusReason` and the endpoint's instructions. |
-| `expired` | Transfers | Inspect source funding before starting a replacement. |
-| `refunding` | Both | Keep the refund pending. |
-| `refunded` | Both | Reconcile the refund amount and transaction references. |
+| `processing` | Transfers | Source funds were verified and delivery is in progress. Keep the payment pending. |
+| `completed` | Both | Reconcile `destinationAmount` and `destinationTransactionHashes`, then credit the recipient. |
+| `action-required` | Both | Inspect `statusReason` and follow the endpoint's recovery instructions. |
+| `expired` | Transfers | The quote window elapsed before funding. Inspect source transactions before starting a replacement. |
+| `refunding` | Both | A refund to the source-chain refund address is in progress. Keep the refund pending. |
+| `refunded` | Both | Reconcile `refundAmount` and `refundTransactionHashes` before updating the balance. |
 
-Use the full [transfer](/docs/api/routes/transfers) or [deposit](/docs/api/routes/deposit-addresses) reference for the lifecycle and response fields. Do not automatically send the payment again when it is pending or being refunded.
+Use the full [transfer](/docs/api/routes/transfers) or [deposit](/docs/api/routes/deposit-addresses) reference for the lifecycle and response fields. Don't automatically send a replacement payment while a transfer or deposit is pending or refunding.
 
 ## Track refunds
 
-Keep `refunding` separate from `refunded`. Reconcile the returned refund amount and transaction references before updating the customer's balance.
+Keep `refunding` separate from `refunded`. Reconcile the returned `refundAmount` and `refundTransactionHashes` against your source-chain refund address before updating the customer's balance.
 
 <span id="retry-a-create-request-safely" />
 <span id="retry-a-create-request" />
 
 ## Retry without duplicates
 
-If a create request gets no response, the object may still exist. Retry with the same [idempotency key](/docs/routes/api-setup#set-idempotency-keys) and unchanged inputs to receive the original result before creating a replacement.
+If a transfer or deposit-address create request gets no response, the object may still exist. Retry with the same `idempotency-key` header ([idempotency keys](/docs/routes/api-setup#set-idempotency-keys)) and unchanged inputs to receive the original result before creating a replacement.
 
 ## Use funds after delivery
 
-After the destination account receives stablecoins, it can [send a payment](/docs/guide/payments/send-a-payment), [deposit into Earn](/docs/earn/integrate), or [deposit into a Zone](/docs/zones/deposit). Each is a separate operation. Direct Routes transfers into a vault or Zone are not implemented; their endpoints return HTTP `501`.
+Once a route reaches `completed` and the destination account holds the delivered stablecoins, your application can [send a payment](/docs/guide/payments/send-a-payment), [deposit into an Earn vault](/docs/earn/integrate), or [deposit into a private Zone](/docs/zones/deposit). Each is a separate operation; direct Routes transfers into a vault or Zone aren't implemented and return HTTP `501`.
