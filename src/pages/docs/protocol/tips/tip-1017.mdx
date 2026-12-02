@@ -388,7 +388,7 @@ This read switch is implemented in CL logic. V2 does not proxy reads to V1.
 **Validator addition and deactivation**: there is no warmup or cooldown in V2. Added validators are added to the DKG player set on the next epoch; deactivated validators leave on the next epoch.
 (both in the case of successful DKG rounds; on failure DKG still falls back to its previous state, which might include validators that are marked inactive as per the contract).
 
-**Fee recipients**: Fee recipients are included now to be used in the future in a not yet determined hardfork.
+**Fee recipients**: Block builders use the proposer's registered `feeRecipient` once ValidatorConfig V2 is initialized.
 
 #### DKG Player Selection
 

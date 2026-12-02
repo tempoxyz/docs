@@ -3,7 +3,7 @@ id: TIP-1020
 title: Signature Verification Precompile
 description: A precompile for verifying Tempo signatures onchain.
 authors: Jake Moxey (@jxom), Tanishk Goyal (@legion2002), Howy (@howydev)
-status: Testnet
+status: Mainnet
 related: Tempo Transaction Spec
 protocolVersion: T3
 ogImage: /og/2026-q4/og_2026-q4_docs_protocol-tips-tip-1020_title-f5_v02.png
@@ -135,4 +135,4 @@ It is expected that this precompile will be updated when other account types are
 | **SV4** | Revert on failure | On any invalid signature, invalid encoding, or unsupported type, the precompile MUST revert. |
 | **SV5** | Gas schedule consistency | Gas charged MUST follow the gas schedule listed above. |
 | **SV6** | Signature type disambiguation | Exactly 65 bytes MUST be interpreted as secp256k1 (no prefix). Any non-65-byte signature MUST be interpreted using the leading type byte. Unknown type identifiers MUST revert. |
-| **SV7** | Keychain signature rejection | Signatures with a Keychain type prefix (`0x03` or `0x04`) MUST be rejected. Keychain verification is achieved by composing the AccountKeychain precompile (key resolution) with this precompile (inner signature verification). |
+| **SV7** | Keychain signature handling | `recover` and `verify` MUST reject Keychain type prefixes (`0x03` or `0x04`). `verifyKeychain` and `verifyKeychainAdmin` accept V2 (`0x04`) Keychain signatures and validate their AccountKeychain state. |
