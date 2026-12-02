@@ -162,7 +162,12 @@ def verify_tempo_webhook(
         elif key == "v1" and value:
             signature = value
 
-    if not raw_timestamp or not raw_timestamp.isdigit() or not signature:
+    if (
+        not raw_timestamp
+        or not raw_timestamp.isascii()
+        or not raw_timestamp.isdigit()
+        or not signature
+    ):
         return False
 
     if abs(int(time.time()) - int(raw_timestamp)) > tolerance_seconds:
@@ -175,7 +180,7 @@ def verify_tempo_webhook(
         hashlib.sha256,
     ).hexdigest()
 
-    return hmac.compare_digest(expected, signature)
+    return hmac.compare_digest(expected.encode("utf-8"), signature.encode("utf-8"))
 ```
 
 ```go [Go]
