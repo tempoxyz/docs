@@ -27,7 +27,7 @@ Most backend integrations use a delegated API key. Wallets and apps reading for 
 A delegation lets one organization read one Zone in one API key environment (production or sandbox). It covers all accounts or a listed set, and all tokens or a listed set.
 
 - **Create or widen:** Ask Tempo. Production delegations need Tempo approval; sandbox delegations apply at once. Widening a delegation replaces it.
-- **List:** [`GET /v1/orgs/{orgId}/zone-delegations`](#listzonedelegations) returns the organization's active delegations, with `accountsAll`, `tokensAll`, and `accountsEnrollment` for each Zone.
+- **List:** `GET /v1/orgs/{orgId}/zone-delegations` returns the organization's active delegations, with `accountsAll`, `tokensAll`, and `accountsEnrollment` for each Zone.
 - **Narrow, revoke, or rotate:** Self-serve. Changes take effect within about a minute.
 - **Add accounts:** Accounts join a listed-account delegation by signing a consent. See [Enroll Zone accounts](#enroll-zone-accounts).
 
@@ -61,8 +61,8 @@ An endpoint that names accounts in its path is account-scoped: a listed-account 
 | --- | --- |
 | `GET /v1/addresses/{address}/balances` | The address is listed, or the delegation covers all accounts. |
 | `GET /v1/addresses/{address}/activities` | The address is listed, or the delegation covers all accounts. |
-| [`GET /v1/zones/deposits/{depositHash}`](#getzonedeposit) | All accounts. |
-| [`GET /v1/zones/withdrawals/{senderTag}`](#listzonewithdrawals) | All accounts. |
+| `GET /v1/zones/deposits/{depositHash}` | All accounts. |
+| `GET /v1/zones/withdrawals/{senderTag}` | All accounts. |
 | [`GET /v1/transactions`](/docs/api/transactions), transaction receipts, and [`GET /v1/indexer/query`](/docs/api/indexer-api) | All accounts. |
 | Zone JSON-RPC account methods, such as `eth_getBalance` and `eth_call` | The account (`from` for call methods) is listed, and the delegation covers all tokens. |
 | Zone JSON-RPC zone-wide methods: blocks, logs, transactions, receipts, and simulations | All accounts and all tokens. |
@@ -73,7 +73,7 @@ Add `include=zones` to an activities request to get each item's `chainId`, so yo
 
 Signed enrollment adds an account to a listed-account delegation when the account's root key signs a consent naming your organization and the Zone. Tempo turns enrollment on per delegation; check `accountsEnrollment` on the delegation.
 
-Submit consents to [`POST /v1/zone-delegations/{chainId}/accounts`](#enrollzonedelegationaccounts) with a key that has `zone:write` and a tag for the Zone:
+Submit consents to `POST /v1/zone-delegations/{chainId}/accounts` with a key that has `zone:write` and a tag for the Zone:
 
 ```json
 {
@@ -98,8 +98,8 @@ Submit consents to [`POST /v1/zone-delegations/{chainId}/accounts`](#enrollzoned
 
 ## Track Zone deposits and withdrawals
 
-- **Deposits:** Read [`GET /v1/zones/deposits/{depositHash}`](#getzonedeposit) with the queue hash `ZonePortal.depositEncrypted` returns, not the transaction hash. `status` is `pending`, `completed`, or `failed`; a failed deposit carries a `refund` to Tempo.
-- **Withdrawals:** Read [`GET /v1/zones/withdrawals/{senderTag}`](#listzonewithdrawals) with the `senderTag` your withdrawal emitted. On the current Zone runtime the tag includes a per-withdrawal `fallbackNonce`, so withdrawals in one transaction can have different tags; older runtimes may share one.
+- **Deposits:** Read `GET /v1/zones/deposits/{depositHash}` with the queue hash `ZonePortal.depositEncrypted` returns, not the transaction hash. `status` is `pending`, `completed`, or `failed`; a failed deposit carries a `refund` to Tempo.
+- **Withdrawals:** Read `GET /v1/zones/withdrawals/{senderTag}` with the `senderTag` your withdrawal emitted. On the current Zone runtime the tag includes a per-withdrawal `fallbackNonce`, so withdrawals in one transaction can have different tags; older runtimes may share one.
 - **Settlement:** `zoneStatus: completed` means the portal's accepted Tempo checkpoint has reached the withdrawal's parent-chain block. It doesn't confirm refund delivery, and execution-proof verification depends on the [active verifier](/docs/protocol/zones/proving).
 - **Private Earn:** For an Earn action started from a Zone, read [`GET /v1/earn/transactions/{senderTag}`](/docs/api/earn#getearntransaction). It reports the Tempo execution in `l1Execution` and the return deposit into the Zone in `zoneDeposit`.
 
