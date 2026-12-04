@@ -159,6 +159,8 @@ const apiTagMerges: Record<string, string> = {
   Usage: 'Billing',
   Organizations: 'Organization',
   Users: 'Organization',
+  // Delegation listing and signed enrollment are part of the Zones API.
+  'Zone Delegations': 'Zones',
 }
 // Fee payer usage moves from Usage to its own Console entry.
 const apiOperationTags: Record<string, string> = {
@@ -384,7 +386,7 @@ export default defineConfig({
         collapsed: true,
         introduction: false,
         // Console-internal groups stay in the agent exports but out of the sidebar.
-        hide: ['MCP', 'Apps', 'Routes Access Requests', 'Zone Delegations'],
+        hide: ['MCP', 'Apps', 'Routes Access Requests'],
         // Each guide sits inside the endpoint group it explains.
         groupItems: {
           'JSON-RPC': [{ text: 'Guide', link: '/docs/api/json-rpc' }],

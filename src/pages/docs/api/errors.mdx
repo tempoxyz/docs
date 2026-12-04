@@ -86,6 +86,7 @@ The credential is valid but not permitted to perform the request.
 | `api_key_forbidden` | The API key lacks a required [scope](/docs/api/authentication), or a sandbox key targets mainnet. |
 | `api_key_ip_forbidden` | The API key has an IP allowlist, but the trusted client IP is missing or does not match it. |
 | `limit_exceeded` | A resource limit was reached (for example, the maximum number of webhooks). |
+| `zone_enrollment_disabled` | Signed account enrollment is off for the organization's [Zone delegation](/docs/api/zones#zone-delegations). |
 
 ## 404: Not Found
 
@@ -104,6 +105,7 @@ The requested resource does not exist, or is not available on the selected chain
 | `verified_token_not_found` | The token is not on the verified list. |
 | `webhook_not_found` | No webhook matches the id. |
 | `delivery_not_found` | No webhook delivery matches the id. |
+| `zone_delegation_not_found` | The organization has no active delegation for the Zone. |
 | `webhooks_not_enabled` | Webhooks are not enabled on this deployment. |
 
 ## 429: Too Many Requests
@@ -123,6 +125,7 @@ Something went wrong on Tempo's side. Some failures are transient. Retry safe re
 | --- | --- | --- |
 | `500` | `internal_error` | An unexpected error occurred. |
 | `502` | `upstream_error` | An upstream node or indexer failed to respond. |
+| `503` | `zone_access_unavailable` | Tempo couldn't check the key's [Zone delegation](/docs/api/zones#zone-delegations). Retry with backoff. |
 
 :::warning
 For non-idempotent requests (such as `POST`), a `5xx` response does not guarantee the operation failed; it may have succeeded on the backend. Treat the outcome as **unknown** and reconcile state before blindly retrying. Read requests (`GET`) are always safe to retry.

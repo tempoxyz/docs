@@ -75,6 +75,10 @@ An API key can carry an allowlist of exact IPv4 or IPv6 addresses and CIDR range
 
 A new key with an omitted or empty allowlist is unrestricted. For an existing key, sending `allowedIps: []` removes the restriction; omitting the field from an update preserves it. Updates are eventually consistent and may take a minute or more to propagate globally. See [Restrict an API key by IP address](/docs/api/console/api-keys#restrict-an-api-key-by-ip-address) for management examples and safe rollout guidance.
 
+### Zone API keys
+
+Zone data is never public. Reading a Zone takes a key with `zone:read` and a `zoneTags` entry for the Zone, owned by an organization with an active Zone delegation; `*` keys grant no Zone access. `zone:write` lets a key broadcast signed Zone transactions but never read. See [Zones](/docs/api/zones#zone-api-keys) for delegations, enrollment, and which endpoints need whole-Zone access.
+
 <span id="mpp-paying-per-request" />
 
 ## Pay per request with MPP

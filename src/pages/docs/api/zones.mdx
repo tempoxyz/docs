@@ -1,18 +1,138 @@
 ---
 title: "Zones"
-seoTitle: "Zone Deposit and Withdrawal Status API | Tempo Docs"
-description: Read Zone deposit and withdrawal outcomes, track delivery and refunds, and understand settlement progress.
+seoTitle: "Zones API: Access, Delegations, and Zone Status | Tempo Docs"
+description: Read Zone data with delegated Tempo API keys, enroll accounts with signed consent, track deposits and withdrawals, and use data, webhook, and JSON-RPC endpoints on a Zone.
 ogImage: /og/2026-q4/og_2026-q4_docs_api-zones_title-f5_v02.png
 ---
 
 # Zones
 
-Use the hosted Tempo API to read deposit outcomes by queue hash and parent-chain withdrawal outcomes by sender tag. These REST endpoints require an API key with `data:read` and matching Zone read or write access. They're separate from the [account-authenticated zone RPC](/docs/protocol/zones/rpc).
+Read a Zone through the Tempo API: which credential to send, which delegation each endpoint needs, and how shared Tempo API endpoints behave when `chainId` selects a Zone. Endpoint schemas follow the guide on this page.
+
+## Zone access paths
+
+A Zone keeps every account private, so the Tempo API never serves Zone data to public or [MPP](/docs/api/authentication#mpp-paying-per-request) callers. Each Zone read takes one of two paths:
+
+| | Account token | Delegated API key |
+| --- | --- | --- |
+| **Who** | An account holder reading their own Zone data. | The Zone operator, or a service provider the operator delegated, reading through the Tempo API. |
+| **Credential** | A Zone authorization token the account signed, sent in `X-Authorization-Token`. See [Zone RPC authentication](/docs/protocol/zones/rpc). | An API key with `zone:read` and a `zoneTags` entry for the Zone, owned by an organization with an active delegation for that Zone. |
+| **Endpoints** | Zone JSON-RPC only. REST endpoints drop the header. | Every Zone endpoint: JSON-RPC, status, data, indexer, and webhooks. |
+| **Reads** | The signing account's own data. | Whatever the delegation covers, up to the whole Zone. |
+
+Most backend integrations use a delegated API key. Wallets and apps reading for one signed-in account use an account token.
+
+## Zone delegations
+
+A delegation lets one organization read one Zone in one API key environment (production or sandbox). It covers all accounts or a listed set, and all tokens or a listed set.
+
+- **Create or widen:** Ask Tempo. Production delegations need Tempo approval; sandbox delegations apply at once. Widening a delegation replaces it.
+- **List:** [`GET /v1/orgs/{orgId}/zone-delegations`](#listzonedelegations) returns the organization's active delegations, with `accountsAll`, `tokensAll`, and `accountsEnrollment` for each Zone.
+- **Narrow, revoke, or rotate:** Self-serve. Changes take effect within about a minute.
+- **Add accounts:** Accounts join a listed-account delegation by signing a consent. See [Enroll Zone accounts](#enroll-zone-accounts).
+
+## Zone API keys
+
+Organization members create Zone keys in [Tempo Console](https://tempo.com/console?to=/:org/api-keys) without Tempo approval, as long as the organization holds a delegation for the Zone. A Zone key uses:
+
+| Scope or field | Grants |
+| --- | --- |
+| `zone:read` | Reads on the Zones named in `zoneTags`. |
+| `zone:write` | Broadcasting caller-signed transactions (`eth_sendRawTransaction`, `eth_sendRawTransactionSync`) and enrolling accounts on the Zones named in `zoneTags`. It never grants reads. |
+| `zoneTags` | The Zones the key may use. A key without a tag for a Zone can't reach it. |
+| `data:read` | Required alongside `zone:read` for status, data, and indexer endpoints. |
+
+A `*` key grants no Zone access. A key reads delegations for its own environment, and sandbox keys can't reach mainnet Zones.
+
+## Select a Zone
+
+Pass the Zone's numeric chain ID as the `chainId` query parameter; Zones have no alias like `mainnet` or `testnet`. Mainnet Zone chain IDs are `421700000 + zone_id` and Moderato Zone chain IDs are `1424310000 + zone_id`; see [Zone architecture](/docs/protocol/zones/architecture). Read `eth_chainId` from the Zone RPC when in doubt.
+
+```bash
+curl 'https://api.tempo.xyz/v1/zones/deposits/<DEPOSIT_HASH>?chainId=<ZONE_CHAIN_ID>' \
+  --header 'Authorization: Bearer tempo:sk:...'
+```
+
+## Whole-Zone and listed-account reads
+
+An endpoint that names accounts in its path is account-scoped: a listed-account delegation can read it for listed accounts. Every other Zone read is zone-wide and needs a delegation that covers all accounts. A listed-account key on a zone-wide endpoint returns `403`.
+
+| Endpoint | Delegation it needs |
+| --- | --- |
+| `GET /v1/addresses/{address}/balances` | The address is listed, or the delegation covers all accounts. |
+| `GET /v1/addresses/{address}/activities` | The address is listed, or the delegation covers all accounts. |
+| [`GET /v1/zones/deposits/{depositHash}`](#getzonedeposit) | All accounts. |
+| [`GET /v1/zones/withdrawals/{senderTag}`](#listzonewithdrawals) | All accounts. |
+| [`GET /v1/transactions`](/docs/api/transactions), transaction receipts, and [`GET /v1/indexer/query`](/docs/api/indexer-api) | All accounts. |
+| Zone JSON-RPC account methods, such as `eth_getBalance` and `eth_call` | The account (`from` for call methods) is listed, and the delegation covers all tokens. |
+| Zone JSON-RPC zone-wide methods: blocks, logs, transactions, receipts, and simulations | All accounts and all tokens. |
+
+Add `include=zones` to an activities request to get each item's `chainId`, so you can tell Zone activity from Tempo activity in one list.
+
+## Enroll Zone accounts
+
+Signed enrollment adds an account to a listed-account delegation when the account's root key signs a consent naming your organization and the Zone. Tempo turns enrollment on per delegation; check `accountsEnrollment` on the delegation.
+
+Submit consents to [`POST /v1/zone-delegations/{chainId}/accounts`](#enrollzonedelegationaccounts) with a key that has `zone:write` and a tag for the Zone:
+
+```json
+{
+  "consents": [
+    {
+      "account": "0xbe058e1c4df8a4366a387bf595b284246a93039e",
+      "environment": "production",
+      "issuedAt": 1762890000,
+      "expiresAt": 1762890600,
+      "nonce": "0x515801d7f9a5ac705e793e85904c9c69b3f1694b465cc8fb6ba3f0298dc82665",
+      "orgId": "org_1a2b3c4d5e6f7g8h9j0k1m2n",
+      "signature": "0x...",
+      "zoneChainId": 421700001
+    }
+  ]
+}
+```
+
+- **Limits:** Up to 100 consents and 256 KiB per request. A consent expires at most 600 seconds after `issuedAt`, and each account and nonce pair is accepted once.
+- **Signers:** The account's root key signs the EIP-712 consent (secp256k1, P256, WebAuthn, or multisig). Access key signatures are refused.
+- **Results:** Each consent is decided on its own. The response lists one result per consent, in request order, with `status: enrolled` or `status: rejected` and a `code`: `access_key_signature`, `consent_expired`, `consent_mismatch`, `consent_replayed`, `signature_invalid`, or `verification_unavailable`.
+
+## Track Zone deposits and withdrawals
+
+- **Deposits:** Read [`GET /v1/zones/deposits/{depositHash}`](#getzonedeposit) with the queue hash `ZonePortal.depositEncrypted` returns, not the transaction hash. `status` is `pending`, `completed`, or `failed`; a failed deposit carries a `refund` to Tempo.
+- **Withdrawals:** Read [`GET /v1/zones/withdrawals/{senderTag}`](#listzonewithdrawals) with the `senderTag` your withdrawal emitted. On the current Zone runtime the tag includes a per-withdrawal `fallbackNonce`, so withdrawals in one transaction can have different tags; older runtimes may share one.
+- **Settlement:** `zoneStatus: completed` means the portal's accepted Tempo checkpoint has reached the withdrawal's parent-chain block. It doesn't confirm refund delivery, and execution-proof verification depends on the [active verifier](/docs/protocol/zones/proving).
+- **Private Earn:** For an Earn action started from a Zone, read [`GET /v1/earn/transactions/{senderTag}`](/docs/api/earn#getearntransaction). It reports the Tempo execution in `l1Execution` and the return deposit into the Zone in `zoneDeposit`.
+
+The [deposit](/docs/zones/deposit) and [withdrawal](/docs/zones/withdraw) guides walk through both flows end to end.
+
+## Zone JSON-RPC
+
+Send JSON-RPC to `https://api.tempo.xyz/rpc/<ZONE_CHAIN_ID>`. Zone RPC allows read methods and caller-signed broadcasts only:
+
+- **Reads:** Standard `eth_` read methods, plus `zone_getZoneInfo` and `zone_getEncryptionKey`. Send a delegated `zone:read` key, or an account token in `X-Authorization-Token`.
+- **Account-token methods:** `zone_getAuthorizationTokenInfo` and `zone_getDepositStatus` need an account token.
+- **Broadcasts:** `eth_sendRawTransaction` and `eth_sendRawTransactionSync` need an account token or a `zone:write` key.
+
+An account-token request reaches the Zone's public RPC, which binds every read to the signing account. A delegated-key request is checked by the Tempo API against the delegation. See the [JSON-RPC guide](/docs/api/json-rpc) for client setup.
+
+## Zone webhooks
+
+Webhooks on a Zone use the same event types as Tempo, once Tempo enables webhooks for that Zone. Pass the Zone in the `chainId` query parameter of `POST /v1/webhooks`; a Zone chain ID only in the request body returns `400 chain_id_invalid`. The key needs `zone:read`, a tag for the Zone, and an active delegation.
+
+There are no Zone-specific deposit or withdrawal webhook events. Poll the status endpoints for those outcomes.
+
+## Zone API errors
+
+| Status | Code | Meaning |
+| --- | --- | --- |
+| `403` | `api_key_forbidden` | The key lacks `zone:read` (or `zone:write`), a tag for the Zone, or a delegation covering the request. A sandbox key on a mainnet Zone also returns this. |
+| `403` | `zone_enrollment_disabled` | Signed enrollment is off for the delegation. Ask Tempo to turn it on. |
+| `404` | `zone_delegation_not_found` | The organization has no active delegation for the Zone. |
+| `409` | `zone_enrollment_limit_reached` | The delegation lists the most accounts it may. Remove accounts or contact Tempo. |
+| `503` | `zone_access_unavailable` | The delegation lookup failed. Retry with backoff. |
+
+The [errors page](/docs/api/errors) covers the shared error envelope and codes.
 
 :::info
-For the current Zone runtime, `senderTag` includes a per-withdrawal `fallbackNonce`, so withdrawals in one transaction can have different tags; older runtimes may share a tag. Use the tag emitted for your withdrawal.
-
-`zoneStatus: completed` means the portal’s accepted Tempo checkpoint has reached the withdrawal’s parent-chain block. It doesn't confirm refund delivery, and execution-proof verification depends on the [active verifier](/docs/protocol/zones/proving).
-
-`POST /v1/routes/transfers/zone` isn't implemented and returns HTTP `501`.
+`POST /v1/routes/transfers/zone` appears in the Routes API reference but isn't implemented and returns HTTP `501`.
 :::

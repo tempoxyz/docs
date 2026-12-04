@@ -35,6 +35,8 @@ curl 'https://api.tempo.xyz/v1/blocks?chainId=testnet' \
   --header 'Authorization: Bearer tempo:sk:...'
 ```
 
+Zones have no alias: pass the Zone's numeric chain id, such as `chainId=421700001`. Zone requests need a delegated API key and never fall back to public access; see [Zones](/docs/api/zones#select-a-zone).
+
 `chainId` defaults to `mainnet` when omitted. Sandbox keys must explicitly select a non-mainnet chain, such as `chainId=testnet`. See [Authentication](/docs/api/authentication).
 
 ## Resource identifiers
