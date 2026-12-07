@@ -116,7 +116,7 @@ function burn(
 
 Burns LP tokens and receives pro-rata share of reserves. Emits `Burn` event.
 
-Burning MUST authorize `msg.sender` as a sender on **both** pool tokens, independently of `to`. Each nonzero underlying payout also checks FeeManager as sender and the resolved payout destination as recipient on that token, with ordinary token-transfer restrictions. An authorized `to` cannot redeem shares on behalf of a policy-blocked LP caller. Issuer-policy failures revert with `PolicyForbids`; subsequent issuer-policy changes can therefore prevent redemption.
+Burning MUST authorize `msg.sender` as a sender on **both** pool tokens, independently of `to`. Each underlying payout, including a zero amount, is an ordinary transfer that checks FeeManager as sender and the resolved payout destination as recipient on that token, with ordinary token-transfer restrictions. An authorized `to` cannot redeem shares on behalf of a policy-blocked LP caller. Issuer-policy failures revert with `PolicyForbids`; subsequent issuer-policy changes can therefore prevent redemption.
 
 Burning reverts with `InsufficientLiquidity` if the pool's remaining validator-token reserve would fall below its pending fee-swap reservation for the current transaction. The protocol reserves converted output amounts before execution: `floor(maxAmount * M / SCALE)` on a direct route, and on a two-hop route `out1 = floor(maxAmount * M / SCALE)` in the first pool and `floor(out1 * M / SCALE)` in the second pool.
 
@@ -197,8 +197,8 @@ Returns the amount of accumulated fees for a validator and specific token. Distr
    - Protocol determines user's fee token using logic that considers: explicit tx fee token, setUserToken calls, stored user preference, tx.to if TIP-20
    - Protocol calculates the maximum token charge from the gas limit and applicable gas price, converting attodollars to base units with upward rounding
    - `FeeManager.collectFeePreTx(user, userToken, maxAmount)` is called:
-     - If user token differs from validator token, checks AMM has sufficient liquidity via `checkSufficientLiquidity()`
      - Collects maximum fee from user using `transferFeePreTx()`
+     - If user token differs from validator token, checks AMM has sufficient liquidity via `checkSufficientLiquidity()` and reserves that output for the rest of the transaction
    - If any check fails (insufficient balance, insufficient liquidity), transaction is invalid
 
 2. **Post-Transaction**:
