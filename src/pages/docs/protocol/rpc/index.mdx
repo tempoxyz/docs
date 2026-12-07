@@ -90,6 +90,17 @@ cast rpc tempo_fundAddress 0xYOUR_ADDRESS \
   --rpc-url https://rpc.moderato.tempo.xyz
 ```
 
+### `tempo_simulateV1`
+
+Simulates calls without submitting transactions. It accepts a simulation payload in the same shape as `eth_simulateV1`, with Tempo transaction fields in each call. The optional second parameter selects the base block and defaults to `latest`.
+
+| Field | Type | Description |
+|---|---|---|
+| `blocks` | `SimulatedBlock[]` | Simulation results, including each block's call results |
+| `tokenMetadata` | `Record<Address, TokenMetadata>` | TIP-20 metadata keyed by token address |
+
+The node looks up metadata for deployed TIP-20 tokens named as call targets or explicit fee tokens, or emitted as the address of a simulated `Transfer` log. Each metadata value has `name`, `symbol`, and `currency` string fields. It omits `decimals`; TIP-20 uses six decimals.
+
 ## Tempo consensus `consensus_` namespace
 
 Available on validators and RPC nodes following certified consensus data when the `consensus` namespace is enabled. Provides consensus state for explorers, bridges, and indexers.
