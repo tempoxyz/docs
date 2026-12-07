@@ -108,6 +108,17 @@ fontFace({
   fontDisplay: 'swap',
 })
 
+// Tempo ID's sign-in dialog (accounts/plugins, dialog.signIn) is a modal <dialog> that the
+// browser centers with its default margin: auto, which Vocs' reset (vocs_base) removes. Its own
+// unlayered styles still set the bottom sheet's margin on narrow screens.
+global({
+  '@layer components': {
+    'dialog[data-tempo-id-dialog]': {
+      margin: 'auto',
+    },
+  },
+})
+
 global({
   '@layer utilities': {
     ':root': {
@@ -717,45 +728,6 @@ global({
   },
 })
 
-global({
-  '@layer utilities': {
-    '@media (width < 1376px)': {
-      '[data-v-ask-ai-container]': {
-        display: 'none',
-      },
-    },
-  },
-})
-
-global({
-  '@layer utilities': {
-    '@media (width >= 1376px)': {
-      '[data-v-ask-ai-container]': {
-        position: 'fixed',
-        top: 'auto',
-        bottom: '24px',
-        left: 'auto',
-        right: 'max(24px, calc((100% - var(--tempo-docs-shell-width)) * 0.5 + 24px))',
-        width: 'calc(var(--tempo-docs-outline-width) - 48px)',
-        translate: 0,
-        transform: 'none',
-      },
-    },
-  },
-})
-
-global({
-  '@layer vocs_utilities': {
-    '@media (width >= 1376px)': {
-      '[data-v-ask-ai-container] > button': {
-        minWidth: 0,
-        width: '100%',
-        maxWidth: '100%',
-      },
-    },
-  },
-})
-
 /* https://github.com/radix-ui/colors */
 
 /* Marketing surface tokens copied from the developers site. They override the
@@ -822,7 +794,7 @@ global({
   },
 })
 
-/* Blog diagram (inlined SVG) palette — kept identical to the original
+/* Documentation diagram (inlined SVG) palette — kept identical to the original
      dark-only artwork so dark mode is unchanged; the light overrides below
      swap these for legible values on a light page. */
 
@@ -1116,14 +1088,14 @@ global({
  * --------------------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------------------
- * Blog prose — markdown bodies rendered on /blog/[slug].
+ * Zone diagrams — SVGs embedded in technical documentation.
  * --------------------------------------------------------------------------- */
 
-/* Diagrams are inlined as SVG at build time (see blogPlugin) so they can
+/* ZoneDiagram inlines SVGs so they can
    follow the active theme. Text uses currentColor; shapes use diagram tokens. */
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram': {
+  '.docs-zone-diagram svg.blog-diagram': {
     display: 'block',
     width: '100%',
     height: 'auto',
@@ -1137,7 +1109,7 @@ global({
 })
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram :is(text, tspan)': {
+  '.docs-zone-diagram svg.blog-diagram :is(text, tspan)': {
     WebkitUserSelect: 'text',
     userSelect: 'text',
     cursor: 'text',
@@ -1147,31 +1119,31 @@ global({
 /* SVG glyph fills stay unchanged during selection in Chromium. */
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram :is(text, tspan)::selection': {
+  '.docs-zone-diagram svg.blog-diagram :is(text, tspan)::selection': {
     backgroundColor: inherited.color.diagramSelectionBg,
   },
 })
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram [fill="var(--on-surface-onyx)"]': {
+  '.docs-zone-diagram svg.blog-diagram [fill="var(--on-surface-onyx)"]': {
     '--diagram-selection-bg': '#234b75',
   },
 })
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram [fill="var(--diagram-box)"]': {
+  '.docs-zone-diagram svg.blog-diagram [fill="var(--diagram-box)"]': {
     '--diagram-selection-bg': 'var(--diagram-inverse-selection-bg)',
   },
 })
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram .dgm-bg': {
+  '.docs-zone-diagram svg.blog-diagram .dgm-bg': {
     fill: inherited.color.diagramBg,
   },
 })
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram .dgm-box': {
+  '.docs-zone-diagram svg.blog-diagram .dgm-box': {
     fill: inherited.color.diagramBox,
 
     stroke: inherited.color.diagramBoxBorder,
@@ -1179,7 +1151,7 @@ global({
 })
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram .dgm-accent-box': {
+  '.docs-zone-diagram svg.blog-diagram .dgm-accent-box': {
     fill: inherited.color.diagramAccentBg,
 
     stroke: inherited.color.diagramAccent,
@@ -1187,30 +1159,28 @@ global({
 })
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram .dgm-line': {
+  '.docs-zone-diagram svg.blog-diagram .dgm-line': {
     stroke: inherited.color.diagramLine,
   },
 })
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram .dgm-line-soft': {
+  '.docs-zone-diagram svg.blog-diagram .dgm-line-soft': {
     stroke: inherited.color.diagramLineSoft,
   },
 })
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram .dgm-accent-line': {
+  '.docs-zone-diagram svg.blog-diagram .dgm-accent-line': {
     stroke: inherited.color.diagramAccent,
   },
 })
 
 global({
-  ':is(.blog-prose, .docs-zone-diagram) svg.blog-diagram .dgm-accent': {
+  '.docs-zone-diagram svg.blog-diagram .dgm-accent': {
     fill: inherited.color.diagramAccent,
   },
 })
-
-/* An italic-only paragraph right after an image/diagram is a caption. */
 
 /* A quiet navigation surface frames the denser developer reading workspace. */
 

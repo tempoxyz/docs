@@ -4,19 +4,6 @@ import { expect, test } from './live'
 test('use stablecoin for fees', async ({ page }) => {
   test.setTimeout(240000)
 
-  // Set up virtual authenticator via CDP
-  const client = await page.context().newCDPSession(page)
-  await client.send('WebAuthn.enable')
-  const { authenticatorId } = await client.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-    },
-  })
-
   await page.goto('/docs/guide/issuance/use-for-fees')
 
   // Step 1: Sign in
@@ -91,7 +78,4 @@ test('use stablecoin for fees', async ({ page }) => {
   await sendButton.click()
 
   await expectDemoSuccess(page, page.getByRole('link', { name: 'View receipt' }).nth(4))
-
-  // Clean up
-  await client.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId })
 })

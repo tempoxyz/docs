@@ -1,6 +1,6 @@
 ---
 title: RPC Reference
-seoTitle: "Tempo Zone RPC & Authorization Tokens | Docs"
+seoTitle: "Tempo Zone RPC & Authorization Tokens | Tempo Docs"
 description: Authenticated JSON-RPC interface for Tempo Zones with per-account scoping, response redaction, and event filtering.
 ogImage: /og/2026-q4/og_2026-q4_docs_protocol-zones-rpc_title-f5_v02.png
 ---
@@ -131,13 +131,25 @@ Returned events are restricted to those where the authenticated account is a rel
 
 All other event topics, such as system, role, and configuration events, are filtered out. Visible `logIndex` values restart at zero for each transaction, hiding the number of preceding private events.
 
+## Submitting Transactions
+
+`eth_sendRawTransaction` returns the transaction hash once the Zone's pool accepts the transaction. Any error means the pool didn't add that submission. The exception is `already known`, which means the pool already holds the same transaction.
+
+`eth_sendRawTransactionSync` returns the filtered receipt once a Zone block includes the transaction. Use it when you need the outcome before you respond, such as when approving a card authorization. It waits 30 seconds by default, and operators can change the limit. A timeout means the pool accepted the transaction but no block included it in time. Read the outcome later with `eth_getTransactionReceipt`.
+
+The sender and fee payer signatures don't depend on each other, so a sponsored transaction can be [signed by both in parallel](/docs/protocol/transactions/spec-tempo-transaction#key-properties).
+
+## Batch Requests
+
+The Zone RPC accepts JSON-RPC batches of up to 100 requests. Every request in a batch uses the batch's authorization token. A hosted gateway in front of the Zone RPC can apply its own limits.
+
 ## Zone-Specific RPC Methods
 
 | Method | Access | Description |
 |--------|--------|-------------|
 | `zone_getAuthorizationTokenInfo` | Any authenticated | Returns the authenticated account address and token expiry |
 | `zone_getZoneInfo` | Any authenticated | Returns `zoneId`, `zoneTokens`, `sequencers`, `chainId`, `tempoBlockNumber`, `isAccessEnforced`, and `isGatewayOpen` |
-| `zone_getEncryptionKey` | Any authenticated | Returns the portal’s active encryption key from finalized Tempo state |
+| `zone_getEncryptionKey` | Any authenticated | Returns the portal’s active encryption key at the current Tempo head |
 
 `zone_getDepositStatus` isn't implemented. For settlement progress, compare a deposit’s number from `DepositMade` with `ZonePortal.lastProcessedDepositNumber()` on Tempo.
 
@@ -159,6 +171,20 @@ Authenticated requests can return:
 | `-32006` | Method disabled | Method is not available on Zones |
 | `-32601` | Method not found | Method is outside the redacted RPC allowlist |
 | `-32602` | Invalid params | Unsupported filter, state override, or other invalid argument |
+| `-32603` | Varies | Pool refusal, reverted simulation, sync timeout, or internal error |
+
+Several distinct failures share `-32603`. Tell them apart by the message:
+
+| Failure | Message |
+|---------|---------|
+| Pool refused the signing key, such as a revoked or unknown access key | Starts with `keychain validation failed` |
+| Sender holds no enabled Zone token, on Zones that require one | `sender must hold a nonzero balance of an enabled zone token` |
+| Fee payer can't cover the fee | `insufficient funds for gas * price + value` |
+| Pool already holds the transaction | `already known` |
+| `eth_sendRawTransactionSync` timed out | Contains `was added to the mempool but wasn't confirmed` |
+| `eth_call` or `eth_estimateGas` reverted | Starts with `execution reverted` |
+
+A reverted `eth_call` or `eth_estimateGas` doesn't return revert data in `data`. The message includes the decoded revert reason when the Zone can decode it.
 
 ## Related
 

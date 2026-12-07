@@ -1,12 +1,14 @@
+import { deployEnvironment } from './deploy-environment'
+
 export type DocsRouteContract = {
   source: string
   destination: string
 }
 
-export const canonicalDevelopersOrigin = 'https://tempo.xyz/developers'
+export const canonicalDevelopersOrigin = 'https://tempo.com/developers'
 
-// The developer site has two page surfaces: documentation and the engineering
-// blog. Keep the previous marketing entry points useful as permanent redirects.
+// The developer site serves documentation. Retired marketing and blog pages
+// have permanent redirects to their canonical destinations.
 export const developerSurfaceRedirects = [
   { source: '/docs', destination: '/' },
   { source: '/build', destination: '/docs/build' },
@@ -15,8 +17,13 @@ export const developerSurfaceRedirects = [
   { source: '/performance', destination: '/docs/protocol/blockspace/overview' },
 ] as const satisfies readonly DocsRouteContract[]
 
-export function docsRouteDestination(destination: string, _environment = process.env.VERCEL_ENV) {
-  return destination
+// The public site proxies `/developers/*` here with the mount stripped and passes `Location`
+// through unchanged, so a root-relative destination would leave the mount and take the public
+// site's own redirect back into it. Production names the canonical URL so each retired route
+// lands in one hop; previews serve the docs at their own root.
+export function docsRouteDestination(destination: string, environment = deployEnvironment()) {
+  if (environment !== 'production' || !destination.startsWith('/')) return destination
+  return `${canonicalDevelopersOrigin}${destination === '/' ? '' : destination}`
 }
 
 // These routes are evaluated in three places: Vocs for native route traffic,
@@ -26,7 +33,6 @@ export function docsRouteDestination(destination: string, _environment = process
 export const proxiedLegacyDocsRoutes = [
   { source: '/docs.md', destination: '/index.md' },
   { source: '/assets/md/docs.md', destination: '/assets/md/index.md' },
-  { source: '/blog/inside-tempo-zones', destination: '/blog/privacy-with-tempo-zones' },
   { source: '/docs/developer-tools', destination: '/docs/partners' },
   { source: '/docs/developer-tools/fee-payer', destination: '/docs/api/fee-payer' },
   { source: '/docs/developer-tools/indexer', destination: '/docs/api/indexer-api' },
@@ -39,9 +45,10 @@ export const proxiedLegacyDocsRoutes = [
     source: '/docs/api/routes/quotes',
     destination: '/docs/api/routes/transfers#quoteroutestransfer',
   },
+  { source: '/docs/guide/use-accounts', destination: '/docs/accounts' },
   {
     source: '/docs/guide/use-accounts/embed-passkeys',
-    destination: 'https://accounts.tempo.xyz/docs/adapters/webauthn',
+    destination: '/docs/accounts/authentication/passkeys',
   },
   {
     source: '/docs/guide/use-accounts/add-funds',
@@ -67,20 +74,22 @@ export const proxiedLegacyDocsRoutes = [
     source: '/docs/guide/use-accounts/webauthn-p256-signatures',
     destination: '/docs/protocol/transactions/spec-tempo-transaction#signature-types',
   },
-  { source: '/docs/sdk/typescript/server', destination: '/docs/server' },
-  { source: '/docs/sdk/typescript/server/handlers', destination: '/docs/server' },
+  { source: '/docs/server', destination: '/docs/api/fee-payer' },
+  { source: '/docs/server/relay-handler', destination: '/docs/api/fee-payer' },
+  { source: '/docs/sdk/typescript/server', destination: '/docs/api/fee-payer' },
+  { source: '/docs/sdk/typescript/server/handlers', destination: '/docs/api/fee-payer' },
   {
     source: '/docs/sdk/typescript/server/handler.feePayer',
-    destination: '/docs/server/relay-handler#feepayer',
+    destination: '/docs/api/fee-payer',
   },
-  { source: '/accounts/server', destination: '/docs/server' },
+  { source: '/accounts/server', destination: '/docs/api/fee-payer' },
   {
     source: '/accounts/server/handler.feePayer',
-    destination: '/docs/server/relay-handler#feepayer',
+    destination: '/docs/api/fee-payer',
   },
   {
     source: '/accounts/server/handler.relay',
-    destination: '/docs/server/relay-handler',
+    destination: '/docs/api/fee-payer',
   },
   {
     source: '/learn/tempo/receive-policies',
@@ -92,31 +101,31 @@ export const proxiedLegacyDocsRoutes = [
   },
   {
     source: '/learn/use-cases/agentic-commerce',
-    destination: 'https://tempo.xyz/learn/blockchain-payments/',
+    destination: 'https://tempo.com/learn/blockchain-payments/',
   },
   {
     source: '/learn/use-cases/embedded-finance',
-    destination: 'https://tempo.xyz/learn/stablecoin-payments/',
+    destination: 'https://tempo.com/learn/stablecoin-payments/',
   },
   {
     source: '/learn/use-cases/global-payouts',
-    destination: 'https://tempo.xyz/learn/global-payouts/',
+    destination: 'https://tempo.com/learn/global-payouts/',
   },
   {
     source: '/learn/use-cases/microtransactions',
-    destination: 'https://tempo.xyz/learn/microtransactions/',
+    destination: 'https://tempo.com/learn/microtransactions/',
   },
   {
     source: '/learn/use-cases/payroll',
-    destination: 'https://tempo.xyz/learn/stablecoin-payroll/',
+    destination: 'https://tempo.com/learn/stablecoin-payroll/',
   },
   {
     source: '/learn/use-cases/remittances',
-    destination: 'https://tempo.xyz/learn/cross-border-payments/',
+    destination: 'https://tempo.com/learn/cross-border-payments/',
   },
   {
     source: '/learn/use-cases/tokenized-deposits',
-    destination: 'https://tempo.xyz/learn/tokenized-deposits/',
+    destination: 'https://tempo.com/learn/tokenized-deposits/',
   },
   {
     source: '/docs/protocol/tips',
@@ -175,6 +184,11 @@ export const legacyDocsHostRoutes = [
     source: '/network-upgrades',
     destination: `${canonicalDevelopersOrigin}/docs/guide/node/network-upgrades`,
   },
+  { source: '/guide/use-accounts', destination: `${canonicalDevelopersOrigin}/docs/accounts` },
+  {
+    source: '/guide/use-accounts/embed-passkeys',
+    destination: `${canonicalDevelopersOrigin}/docs/accounts/authentication/passkeys`,
+  },
   {
     source: '/guide/use-accounts/add-funds',
     destination: `${canonicalDevelopersOrigin}/docs/guide/getting-funds`,
@@ -201,24 +215,24 @@ export const legacyDocsHostRoutes = [
   },
   {
     source: '/sdk/typescript/server',
-    destination: `${canonicalDevelopersOrigin}/docs/server`,
+    destination: `${canonicalDevelopersOrigin}/docs/api/fee-payer`,
   },
   {
     source: '/sdk/typescript/server/handlers',
-    destination: `${canonicalDevelopersOrigin}/docs/server`,
+    destination: `${canonicalDevelopersOrigin}/docs/api/fee-payer`,
   },
   {
     source: '/sdk/typescript/server/handler.feePayer',
-    destination: `${canonicalDevelopersOrigin}/docs/server/relay-handler#feepayer`,
+    destination: `${canonicalDevelopersOrigin}/docs/api/fee-payer`,
   },
-  { source: '/accounts/server', destination: `${canonicalDevelopersOrigin}/docs/server` },
+  { source: '/accounts/server', destination: `${canonicalDevelopersOrigin}/docs/api/fee-payer` },
   {
     source: '/accounts/server/handler.feePayer',
-    destination: `${canonicalDevelopersOrigin}/docs/server/relay-handler#feepayer`,
+    destination: `${canonicalDevelopersOrigin}/docs/api/fee-payer`,
   },
   {
     source: '/accounts/server/handler.relay',
-    destination: `${canonicalDevelopersOrigin}/docs/server/relay-handler`,
+    destination: `${canonicalDevelopersOrigin}/docs/api/fee-payer`,
   },
   {
     source: '/learn/tempo/receive-policies',
@@ -230,31 +244,31 @@ export const legacyDocsHostRoutes = [
   },
   {
     source: '/learn/use-cases/agentic-commerce',
-    destination: 'https://tempo.xyz/learn/blockchain-payments/',
+    destination: 'https://tempo.com/learn/blockchain-payments/',
   },
   {
     source: '/learn/use-cases/embedded-finance',
-    destination: 'https://tempo.xyz/learn/stablecoin-payments/',
+    destination: 'https://tempo.com/learn/stablecoin-payments/',
   },
   {
     source: '/learn/use-cases/global-payouts',
-    destination: 'https://tempo.xyz/learn/global-payouts/',
+    destination: 'https://tempo.com/learn/global-payouts/',
   },
   {
     source: '/learn/use-cases/microtransactions',
-    destination: 'https://tempo.xyz/learn/microtransactions/',
+    destination: 'https://tempo.com/learn/microtransactions/',
   },
   {
     source: '/learn/use-cases/payroll',
-    destination: 'https://tempo.xyz/learn/stablecoin-payroll/',
+    destination: 'https://tempo.com/learn/stablecoin-payroll/',
   },
   {
     source: '/learn/use-cases/remittances',
-    destination: 'https://tempo.xyz/learn/cross-border-payments/',
+    destination: 'https://tempo.com/learn/cross-border-payments/',
   },
   {
     source: '/learn/use-cases/tokenized-deposits',
-    destination: 'https://tempo.xyz/learn/tokenized-deposits/',
+    destination: 'https://tempo.com/learn/tokenized-deposits/',
   },
   {
     source: '/protocol/tips/tip-1028',
@@ -288,12 +302,12 @@ export const routingSmokeCases = {
     },
     {
       path: '/developers/accounts/server/handler.relay',
-      expectedLocation: `${canonicalDevelopersOrigin}/docs/server/relay-handler`,
+      expectedLocation: `${canonicalDevelopersOrigin}/docs/api/fee-payer`,
       expectedFinalStatus: 200,
     },
     {
       path: '/developers/learn/use-cases/payroll',
-      expectedLocation: 'https://tempo.xyz/learn/stablecoin-payroll/',
+      expectedLocation: 'https://tempo.com/learn/stablecoin-payroll/',
       expectedFinalStatus: 200,
     },
     { path: '/developers/api/og', expectedNonRedirect: true },
@@ -323,12 +337,27 @@ export const routingSmokeCases = {
     },
     {
       path: '/accounts/server/handler.relay',
-      expectedLocation: `${canonicalDevelopersOrigin}/docs/server/relay-handler`,
+      expectedLocation: `${canonicalDevelopersOrigin}/docs/api/fee-payer`,
+      expectedFinalStatus: 200,
+    },
+    {
+      path: '/guide/use-accounts/embed-passkeys',
+      expectedLocation: `${canonicalDevelopersOrigin}/docs/accounts/authentication/passkeys`,
+      expectedFinalStatus: 200,
+    },
+    {
+      path: '/zones/connect',
+      expectedLocation: `${canonicalDevelopersOrigin}/docs/zones/connect`,
+      expectedFinalStatus: 200,
+    },
+    {
+      path: '/earn',
+      expectedLocation: `${canonicalDevelopersOrigin}/docs/earn`,
       expectedFinalStatus: 200,
     },
     {
       path: '/learn/use-cases/payroll',
-      expectedLocation: 'https://tempo.xyz/learn/stablecoin-payroll/',
+      expectedLocation: 'https://tempo.com/learn/stablecoin-payroll/',
       expectedFinalStatus: 200,
     },
   ],

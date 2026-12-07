@@ -31,6 +31,8 @@ export const directorySchema = z.object({
 export type TestRoute = z.infer<typeof routeSchema>
 export type TestMethod = 'transfer' | 'depositAddress'
 export type TestMode = 'exactSource' | 'exactDestination'
+/** What a transfer quote optimizes for: the best guaranteed amount, or a faster route at near-best terms. */
+export type TestPriority = 'price' | 'speed'
 
 export type RoutePick = {
   sourceChain: string
@@ -104,6 +106,73 @@ export function subsidizedDelivery(data: Record<string, unknown>, decimals: numb
   }
 }
 
+type QuoteFee = {
+  amount?: { baseUnits?: string; decimals?: number; formatted?: string }
+  token?: { symbol?: string }
+}
+const feeDigits = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 4 })
+const feeValue = ({ baseUnits, decimals, formatted }: NonNullable<QuoteFee['amount']>) =>
+  formatted !== undefined
+    ? Number(formatted)
+    : baseUnits !== undefined && decimals !== undefined
+      ? Number(baseUnits) / 10 ** decimals
+      : undefined
+
+type Amount = { baseUnits?: string; decimals?: number; currency?: string }
+const exact = (units: bigint, decimals: number) => {
+  const digits = units.toString().padStart(decimals + 1, '0')
+  const fraction = digits.slice(digits.length - decimals).replace(/0+$/, '')
+  return fraction
+    ? `${digits.slice(0, digits.length - decimals)}.${fraction}`
+    : digits.slice(0, -decimals || undefined)
+}
+
+/**
+ * The quote's one fee line. A subsidized quote delivers 1:1, so it shows none. Otherwise the fee is
+ * the whole gap between what is sent and what arrives, so the lines add up: the API's `fees` list
+ * leaves out deductions already taken from `destinationAmount`, such as conversion. Routes between
+ * currencies have no such gap, so they show the listed fees instead.
+ */
+export function quoteFee(data: Record<string, unknown>, sourceSymbol?: string) {
+  if (data.subsidize === true) return undefined
+  const sent = (data.sourceAmount ?? {}) as Amount
+  const received = (data.destinationAmount ?? {}) as Amount
+  if (
+    sent.baseUnits &&
+    received.baseUnits &&
+    sent.decimals !== undefined &&
+    received.decimals !== undefined &&
+    sent.currency &&
+    sent.currency === received.currency
+  ) {
+    const decimals = Math.max(sent.decimals, received.decimals)
+    const scale = (amount: Amount) =>
+      BigInt(amount.baseUnits as string) * 10n ** BigInt(decimals - (amount.decimals as number))
+    const gap = scale(sent) - scale(received)
+    if (gap <= 0n) return 'None'
+    return [exact(gap, decimals), sourceSymbol].filter(Boolean).join(' ')
+  }
+  return listedFees(data)
+}
+
+/** The fees the API lists, added up per token, such as `0.0001006 ETH`. */
+function listedFees(data: Record<string, unknown>) {
+  const fees = Array.isArray(data.fees) ? (data.fees as QuoteFee[]) : []
+  const totals = new Map<string, number | undefined>()
+  for (const fee of fees) {
+    const symbol = fee.token?.symbol ?? ''
+    const value = fee.amount ? feeValue(fee.amount) : undefined
+    const total = totals.has(symbol) ? totals.get(symbol) : 0
+    totals.set(symbol, total === undefined || value === undefined ? undefined : total + value)
+  }
+  if (totals.size === 0) return 'None'
+  return [...totals]
+    .map(([symbol, total]) =>
+      [total === undefined ? '—' : feeDigits.format(total), symbol].filter(Boolean).join(' '),
+    )
+    .join(' + ')
+}
+
 export function toBaseUnits(amount: string, decimals: number): string {
   if (!/^\d+(\.\d+)?$/.test(amount)) throw new Error('Enter a positive decimal amount.')
   const [whole, fraction = ''] = amount.split('.')
@@ -173,6 +242,7 @@ type RouteInput = {
   recipient: string
   refundAddress: string
   subsidize?: boolean
+  priority?: TestPriority
 }
 
 /** Fields every quote and creation shares, after checking the route supports the request. */
@@ -180,6 +250,12 @@ function pricing(route: TestRoute, input: RouteInput) {
   const { method, mode } = input
   if (input.subsidize && !canSubsidize(route, method, mode)) {
     throw new Error('This route does not offer 1:1 delivery for that funding method.')
+  }
+  if (input.priority === 'speed' && method !== 'transfer') {
+    throw new Error('Only transfers can prioritize speed.')
+  }
+  if (input.priority === 'speed' && input.subsidize) {
+    throw new Error('Speed priority cannot be combined with 1:1 delivery.')
   }
   if (method === 'depositAddress' && !route.capabilities.depositAddress) {
     throw new Error('This route does not support deposit addresses.')
@@ -223,10 +299,40 @@ export function routeTestRequest(route: TestRoute, input: RouteInput) {
         ...common,
         destinationChain: route.destinationChain.id,
         mode: input.mode,
+        // Price is the API default, so only a speed choice is sent.
+        ...(input.priority === 'speed' && { priority: input.priority }),
         sender: address(input.sender, route.sourceChain.addressFormat, 'sender'),
       }
     : {
         ...common,
         refundAddress: address(input.refundAddress, route.sourceChain.addressFormat, 'refund'),
       }
+}
+
+/**
+ * Up to `limit` routes the demo can run, offered as one-click starts: Base USDC to Tempo USDC.e
+ * first, then Solana USDC and Ethereum USDC to Tempo OUSD, then other routes into Tempo, one per
+ * source network where possible.
+ */
+export function quickRoutes(routes: TestRoute[], limit = 3) {
+  const rank = (route: TestRoute) => {
+    if (!isTempo(route.destinationChain.id)) return 4
+    if (route.sourceToken.symbol !== 'USDC') return 3
+    const [source, destination] = [route.sourceChain.id, route.destinationToken.symbol]
+    if (source === 'eip155:8453' && destination === 'USDC.e') return 0
+    if (source.startsWith('solana:') && destination === 'OUSD') return 1
+    return source === 'eip155:1' && destination === 'OUSD' ? 2 : 3
+  }
+  const ranked = routes
+    .filter((route) => demoMethods(route).length > 0)
+    .map((route, index) => ({ route, index }))
+    .sort((a, b) => rank(a.route) - rank(b.route) || a.index - b.index)
+    .map(({ route }) => route)
+  const sources = new Set<string>()
+  const varied = ranked.filter((route) => {
+    if (sources.has(route.sourceChain.id)) return false
+    sources.add(route.sourceChain.id)
+    return true
+  })
+  return [...varied, ...ranked.filter((route) => !varied.includes(route))].slice(0, limit)
 }

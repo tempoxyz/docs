@@ -28,7 +28,7 @@ import {
   ogSubsectionMap as subsectionMap,
 } from '../src/lib/og-sections.ts'
 
-const PREVIEW = process.env.PREVIEW_URL ?? 'https://tempo-docs-k6tznt1fw-tempoxyz.vercel.app'
+const PREVIEW = process.env.PREVIEW_URL ?? 'https://developers.tempo.xyz'
 const PAGES_DIR = 'src/pages'
 
 const LANDING = new Set(ogLandingPaths)

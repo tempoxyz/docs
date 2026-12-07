@@ -7,16 +7,17 @@ ogImage: /og/2026-q4/og_2026-q4_docs_protocol-blockspace-payment-lane-specificat
 import { docsSpecificationMeta } from '../../../../styles/surfaces.styles'
 
 import { Badge } from '../../../../components/Badge'
+import { Link } from 'waku'
 
 <div className={`docs-specification-meta ${docsSpecificationMeta().className}`}>
-  <a href="/docs/protocol"><Badge>Specification</Badge></a>
+  <Link to="/docs/protocol"><Badge>Specification</Badge></Link>
 </div>
 
 # Payment Lane Specification
 
 ## Abstract
 
-This specification introduces a second consensus gas constraint for **non-payment** transactions. Transactions are classified as either payments or non-payments based solely on their transaction data, without requiring any access to blockchain state. For a block to be valid, total `gas_used` by the block must be less than the `gas_limit`. Non-payment transactions consume at most `general_gas_limit`, a new field added to the header. A transaction that does not fit the lane budgets makes the block invalid.
+This specification introduces a second consensus gas constraint for **non-payment** transactions. Transactions are classified as either payments or non-payments based solely on their transaction data, without requiring any access to blockchain state. For a block to be valid, total `gas_used` by the block must be at most the `gas_limit`. Non-payment transactions must consume at most `general_gas_limit`, a new field added to the header. Once that budget is exhausted, no more non-payment transactions can be included.
 
 ## Motivation
 
@@ -57,10 +58,10 @@ The specification does not require any specific ordering of transactions: paymen
 
 Transactions are processed in block order against two budgets from the header: `general_gas_limit` for non-payment transactions, and `gas_limit - shared_gas_limit` for all transactions. A transaction stays in the proposer's lane while its `gas_consumed` fits every remaining budget that applies to it (payments draw only on the second). The proposer's lane therefore always satisfies:
 ```
-general_gas_limit >= Σ gas_consumed(tx[i])
-for all i such that !is_payment(tx[i]) and tx[i] is in the proposer's lane
+general_gas_limit >= Σ gas_consumed(tx[i])   
+for all i such that !is_payment(tx[i])
 ```
 
 Where `gas_consumed` includes intrinsic gas and gas burned by reverts, as in the existing protocol.
 
-`shared_gas_limit` is 0. Every non-payment transaction must fit the remaining `general_gas_limit`, and every transaction must fit the remaining `gas_limit`; otherwise the block is invalid.
+The header MUST set `general_gas_limit` to `30,000,000` and `shared_gas_limit` to `0`, so non-payment transactions can't overflow into shared capacity.

@@ -1,6 +1,6 @@
 ---
 title: "Fee AMM specification: how fee conversion works"
-seoTitle: "Tempo Fee AMM Specification | Docs"
+seoTitle: "Tempo Fee AMM Specification | Tempo Docs"
 description: Technical specification for the Fee AMM enabling automatic stablecoin conversion for transaction fees with fixed-rate swaps and liquidity accounting.
 ogImage: /og/2026-q4/og_2026-q4_docs_protocol-fees-spec-fee-amm_title-f5_v02.png
 ---
@@ -8,9 +8,10 @@ ogImage: /og/2026-q4/og_2026-q4_docs_protocol-fees-spec-fee-amm_title-f5_v02.png
 import { docsSpecificationMeta } from '../../../../styles/surfaces.styles'
 
 import { Badge } from '../../../../components/Badge'
+import { Link } from 'waku'
 
 <div className={`docs-specification-meta ${docsSpecificationMeta().className}`}>
-  <a href="/docs/protocol"><Badge>Specification</Badge></a>
+  <Link to="/docs/protocol"><Badge>Specification</Badge></Link>
 </div>
 
 # Fee AMM specification: how fee conversion works
@@ -117,6 +118,8 @@ Burns LP tokens and receives pro-rata share of reserves. Emits `Burn` event.
 
 Burning MUST authorize `msg.sender` as a sender on **both** pool tokens, independently of `to`. Each underlying payout, including a zero amount, is an ordinary transfer that checks FeeManager as sender and the resolved payout destination as recipient on that token, with ordinary token-transfer restrictions. An authorized `to` cannot redeem shares on behalf of a policy-blocked LP caller. Issuer-policy failures revert with `PolicyForbids`; subsequent issuer-policy changes can therefore prevent redemption.
 
+Burning reverts with `InsufficientLiquidity` if the pool's remaining validator-token reserve would fall below its pending fee-swap reservation for the current transaction. The protocol reserves converted output amounts before execution: `floor(maxAmount * M / SCALE)` on a direct route, and on a two-hop route `out1 = floor(maxAmount * M / SCALE)` in the first pool and `floor(out1 * M / SCALE)` in the second pool.
+
 ```solidity
 function executeFeeSwap(
     address userToken,
@@ -135,7 +138,7 @@ function checkSufficientLiquidity(
 ) internal view
 ```
 
-Verifies sufficient validator token reserves for the fee swap. Calculates `maxAmountOut = (maxAmount * M) / SCALE`. Reverts if insufficient liquidity.
+Verifies sufficient validator token reserves for the fee swap. Calculates `maxAmountOut = (maxAmount * M) / SCALE`. Reverts if insufficient liquidity. Each selected pool MUST have a nonzero validator-token reserve covering the rounded output, even when that output is zero. This requirement applies to both hops of a two-hop route.
 
 #### 2. FeeManager Contract
 

@@ -1,8 +1,11 @@
-import { Changelog, defineConfig, Embedding, Reranker, Retriever } from 'vocs/config'
+import { Changelog, defineConfig } from 'vocs/config'
 import { aiDocsDescription } from './src/lib/ai-docs'
 import { resolveBaseUrl } from './src/lib/base-url'
+import { blogMigrationRedirects } from './src/lib/blog-migration'
 import { cacheChangelog } from './src/lib/changelog-cache'
 import { rehypeCompactShikiStyles } from './src/lib/compact-shiki-styles'
+import { deployEnvironment } from './src/lib/deploy-environment'
+import { docsRetriever } from './src/lib/docs-ai-retriever'
 import {
   developerSurfaceRedirects,
   docsRouteDestination,
@@ -15,6 +18,7 @@ import { demoteMarkdownHeadings } from './src/lib/markdown-headings'
 import { plainMarkdownComponents } from './src/lib/markdown-output'
 import { transformMarkdownOutput } from './src/lib/markdown-output-transform'
 import { renderMermaid } from './src/lib/markdown-renderers'
+import { collapseRedirectChains } from './src/lib/redirect-chains'
 import { annotateRoutesAvailability } from './src/lib/routes-openapi'
 import { loadTempoOpenApi } from './src/lib/tempo-openapi'
 
@@ -30,6 +34,10 @@ const tempoChangelog = cacheChangelog(
   Changelog.github({ prereleases: true, repo: 'tempoxyz/tempo' }),
   { name: 'tempoxyz/tempo' },
 )
+
+// Release notes render as plain Markdown links, outside Waku's router, so production keeps the
+// public mount that the router would otherwise add.
+const releaseNoteMount = deployEnvironment() === 'production' ? '/developers' : ''
 
 const changelog = Changelog.from({
   ...tempoChangelog,
@@ -53,9 +61,15 @@ const changelog = Changelog.from({
           .replace(/<details\b[^>]*>/gi, '')
           .replace(/<\/details>/gi, '')
           .replace(/<summary\b[^>]*>([\s\S]*?)<\/summary>/gi, '\n\n#### $1\n\n')
-          .replace(/\]\(https:\/\/tempo\.xyz\/developers\//g, '](/')
-          .replace(/<https:\/\/tempo\.xyz\/developers(\/[^>]+)>/g, '[$1]($1)')
-          .replace(/(?<![\w/"'(])https:\/\/tempo\.xyz\/developers(\/[^\s<>)\]]+)/g, '[$1]($1)')
+          .replace(/\]\(https:\/\/tempo\.(?:com|xyz)\/developers\//g, `](${releaseNoteMount}/`)
+          .replace(
+            /<https:\/\/tempo\.(?:com|xyz)\/developers(\/[^>]+)>/g,
+            `[$1](${releaseNoteMount}$1)`,
+          )
+          .replace(
+            /(?<![\w/"'(])https:\/\/tempo\.(?:com|xyz)\/developers(\/[^\s<>)\]]+)/g,
+            `[$1](${releaseNoteMount}$1)`,
+          )
 
         return {
           ...release,
@@ -198,7 +212,7 @@ export default defineConfig({
   // banner: {
   //   dismissable: false,
   //   backgroundColor: '#5B4CDB',
-  //   content: 'Your announcement here. [Learn more.](https://tempo.xyz) →',
+  //   content: 'Your announcement here. [Learn more.](https://tempo.com) →',
   //   height: '40px',
   //   textColor: 'white',
   // },
@@ -225,25 +239,19 @@ export default defineConfig({
   head: docsStructuredDataHead,
   jsonLd: false,
   ai: {
-    retriever: process.env.CLOUDFLARE_API_TOKEN
-      ? Retriever.local({
-          embedding: Embedding.cloudflare(),
-          // Production pages are served behind the tempo.xyz `/developers`
-          // proxy; the default origin-relative endpoint escapes the prefix.
-          endpoint:
-            process.env.VERCEL_ENV === 'production'
-              ? 'https://tempo.xyz/developers/api/search'
+    // Preview deploys skip the AI search index: they don't need it, and a bad
+    // Cloudflare token would otherwise fail every PR preview build.
+    retriever:
+      process.env.CLOUDFLARE_API_TOKEN && deployEnvironment() !== 'preview'
+        ? docsRetriever(
+            // Production pages are served behind the tempo.com `/developers`
+            // proxy; the default origin-relative endpoint escapes the prefix.
+            deployEnvironment() === 'production'
+              ? 'https://tempo.com/developers/api/search'
               : undefined,
-          hybrid: true,
-          reranker: Reranker.cloudflare(),
-          sources: [
-            { url: 'https://viem.sh/llms.txt', label: 'viem' },
-            { url: 'https://wagmi.sh/llms.txt', label: 'wagmi' },
-            { url: 'https://mpp.dev/llms.txt', label: 'mpp' },
-            { url: 'https://accounts.tempo.xyz/llms.txt', label: 'accounts' },
-          ],
-        })
-      : undefined,
+            process.env.DOCS_DEPLOY_TARGET === 'cloudflare' ? 'int8' : undefined,
+          )
+        : undefined,
   },
   search: {
     index: {
@@ -261,7 +269,7 @@ export default defineConfig({
   },
   sitemap: {
     include: (path) =>
-      (path === '/' || /^\/(?:get-started|docs|blog)(?:\/|$)/.test(path)) &&
+      (path === '/' || /^\/(?:get-started|docs)(?:\/|$)/.test(path)) &&
       !/^\/docs\/?$/.test(path) &&
       !path.split('/').some((segment) => /^\[.*\]$/.test(segment)),
     lastmod: (_path, { filePath, lastmod }) => (/\.mdx?$/.test(filePath) ? lastmod : false),
@@ -291,7 +299,7 @@ export default defineConfig({
     const urlBase = options.baseUrl?.replace(/\/$/, '') ?? ''
     const docsPath = String(path ?? '').replace(/^\/docs(?=\/|$)/, '') || '/'
     if (docsPath === '/routes/networks')
-      return 'https://tempo.xyz/images/opengraph/tempo-opengraph.png'
+      return 'https://tempo.com/images/opengraph/tempo-opengraph.png'
     const landingPaths = ['/', '/changelog']
     if (landingPaths.includes(docsPath)) return `${urlBase}/og-docs.png?v=4`
 
@@ -299,7 +307,6 @@ export default defineConfig({
       accounts: 'ACCOUNTS',
       agents: 'MACHINE PAYMENTS',
       api: 'API',
-      blog: 'BLOG',
       build: 'BUILD',
       cli: 'CLI',
       'developer-tools': 'DEVELOPER TOOLS',
@@ -365,12 +372,7 @@ export default defineConfig({
       v: '4',
     }).toString()
 
-    // The HBSet display font's mixed-case "Blog" wordmark has awkward
-    // spacing at OG scale. Keep the page title sentence-cased, but use the
-    // cleaner all-caps treatment in the blog index thumbnail.
-    const imageTitle = docsPath === '/blog' ? 'BLOG' : '%title'
-
-    return `${urlBase}/api/og?title=${imageTitle}&${extra}`
+    return `${urlBase}/api/og?title=%title&${extra}`
   },
   openapi: [
     {
@@ -396,6 +398,7 @@ export default defineConfig({
           Accounts: [
             { text: 'Transactions and transfers', link: '/docs/api/transactions-and-transfers' },
           ],
+          'Routes API': [{ text: 'Overview', link: '/docs/api/routes' }],
           Console: [{ text: 'About Tempo Console', link: '/docs/api/console' }],
         },
         flatten: apiFlattenedGroups,
@@ -507,14 +510,6 @@ export default defineConfig({
               { text: 'Signature verification', link: '/docs/sdk/foundry/signature-verifier' },
             ],
           },
-          {
-            text: 'Server handlers',
-            collapsed: true,
-            items: [
-              { text: 'Overview', link: '/docs/server' },
-              { text: 'Relay and fee payer handler', link: '/docs/server/relay-handler' },
-            ],
-          },
         ],
       },
       {
@@ -525,6 +520,36 @@ export default defineConfig({
             collapsed: true,
             items: [
               { text: 'All guides', link: '/docs/resources/guides' },
+              {
+                text: 'Use Tempo',
+                collapsed: true,
+                items: [
+                  {
+                    text: 'Get stablecoins on Tempo',
+                    link: '/docs/resources/guides/get-stablecoins-on-tempo',
+                  },
+                  {
+                    text: 'Add Tempo to MetaMask',
+                    link: '/docs/resources/guides/add-tempo-to-metamask',
+                  },
+                  {
+                    text: 'Connect Tempo Wallet',
+                    link: '/docs/resources/guides/connect-tempo-wallet-to-an-app',
+                  },
+                  {
+                    text: 'Set an agent spending limit',
+                    link: '/docs/resources/guides/set-an-agent-spending-limit',
+                  },
+                  {
+                    text: 'Pay fees in stablecoins',
+                    link: '/docs/resources/guides/pay-network-fees-in-stablecoins',
+                  },
+                  {
+                    text: 'Move funds off Tempo',
+                    link: '/docs/resources/guides/move-funds-off-tempo',
+                  },
+                ],
+              },
               {
                 text: 'Payment infrastructure',
                 collapsed: true,
@@ -688,7 +713,6 @@ export default defineConfig({
               { text: 'Scopes', link: '/docs/accounts/access-keys/scopes' },
               { text: 'Expiry', link: '/docs/accounts/access-keys/expiry' },
               { text: 'Revocation', link: '/docs/accounts/access-keys/revocation' },
-              { text: 'Admin Access Keys', link: '/docs/accounts/access-keys/admin-access-keys' },
             ],
           },
           {
@@ -788,6 +812,7 @@ export default defineConfig({
           { text: 'Introduction', link: '/docs/agents' },
           { text: 'Pay for an API', link: '/docs/guide/machine-payments/client' },
           { text: 'Accept API payments', link: '/docs/guide/machine-payments/server' },
+          { text: 'Tempo x402 facilitator', link: '/docs/guide/machine-payments/x402-facilitator' },
           { text: 'Pay with the CLI', link: '/docs/guide/machine-payments/agent' },
           { text: 'Find services', link: '/docs/guide/machine-payments/discover-services' },
           { text: 'Use Mercator', link: '/docs/guide/mercator' },
@@ -833,10 +858,15 @@ export default defineConfig({
         ],
       },
       {
+        text: 'FX',
+        items: [{ text: 'Swap currencies', link: '/docs/routes/fx' }],
+      },
+      {
         text: 'cURL examples',
         items: [
           { text: 'Deposit address example', link: '/docs/routes/examples/deposits' },
           { text: 'Transfer example', link: '/docs/routes/examples/transfers' },
+          { text: 'FX swap example', link: '/docs/routes/examples/fx' },
         ],
       },
     ]
@@ -1017,8 +1047,13 @@ export default defineConfig({
             collapsed: false,
             items: [
               {
-                text: 'T14',
+                text: 'T15',
                 badge: { text: 'Planned', variant: 'note' as const },
+                link: '/docs/protocol/upgrades/t15',
+              },
+              {
+                text: 'T14',
+                badge: { text: 'Testnet', variant: 'info' as const },
                 link: '/docs/protocol/upgrades/t14',
               },
               {
@@ -1124,14 +1159,6 @@ export default defineConfig({
               { text: 'Request', link: '/docs/cli/request' },
               { text: 'Download', link: '/docs/cli/download' },
               { text: 'Node', link: '/docs/cli/node' },
-            ],
-          },
-          {
-            text: 'Server handlers',
-            collapsed: false,
-            items: [
-              { text: 'Overview', link: '/docs/server' },
-              { text: 'Relay and fee payer handler', link: '/docs/server/relay-handler' },
             ],
           },
           { text: 'Explorer', link: 'https://explore.tempo.xyz' },
@@ -1361,10 +1388,9 @@ export default defineConfig({
       text: 'Docs',
       link: '/',
     },
-
-    { text: 'Blog', link: '/blog' },
   ],
-  redirects: [
+  redirects: collapseRedirectChains([
+    ...blogMigrationRedirects.map((redirect) => ({ ...redirect, status: 301 as const })),
     {
       source: '/docs/resources/partners.md',
       destination: '/docs/resources/guides.md',
@@ -1816,6 +1842,11 @@ export default defineConfig({
       status: 301,
     },
     {
+      source: '/docs/accounts/access-keys/admin-access-keys',
+      destination: '/docs/accounts/access-keys',
+      status: 301,
+    },
+    {
       source: '/docs/accounts/create/legacy-accounts',
       destination: '/docs/accounts/wallets',
       status: 301,
@@ -2080,12 +2111,13 @@ export default defineConfig({
       destination: '/docs/protocol/zones',
       status: 301,
     },
-  ].map((redirect) => ({
-    ...redirect,
-    // Vercel serves these redirects at root; the public site owns its proxy mount.
-    destination: docsRouteDestination(redirect.destination),
-    status: 301 as const,
-  })),
+  ])
+    // Each retired route answers with its final page, named at the public mount in production.
+    .map((redirect) => ({
+      ...redirect,
+      destination: docsRouteDestination(redirect.destination),
+      status: 301 as const,
+    })),
   codeHighlight: {
     engine: 'highlights',
     langAlias: {

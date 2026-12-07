@@ -41,7 +41,7 @@ describe('AI documentation navigation', () => {
     )
     expect(output.indexOf('[Earn]')).toBeLessThan(output.indexOf('[Deposit]'))
     expect(output).toMatch(
-      /## Zones[\s\S]*limited preview[\s\S]*### Earlier testnet sandbox[\s\S]*Legacy swap/,
+      /## Zones[\s\S]*live on Mainnet[\s\S]*### Earlier testnet sandbox[\s\S]*Legacy swap/,
     )
     expect(output).toMatch(/## Tempo EVM[\s\S]*\[Keys\]/)
     expect(output).toMatch(/## API reference[\s\S]*\[API reference\]/)
@@ -83,24 +83,24 @@ describe('AI documentation navigation', () => {
   it('uses canonical Markdown links under the production mount', () => {
     const output = canonicalizeGeneratedDeveloperLinks(
       renderAiIndex(input),
-      'https://tempo.xyz/developers/docs',
+      'https://tempo.com/developers/docs',
     )
-    expect(output).toContain('(https://tempo.xyz/developers/docs/earn/integrate.md)')
-    expect(output).toContain('(https://tempo.xyz/developers/get-started.md)')
-    expect(output).toContain('(https://tempo.xyz/developers/llms.txt)')
-    expect(output).toContain('(https://tempo.xyz/developers/SKILL.md)')
-    expect(output).toContain('(https://tempo.xyz/developers/index.md)')
-    expect(markdownRoute('https://tempo.xyz/developers/docs/sdk/index.md')).toBe('/docs/sdk')
+    expect(output).toContain('(https://tempo.com/developers/docs/earn/integrate.md)')
+    expect(output).toContain('(https://tempo.com/developers/get-started.md)')
+    expect(output).toContain('(https://tempo.com/developers/llms.txt)')
+    expect(output).toContain('(https://tempo.com/developers/SKILL.md)')
+    expect(output).toContain('(https://tempo.com/developers/index.md)')
+    expect(markdownRoute('https://tempo.com/developers/docs/sdk/index.md')).toBe('/docs/sdk')
     expect(markdownRoute('/developers/docs/sdk/')).toBe('/docs/sdk')
   })
 
   it('keeps the published skill aligned with every visible navigation home', () => {
     const skill = readFileSync('SKILL.md', 'utf8')
     for (const { label, href } of aiDocsSections)
-      expect(skill).toContain(`[${label}](https://tempo.xyz/developers${href}.md)`)
+      expect(skill).toContain(`[${label}](https://tempo.com/developers${href}.md)`)
     expect(skill).toContain('Earn is in beta')
     expect(skill).toContain('Routes is in beta')
-    expect(skill).toContain('Zones is in limited preview')
+    expect(skill).toContain('Zones is live on Mainnet')
     expect(skill).not.toContain('read_web_page')
     expect(skill).not.toContain('/developers/quickstart/')
   })

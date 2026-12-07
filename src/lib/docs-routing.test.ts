@@ -22,8 +22,8 @@ type VocsRedirect = {
   destination: string
 }
 
-const vercelConfig = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), 'vercel.json'), 'utf-8'),
+const edgeRouting = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), 'edge-routing.json'), 'utf-8'),
 ) as { redirects: Redirect[]; rewrites: Redirect[]; trailingSlash?: boolean }
 
 describe('public assets on the docs deployment host', () => {
@@ -32,16 +32,17 @@ describe('public assets on the docs deployment host', () => {
     ['/developers/images/:path*', '/images/:path*'],
     ['/developers/api/og', '/api/og'],
   ])('serves %s from %s without a cross-host redirect', (source, destination) => {
-    expect(vercelConfig.rewrites).toContainEqual({ source, destination })
-    expect(vercelConfig.redirects.find((redirect) => redirect.source === source)).toBeUndefined()
+    expect(edgeRouting.rewrites).toContainEqual({ source, destination })
+    expect(edgeRouting.redirects.find((redirect) => redirect.source === source)).toBeUndefined()
   })
 })
 
-const redirects = vercelConfig.redirects.filter((redirect) => !redirect.has)
-const hostRedirects = vercelConfig.redirects.filter((redirect) => redirect.has)
+const redirects = edgeRouting.redirects.filter((redirect) => !redirect.has)
+const hostRedirects = edgeRouting.redirects.filter((redirect) => redirect.has)
 const vocsRedirects = vocsConfig.redirects as VocsRedirect[]
+const legacyDocsHosts = ['docs.tempo.xyz', 'mainnet.docs.tempo.xyz', 'next.docs.tempo.xyz']
 const legacySectionPathSource =
-  '/:section(api|guide|quickstart|protocol|sdk|cli|wallet|tools|ecosystem|developer-tools)/:path*'
+  '/:section(api|guide|quickstart|protocol|sdk|cli|wallet|tools|ecosystem|developer-tools|agents|earn|routes|zones|network|development|resources|payments)/:path*'
 
 function findRedirect(source: string) {
   return redirects.find((redirect) => redirect.source === source)
@@ -74,14 +75,15 @@ function findHostRedirect(source: string, host: string) {
 }
 
 function findHostRedirectIndex(source: string, host: string) {
-  return vercelConfig.redirects.findIndex(
+  return edgeRouting.redirects.findIndex(
     (redirect) => redirect.source === source && matchesHostCondition(redirect, host),
   )
 }
 
+// Edge redirects use the public mount so proxied requests reach their final URL in one hop.
 function developersProxyDestination(destination: string) {
   if (URL.canParse(destination)) return destination
-  return `/developers${destination === '/' ? '' : destination}`
+  return `${canonicalDevelopersOrigin}${destination === '/' ? '' : destination}`
 }
 
 describe('docs routing redirects', () => {
@@ -125,17 +127,19 @@ describe('docs routing redirects', () => {
     })
   })
 
-  it('keeps Vercel redirects root-relative in production and preview', () => {
-    expect(docsRouteDestination('/', 'production')).toBe('/')
+  it('names the public mount in production and stays on preview hosts', () => {
+    expect(docsRouteDestination('/', 'production')).toBe(canonicalDevelopersOrigin)
     expect(docsRouteDestination('/', 'preview')).toBe('/')
-    expect(docsRouteDestination('/docs/api', 'production')).toBe('/docs/api')
+    expect(docsRouteDestination('/docs/api', 'production')).toBe(
+      `${canonicalDevelopersOrigin}/docs/api`,
+    )
     expect(docsRouteDestination('/docs/api', 'preview')).toBe('/docs/api')
-    expect(docsRouteDestination('https://tempo.xyz/learn/stablecoin-payroll/', 'production')).toBe(
-      'https://tempo.xyz/learn/stablecoin-payroll/',
+    expect(docsRouteDestination('https://tempo.com/learn/stablecoin-payroll/', 'production')).toBe(
+      'https://tempo.com/learn/stablecoin-payroll/',
     )
   })
 
-  it('keeps retired documentation redirects on the deployment host', async () => {
+  it('sends retired documentation routes to their final public URL in production', async () => {
     vi.stubEnv('VERCEL_ENV', 'production')
     vi.resetModules()
     try {
@@ -146,19 +150,16 @@ describe('docs routing redirects', () => {
       expect(productionRedirects).toHaveLength(vocsRedirects.length)
       for (const redirect of productionRedirects) {
         expect(redirect.status, redirect.source).toBe(301)
-        if (!URL.canParse(redirect.destination)) {
-          expect(redirect.destination).toMatch(/^\//)
-          expect(redirect.destination).not.toMatch(/^\/developers(?:\/|$)/)
-        }
+        expect(URL.canParse(redirect.destination), redirect.source).toBe(true)
       }
       expect(productionRedirects).toContainEqual({
         source: '/docs/guide',
-        destination: '/docs/quickstart/integrate-tempo',
+        destination: `${canonicalDevelopersOrigin}/docs/quickstart/integrate-tempo`,
         status: 301,
       })
       expect(productionRedirects).toContainEqual({
         source: '/docs/protocol/tip20-rewards',
-        destination: '/docs/protocol/upgrades/t7#deprecate-tip-20-rewards',
+        destination: `${canonicalDevelopersOrigin}/docs/protocol/upgrades/t7#deprecate-tip-20-rewards`,
         status: 301,
       })
     } finally {
@@ -200,7 +201,7 @@ describe('docs routing redirects', () => {
     for (const prefix of ['', '/developers']) {
       for (const source of ['/docs/ecosystem/assets', '/docs/partners/assets']) {
         expect(findRedirect(`${prefix}${source}`)).toMatchObject({
-          destination: `${prefix}/docs/partners/stablecoins`,
+          destination: `${canonicalDevelopersOrigin}/docs/partners/stablecoins`,
           permanent: true,
         })
       }
@@ -208,7 +209,7 @@ describe('docs routing redirects', () => {
   })
 
   it('normalizes trailing slashes before static route handling', () => {
-    expect(vercelConfig.trailingSlash).toBe(false)
+    expect(edgeRouting.trailingSlash).toBe(false)
   })
 
   describe('TIP index', () => {
@@ -231,11 +232,11 @@ describe('docs routing redirects', () => {
     })
 
     it('evaluates the exact redirects before legacy docs-host catch-alls', () => {
-      const firstTipRedirect = vercelConfig.redirects.findIndex(
+      const firstTipRedirect = edgeRouting.redirects.findIndex(
         (redirect) => redirect.source === '/developers/docs/protocol/tips' && !redirect.has,
       )
 
-      for (const host of ['docs.tempo.xyz', 'next.docs.tempo.xyz']) {
+      for (const host of legacyDocsHosts) {
         expect(firstTipRedirect).toBeLessThan(findHostRedirectIndex('/developers/:path*', host))
         expect(firstTipRedirect).toBeLessThan(findHostRedirectIndex('/:path*', host))
       }
@@ -277,14 +278,14 @@ describe('docs routing redirects', () => {
     })
   })
 
-  describe.each(['docs.tempo.xyz', 'next.docs.tempo.xyz'])('canonical redirects for %s', (host) => {
+  describe.each(legacyDocsHosts)('canonical redirects for %s', (host) => {
     it.each([
-      ['/', 'https://tempo.xyz/developers'],
-      ['/developers', 'https://tempo.xyz/developers'],
-      ['/docs', 'https://tempo.xyz/developers'],
-      ['/developers/docs', 'https://tempo.xyz/developers'],
-      ['/developers/:path*', 'https://tempo.xyz/developers/:path*'],
-      ['/:path*', 'https://tempo.xyz/developers/:path*'],
+      ['/', 'https://tempo.com/developers'],
+      ['/developers', 'https://tempo.com/developers'],
+      ['/docs', 'https://tempo.com/developers'],
+      ['/developers/docs', 'https://tempo.com/developers'],
+      ['/developers/:path*', 'https://tempo.com/developers/:path*'],
+      ['/:path*', 'https://tempo.com/developers/:path*'],
     ])('redirects %s to %s', (source, destination) => {
       expect(findHostRedirect(source, host)).toMatchObject({
         source,
@@ -313,11 +314,11 @@ describe('docs routing redirects', () => {
 
     it.each([
       [
-        '/:section(api|guide|quickstart|protocol|sdk|cli|wallet|tools|ecosystem|changelog|partners)',
+        '/:section(api|guide|quickstart|protocol|sdk|cli|wallet|tools|ecosystem|changelog|partners|agents|earn|routes|zones|network|development|payments)',
         `${canonicalDevelopersOrigin}/docs/:section`,
       ],
       [
-        '/:section(api|guide|quickstart|protocol|sdk|cli|wallet|tools|ecosystem|developer-tools)/:path*',
+        '/:section(api|guide|quickstart|protocol|sdk|cli|wallet|tools|ecosystem|developer-tools|agents|earn|routes|zones|network|development|resources|payments)/:path*',
         `${canonicalDevelopersOrigin}/docs/:section/:path*`,
       ],
     ])('redirects legacy section %s to %s before the host catch-all', (source, destination) => {
@@ -370,10 +371,12 @@ describe('docs routing redirects', () => {
     ['/developer-tools/indexer', '/docs/api/indexer-api'],
     ['/hosted-services', '/docs/api'],
     ['/hosted-services/:path*', '/docs/api'],
-  ])('redirects %s to %s', (source, destination) => {
+  ])('redirects %s to %s at the public mount', (source, destination) => {
     expect(findRedirect(source)).toMatchObject({
       source,
-      destination,
+      destination: developersProxyDestination(
+        destination.replace(/^\/developers(?=\/|$)/, '') || '/',
+      ),
       permanent: true,
     })
   })

@@ -47,7 +47,7 @@ export const docsLinkCards = {
   accounts: [
     {
       title: 'Create an account',
-      description: 'Build an account from its first signer on devnet.',
+      description: 'Build an account from its first signer on testnet.',
       icon: 'wallet',
       links: [['Create an account', '/docs/accounts/create']],
     },
@@ -161,7 +161,7 @@ export const docsLinkCards = {
       icon: 'code',
       links: [
         ['Console guide', '/docs/api/console'],
-        ['Open Tempo Console', 'https://console.tempo.xyz/'],
+        ['Open Tempo Console', 'https://tempo.com/console'],
       ],
     },
   ],

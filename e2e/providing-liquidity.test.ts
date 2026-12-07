@@ -4,19 +4,6 @@ import { expect, test } from './live'
 test('providing liquidity - place and query order', async ({ page }) => {
   test.setTimeout(180000)
 
-  // Set up virtual authenticator via CDP
-  const client = await page.context().newCDPSession(page)
-  await client.send('WebAuthn.enable')
-  const { authenticatorId } = await client.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-    },
-  })
-
   await page.goto('/docs/guide/stablecoin-dex/providing-liquidity')
 
   // Step 1: Sign in
@@ -50,7 +37,4 @@ test('providing liquidity - place and query order', async ({ page }) => {
 
   // Wait for order details to show (order type indicator)
   await expect(page.getByText('Buy').first()).toBeVisible({ timeout: 30000 })
-
-  // Clean up
-  await client.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId })
 })

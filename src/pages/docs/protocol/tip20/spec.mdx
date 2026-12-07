@@ -7,9 +7,10 @@ ogImage: /og/2026-q4/og_2026-q4_docs_protocol-tip20-spec_title-f5_v02.png
 import { docsSpecificationMeta } from '../../../../styles/surfaces.styles'
 
 import { Badge } from '../../../../components/Badge'
+import { Link } from 'waku'
 
 <div className={`docs-specification-meta ${docsSpecificationMeta().className}`}>
-  <a href="/docs/protocol"><Badge>Specification</Badge></a>
+  <Link to="/docs/protocol"><Badge>Specification</Badge></Link>
 </div>
 
 # TIP-20 Tokens Specification
@@ -189,10 +190,11 @@ interface ITIP20 {
     
     /// @notice Updates the logo URI (requires DEFAULT_ADMIN_ROLE)
     /// @param newLogoURI The new logo URI (max 256 bytes; empty string clears the field)
-    /// @dev If non-empty, MUST be a syntactically valid URI with a scheme in the
-    ///      allowlist {https, http, ipfs, data} (case-insensitive).
+    /// @dev If non-empty, MUST start with an RFC 3986 scheme followed by `:`, and the scheme
+    ///      MUST be in the allowlist {https, http, ipfs, data} (case-insensitive).
+    ///      Only the length and scheme are validated; the rest of the URI is not.
     ///      Reverts LogoURITooLong if length > 256 bytes.
-    ///      Reverts InvalidLogoURI if the scheme is not in the allowlist or the URI is malformed.
+    ///      Reverts InvalidLogoURI if the scheme is missing, malformed, or not in the allowlist.
     function setLogoURI(string calldata newLogoURI) external;
     
     // =========================================================================
@@ -299,6 +301,40 @@ interface ITIP20 {
     function DOMAIN_SEPARATOR() external view returns (bytes32);
 
     // =========================================================================
+    //                                Rewards
+    // =========================================================================
+
+    struct UserRewardInfo {
+        address rewardRecipient;
+        uint256 rewardPerToken;
+        uint256 rewardBalance;
+    }
+
+    /// @notice No-op. New reward distributions are disabled (TIP-1075).
+    function distributeReward(uint256 amount) external;
+
+    /// @notice No-op. Reward opt-ins and recipient changes are disabled (TIP-1075).
+    function setRewardRecipient(address recipient) external;
+
+    /// @notice Transfers the caller's settled reward balance from the token contract
+    /// @dev Pays at most the token contract's own balance; any remainder stays claimable.
+    ///      Reverts if the token is paused or the TIP-403 policy rejects the transfer.
+    /// @return The amount claimed
+    function claimRewards() external returns (uint256);
+
+    /// @notice Returns the settled reward balance claimable by an account
+    function getPendingRewards(address account) external view returns (uint128);
+
+    /// @notice Returns an account's stored reward state
+    function userRewardInfo(address account) external view returns (UserRewardInfo memory);
+
+    /// @notice Returns the stored global reward-per-token accumulator
+    function globalRewardPerToken() external view returns (uint256);
+
+    /// @notice Returns the stored opted-in supply
+    function optedInSupply() external view returns (uint128);
+
+    // =========================================================================
     //                                Events
     // =========================================================================
 
@@ -361,6 +397,8 @@ interface ITIP20 {
     /// @param to The address receiving tokens (address(0) for burns)
     /// @param amount The amount of tokens transferred
     /// @param memo The 32-byte memo associated with this movement
+    /// @dev Not emitted when a receive policy redirects a transfer or mint to ReceivePolicyGuard;
+    ///      the memo is recorded in the blocked-transfer receipt instead.
     event TransferWithMemo(
         address indexed from,
         address indexed to,
@@ -460,7 +498,7 @@ interface ITIP20 {
     /// @notice The provided logoURI exceeds the 256-byte cap
     error LogoURITooLong();
 
-    /// @notice The provided logoURI is malformed or uses a scheme outside the allowlist
+    /// @notice The provided logoURI has no valid scheme or uses a scheme outside the allowlist
     error InvalidLogoURI();
 
 }
@@ -518,7 +556,7 @@ The `DOMAIN_SEPARATOR` is computed dynamically on every call using `block.chaini
 ## Logo URI
 Every TIP-20 exposes an optional on-chain `logoURI`, added in the [T5 network upgrade](/docs/protocol/upgrades/t5). Wallets and explorers read the icon directly from the token contract via `logoURI()`, without an off-chain registry round-trip. Tokens without a `logoURI` continue to work; the field is empty by default.
 
-The admin (`DEFAULT_ADMIN_ROLE`) sets or clears it via `setLogoURI(string newLogoURI)`, which emits `LogoURIUpdated(msg.sender, newLogoURI)`. An empty string is valid and clears the field. A non-empty value must be at most 256 bytes (`LogoURITooLong` otherwise) and a syntactically valid URI whose scheme is in the allowlist `{https, http, ipfs, data}`, matched case-insensitively (`InvalidLogoURI` otherwise).
+The admin (`DEFAULT_ADMIN_ROLE`) sets or clears it via `setLogoURI(string newLogoURI)`, which emits `LogoURIUpdated(msg.sender, newLogoURI)`. An empty string is valid and clears the field. A non-empty value must be at most 256 bytes (`LogoURITooLong` otherwise) and start with a scheme in the allowlist `{https, http, ipfs, data}`, matched case-insensitively and followed by `:` (`InvalidLogoURI` otherwise). The protocol doesn't validate the rest of the URI.
 
 Per the [specification's recommended formats](https://tips.sh/1026#recommended-formats), use a square, single-frame rasterized image (PNG or WebP). SVG is allowed by the scheme allowlist but not recommended — integrators that accept SVG must follow its SVG-handling guidance.
 
@@ -553,12 +591,58 @@ TIP20ChannelReserve also has implicit approval, with the logical-participant aut
 ### Payment-channel reserve
 The enshrined `TIP20ChannelReserve` precompile at [`0x4D50500000000000000000000000000000000000`](https://explore.tempo.xyz/address/0x4D50500000000000000000000000000000000000) (ASCII `MPP`) uses an internal custody-transfer path without requiring ERC-20 allowance. For channels opened under these rules:
 
-- `open` and `topUp` MUST authorize the logical payer as sender and resolved payee as recipient, and validate the payee's receive policy against the payer. The reserve need not be issuer-policy-authorized as the physical custody recipient.
+- `open` and nonzero `topUp` MUST authorize the logical payer as sender and resolved payee as recipient, and validate the payee's receive policy against the payer. The reserve need not be issuer-policy-authorized as the physical custody recipient. A zero `topUp` moves no funds and runs no token-policy checks; it only cancels a pending close request.
 - `settle` and positive capture in `close` MUST recheck the payer-to-payee issuer policy. Delivery to the payee evaluates its receive policy against the logical payer, not the physical reserve sender.
 - Descriptor-bound refunds MUST return only to the authenticated payer. They bypass TIP-403 sender/recipient authorization, including authorization of the reserve itself, but MUST pass the payer's receive policy with the reserve as sender.
 - Custody movement MUST retain pause, recipient, balance, and applicable access-key spending-limit checks, and emit standard `Transfer` events. A receive-policy rejection MUST revert the channel operation instead of creating a guarded payment. Failed delivery MUST leave channel accounting unchanged.
 
 See [TIP-1095](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1095.md) for the operation-specific authorization rules and the [channel lifecycle](/docs/protocol/upgrades/t5#enshrined-tip-20-reserve-channel) for descriptors and vouchers.
+
+<span id="configurable-voucher-signers" />
+
+#### Configurable voucher signers (T15)
+
+From [T15](/docs/protocol/upgrades/t15), the voucher signer (`authorizedSigner` if nonzero, otherwise `payer`) can be a [configurable account](/docs/development/configurable-accounts). These rules come from [TIP-1166](https://tips.sh/1166) and apply only once T15 activates, which isn't scheduled yet. Before T15, a configurable account can't sign vouchers: set a separate single-key `authorizedSigner`.
+
+- **Salt rule:** `open` reads the signer's configuration commitment from state as it is when the call executes. If it is nonzero, `descriptor.salt` MUST equal it, or `open` reverts with `SaltNotSignerCommitment`. That commitment becomes the channel's opening commitment, and `open` emits `OpeningCommitmentRecorded`. If the signer has no commitment, the opening commitment is zero and `salt` stays payer-chosen.
+- **Voucher checks:** `settle` and `close` check vouchers against the opening commitment, never the signer's current configuration, so a later configuration change can't void a voucher the payee holds. A channel with a nonzero opening commitment accepts only `0x05` configurable-account signatures whose account is the signer, whose configuration hashes to the opening commitment, and whose owner signatures reach the threshold. Primitive and Keychain (`0x03`, `0x04`) signatures are rejected. On a channel with a zero opening commitment, a primitive signature must recover to the signer, and a `0x05` signature must use a version-0 configuration that derives the signer's address. A failed check reverts with `InvalidSignature`.
+- **One channel per transaction:** because the salt can't vary, a payer can open only one channel per payee, operator, token, and configurable signer in a transaction. A second reverts with `ChannelAlreadyExists`.
+
+```solidity
+/// Emitted by open when the signer has a nonzero configuration commitment.
+event OpeningCommitmentRecorded(bytes32 indexed channelId, address indexed signer, bytes32 commitment);
+
+/// Returns whether settle and close would accept a voucher signature for a channel.
+/// Reverts with ChannelNotFound if the channel doesn't exist. Doesn't check
+/// cumulativeAmount against the channel's deposit or settled amount.
+function verifyVoucher(ChannelDescriptor calldata descriptor, uint96 cumulativeAmount, bytes calldata signature)
+    external
+    view
+    returns (bool valid);
+
+error RootKeyRetired(address account);
+error SignerConfigChanged(address signer);
+error SaltNotSignerCommitment(address signer, bytes32 commitment);
+```
+
+**`verifyVoucher`** runs the same signature checks as `settle` and `close` against the channel's opening commitment, and charges the same gas as the voucher check in `settle`. It doesn't compare `cumulativeAmount` with the deposit or settled amount: read those with `getChannel`. Payees can call it to check a voucher before serving, without reimplementing the configurable-account rules. Alternatively, when `OpeningCommitmentRecorded` was emitted for the channel, check the voucher without a state read by applying every `settle` check yourself: the signature is a `0x05` configurable-account signature, its account is the signer, its configuration hashes to `descriptor.salt`, and its owner signatures over the voucher digest reach the threshold. A configuration that hashes to `salt` proves nothing about the voucher on its own, because the configuration is public.
+
+**`OpeningCommitmentRecorded`** shows which signer configuration signs for a channel. Index it in indexers. Comparing it with the account's latest `ConfigurableAccountConfigUpdated` or `AccountUpgraded` event finds channels opened under an old configuration.
+
+<span id="channel-reserve-errors" />
+
+#### Channel reserve errors for configurable signers
+
+| Error | When | What to do |
+|---|---|---|
+| `SaltNotSignerCommitment(signer, commitment)` | `open` with a signer whose configuration commitment is nonzero and differs from `salt`. | Retry `open` with `salt` set to the returned `commitment`, the signer's current configuration commitment. |
+| `SignerConfigChanged(signer)` | Nonzero `topUp` on a channel whose signer changed its configuration since `open`. | Close the channel and open a new one under the current configuration with its commitment as `salt`. Vouchers signed under the opening configuration still settle. |
+| `RootKeyRetired(signer)` | Nonzero `topUp` on a channel opened with a zero opening commitment whose signer has since gained a configuration commitment, by upgrading or registering one. | Close the channel and reopen it with the new commitment as `salt`. Until it closes, only the original key or version-0 configuration can sign its vouchers. |
+
+A zero `topUp` still succeeds in each case and cancels a pending close request.
+
+**Close channels before migrating.** Close open channels before a payer becomes a configurable account, whether by [upgrading a single-key account](/docs/accounts/account-configuration/account-upgrade) or by registering a configuration for an address that had none. A channel opened before the migration has a zero opening commitment: its vouchers can still be signed only by the original key or the version-0 configuration that derives the address, never by a configuration the account registers or rotates to, and a nonzero `topUp` reverts with `RootKeyRetired`. In wallets, offer to close these channels as part of the migration and reopen them afterwards with the commitment as `salt`.
+
 
 ## TIP20Factory
 The `TIP20Factory` contract is the canonical entrypoint for creating new TIP-20 tokens on Tempo. The factory derives deterministic deployment addresses using a caller-provided salt, combined with the caller's address, under a fixed 12-byte TIP-20 prefix. The resulting address is predictable; if it is already occupied, creation reverts rather than overwriting the existing token. The `TIP20Factory` precompile is deployed at `0x20Fc000000000000000000000000000000000000`.
@@ -588,7 +672,7 @@ interface ITIP20Factory {
     /// @notice Creates and deploys a new TIP-20 token
     /// @param name The token's ERC-20 name
     /// @param symbol The token's ERC-20 symbol
-    /// @param currency The token's currency identifier (ISO 4217 code, when available). Immutable after creation. See Currency Declaration (https://tempo.xyz/developers/docs/protocol/tip20/overview#currency-declaration).
+    /// @param currency The token's currency identifier (ISO 4217 code, when available). Immutable after creation. See Currency Declaration (https://tempo.com/developers/docs/protocol/tip20/overview#currency-declaration).
     /// @param quoteToken The TIP-20 quote token used for exchange pricing
     /// @param admin The address to receive DEFAULT_ADMIN_ROLE on the new token
     /// @param salt A unique salt for deterministic address derivation
@@ -619,7 +703,7 @@ interface ITIP20Factory {
     /// @notice Creates and deploys a new TIP-20 token with an initial logoURI
     /// @dev Identical to the 6-arg overload, but additionally sets logoURI at creation.
     ///      Validation rules for logoURI are the same as setLogoURI (256-byte cap,
-    ///      allowlisted schemes, syntactically valid URI). Empty string is valid and
+    ///      allowlisted scheme prefix). Empty string is valid and
     ///      leaves logoURI unset (no LogoURIUpdated event emitted). When non-empty, the
     ///      new token emits LogoURIUpdated(msg.sender, logoURI) from its own address.
     function createToken(

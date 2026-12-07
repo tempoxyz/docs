@@ -1,6 +1,6 @@
 ---
 title: Execution and Gas
-seoTitle: "Execution & Gas in Tempo Zones | Docs"
+seoTitle: "Execution & Gas in Tempo Zones | Tempo Docs"
 description: Specification for gas accounting, fee tokens, fixed TIP-20 gas costs, contract creation limits, and token management on Tempo Zones.
 ogImage: /og/2026-q4/og_2026-q4_docs_protocol-zones-execution_title-f5_v02.png
 ---
@@ -22,7 +22,7 @@ Inside the Zone, fixed system contracts handle token movement. `ZoneInbox` mints
 
 Zones use the same fee units and gas accounting as [Tempo transaction fees](/docs/protocol/fees/spec-fee). A transaction selects its fee token through `feeToken`. The token must be enabled by the portal admin and initialized, meaning a Zone block has processed its enablement. If `feeToken` is omitted, the Zone uses the default token set when the Zone was created.
 
-On Tempo, the [Fee AMM](/docs/protocol/fees/spec-fee-amm) converts the user's fee token into the validator's preferred stablecoin. The Zone fee manager (`ZoneFeeManager`) skips that conversion and collects the selected token directly. So a Zone fee token doesn't need to be USD-denominated, as Tempo fee tokens must be. The token's pause state and [TIP-403](/docs/protocol/tip403/spec) transfer policy still apply.
+On Tempo, the [Fee AMM](/docs/protocol/fees/spec-fee-amm) converts the user's fee token into the validator's preferred stablecoin. The Zone fee manager (`ZoneFeeManager`) skips that conversion and collects the selected token directly. So a Zone fee token doesn't need to be USD-denominated, as Tempo fee tokens must be. The [TIP-403](/docs/protocol/tip403/spec) transfer policy still applies. Under T13, a token's Tempo pause flag isn't mirrored into Zone execution. A pause still blocks token transfers on Tempo, including portal deposits and withdrawal delivery.
 
 ## Deposit Fees
 
@@ -36,6 +36,14 @@ fee = FIXED_DEPOSIT_GAS × zoneGasRate
 
 Deposits must also cover the bounce-back fee. The Zone deducts it when a [failed deposit](/docs/protocol/zones/bridging#encrypted-deposits) is refunded to Tempo. To read both amounts, call `calculateDepositFee()` and `calculateBouncebackFee()` on the portal.
 
+The bounce-back fee depends on the current Tempo base fee:
+
+```text
+fee = ceil(bouncebackGas × baseFee / 10^12)
+```
+
+An `eth_call` without a gas price runs with a base fee of 0, so `calculateBouncebackFee()` returns 0 through it. Compute the fee from `bouncebackGas()` and the latest Tempo block's base fee instead.
+
 ## Withdrawal Fees
 
 Withdrawals charge a processing fee in the withdrawn token:
@@ -47,6 +55,21 @@ fee = (WITHDRAWAL_BASE_GAS + gasLimit) × tempoGasRate
 `WITHDRAWAL_BASE_GAS` is 50,000 gas. `gasLimit` is the gas the user reserves for a [withdrawal callback](/docs/protocol/zones/bridging), a contract call on Tempo that runs with the withdrawal. It's `0` for a plain withdrawal, with a maximum of 10,000,000.
 
 The sequencer, which orders Zone blocks and submits them to the portal, sets `tempoGasRate` through `ZoneOutbox.setTempoGasRate()`. It can't exceed the `maxTempoGasRate` that the portal admin sets. Call `calculateWithdrawalFee(gasLimit)` to read the fee. The withdrawal fee is charged on top of the requested withdrawal amount. It's separate from the Zone transaction gas fee.
+
+## Fee Changes
+
+Each fee input has one owner and one event that announces a change:
+
+| Input | Set by | Event |
+|-------|--------|-------|
+| `zoneGasRate` | Portal admin | `ZoneGasRateUpdated` on the Tempo portal |
+| `bouncebackGas` | Portal admin | `BouncebackGasUpdated` on the Tempo portal |
+| `maxTempoGasRate` | Portal admin | `MaxTempoGasRateUpdated` on the Tempo portal |
+| `tempoGasRate` | Sequencer | `TempoGasRateUpdated` on the Zone outbox |
+
+Cache the deposit fee until the portal emits one of its events. The Zone RPC [filters out](/docs/protocol/zones/rpc#event-filtering) outbox events, so read `calculateWithdrawalFee(gasLimit)` before each withdrawal. The Tempo base fee changes between blocks, so read it whenever you price a bounce-back.
+
+The Zone's own base fee is 0 in every block. You don't need to read it before sending a transaction.
 
 ## Fixed Gas Costs
 
@@ -86,7 +109,7 @@ The portal admin manages which TIP-20 tokens are available on a Zone:
 | `pauseDeposits(token)` | Stops new deposits for the token. Withdrawal processing remains available unless the portal is paused. |
 | `resumeDeposits(token)` | Restarts deposits for a previously paused token. |
 
-From [T13](/docs/protocol/upgrades/t13), the network upgrade active on testnet and mainnet, a token enablement takes effect when a Zone block processes it. The sequencer then submits that progress to the portal in a batch. `enableToken` reverts while eight enablements are pending, meaning no Zone block has processed them yet. Before T13, other admission limits apply.
+From [T13](/docs/protocol/upgrades/t13), the network upgrade active on testnet and mainnet, a token enablement takes effect when a Zone block processes it. The sequencer then submits that progress to the portal in a batch. `enableToken` reverts until an accepted batch initializes the token-enablement cursor. It also reverts while eight enablements remain unconfirmed by an accepted batch. Before T13, other admission limits apply.
 
 Once enabled, a token can't be disabled. Withdrawals still depend on whether the [portal is paused](/docs/protocol/zones/architecture#portal-access-and-pausing), its access controls, and the token's TIP-403 policy. A token on a Zone uses the same address as the TIP-20 token it represents on Tempo. `ZoneInbox` mints it on deposit, and `ZoneOutbox` burns it on withdrawal. No mechanism exists to create new tokens on a Zone.
 

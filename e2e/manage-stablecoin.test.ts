@@ -4,19 +4,6 @@ import { expect, test } from './live'
 test('manage stablecoin - grant and revoke roles', async ({ page }) => {
   test.setTimeout(180000)
 
-  // Set up virtual authenticator via CDP
-  const client = await page.context().newCDPSession(page)
-  await client.send('WebAuthn.enable')
-  const { authenticatorId } = await client.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-    },
-  })
-
   await page.goto('/docs/guide/issuance/manage-stablecoin')
 
   // Step 1: Sign in
@@ -75,7 +62,4 @@ test('manage stablecoin - grant and revoke roles', async ({ page }) => {
 
   // Wait for revoke receipt
   await expectDemoSuccess(page, page.getByRole('link', { name: 'View receipt' }).nth(2))
-
-  // Clean up
-  await client.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId })
 })

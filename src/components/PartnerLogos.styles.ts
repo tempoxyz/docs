@@ -192,6 +192,11 @@ export const partnerLogoAcross = style({
   backgroundImage: 'url("/assets/partners/directory/across.svg")',
 })
 
+export const partnerLogoDebridge = style({
+  width: '24px',
+  backgroundImage: 'url("/assets/partners/directory/debridge.svg")',
+})
+
 export const partnerLogoSenseinode = style({
   width: '24px',
   backgroundImage: 'url("/assets/partners/directory/senseinode.svg")',
@@ -546,6 +551,26 @@ export const partnerLogoFigure = style({
 
 export const partnerLogoHastra = style({
   backgroundImage: 'url("/assets/partners/directory/hastra.ico")',
+})
+
+export const partnerLogoTenbin = style({
+  backgroundImage: 'url("/assets/partners/directory/tenbin.svg")',
+})
+
+export const partnerLogoSecuritize = style({
+  backgroundImage: 'url("/assets/partners/directory/securitize.svg")',
+})
+
+export const partnerLogoMaple = style({
+  backgroundImage: 'url("/assets/partners/directory/maple.svg")',
+})
+
+export const partnerLogoEthena = style({
+  backgroundImage: 'url("/assets/partners/directory/ethena.svg")',
+})
+
+export const partnerLogoReProtocol = style({
+  backgroundImage: 'url("/assets/partners/directory/re-protocol.svg")',
 })
 
 export const partnerLogoDwellir = style({

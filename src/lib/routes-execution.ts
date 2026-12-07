@@ -1,3 +1,4 @@
+import { Permissions } from 'accounts'
 import { formatUnits } from 'viem'
 import { z } from 'zod'
 import { developersApiPath } from '../marketing/app/_lib/developersPaths'
@@ -38,6 +39,8 @@ const docsKeyGuides: Record<string, string> = {
 const reloadToRestart = 'Reload the page to start a new test.'
 const notFound = 'Not found for this key’s project. Use the key that created it.'
 /** Demo guidance for Routes error codes whose API message does not say what to do next. */
+/** Guides that only say to retry, which an error's own details explain better. */
+const retryGuides = new Set(['deposit_address_not_available', 'quote_not_available'])
 const errorGuides: Record<string, string> = {
   api_key_missing: 'Add your project API key to continue.',
   api_key_invalid: 'The API key was rejected. Check your project API key.',
@@ -100,7 +103,9 @@ export class RoutesApiError extends Error {
     const text =
       (docsKey && code && docsKeyGuides[code]) ||
       subsidy ||
-      (code && errorGuides[code]) ||
+      // Details name the refused field (such as an unapproved sender), so they replace guides that only say retry.
+      // The docs demo key's refusals aren't the reader's, so its requests keep the guide.
+      (code && !(details && !docsKey && retryGuides.has(code)) && errorGuides[code]) ||
       (error?.message ? `${error.message}${details ? ` ${details}.` : ''}` : undefined) ||
       (result.status >= 500
         ? 'The Routes API could not complete this request. Try again shortly.'
@@ -338,6 +343,60 @@ export function assertSufficientBalance(options: {
   )
 }
 export type TempoCall = { to: `0x${string}`; data: `0x${string}`; value: bigint }
+
+/**
+ * The access key a Routes batch needs from Tempo ID. The Routes API picks the contracts a batch
+ * calls, such as an approval and a router, so no access key can name them at sign-in. This one
+ * scopes every contract the batch calls, and limits the source token to the amount plus 1%, plus
+ * `feeLimit` for a network fee paid in the source token, since account-paid fees spend the limit.
+ * The network fee can come from another stablecoin, such as for a EURC.e source, so each of
+ * `feeTokens` gets `feeLimit` too.
+ */
+/** The USD stablecoins that can pay a Routes batch's network fee on a Tempo chain, by address. */
+export function routesFeeTokens(chainId: number): `0x${string}`[] {
+  return (['USDC.e', 'pathUSD', 'usdt0', 'ousd'] as const).flatMap((token) => {
+    try {
+      const { limits } = Permissions.resolve(
+        { expiry: '1h', limits: [{ limit: '1', token }] },
+        { chainId },
+      )
+      return limits?.map((l) => l.token) ?? []
+    } catch {
+      // The token has no deployment on this chain.
+      return []
+    }
+  })
+}
+
+export function routesAccessKey(options: {
+  chainId: number
+  calls: readonly Pick<TempoCall, 'to'>[]
+  token: `0x${string}`
+  amount: bigint
+  feeTokens?: readonly `0x${string}`[]
+  feeLimit?: bigint
+}) {
+  const feeLimit = options.feeLimit ?? 1_000_000n
+  const source = options.token.toLowerCase()
+  const feeTokens = [
+    ...new Set((options.feeTokens ?? []).map((t) => t.toLowerCase() as `0x${string}`)),
+  ].filter((t) => t !== source)
+  const addresses = [
+    ...new Set([options.token, ...options.calls.map((c) => c.to)].map((a) => a.toLowerCase())),
+  ] as `0x${string}`[]
+  return {
+    chainId: options.chainId,
+    expiry: '1h',
+    limits: [
+      {
+        token: options.token,
+        limit: options.amount + options.amount / 100n + 1n + feeLimit,
+      },
+      ...feeTokens.map((token) => ({ token, limit: feeLimit })),
+    ],
+    scopes: addresses.map((address) => ({ address })),
+  } as const
+}
 export type TempoSendCalls = (parameters: {
   calls: TempoCall[]
   chainId: number
@@ -357,13 +416,15 @@ export async function submitTempoCalls(
     readBalance: () => Promise<bigint>
     /** Rejects when the batch would revert, before the wallet opens. */
     simulate: (calls: TempoCall[]) => Promise<unknown>
+    /** Gets the wallet's approval for the batch, such as an access key, before anything is sent. */
+    authorize?: (calls: TempoCall[]) => Promise<unknown>
     onHash: (hash: string) => void
     onBroadcast?: () => void
   },
 ) {
   assertUnexpired(options.expiresAt)
   if (options.connected?.toLowerCase() !== options.sender.toLowerCase())
-    throw new Error('Sign in to Tempo Wallet as the sender entered in step 1.')
+    throw new Error('Sign in with Tempo as the sender entered in step 1.')
   const { amount: required, ...token } = options.required
   assertSufficientBalance({ balance: await options.readBalance(), required, ...token })
   const calls = options.calls.map(({ to, data, value }) => ({
@@ -372,6 +433,7 @@ export async function submitTempoCalls(
     value: BigInt(value),
   }))
   await options.simulate(calls)
+  await options.authorize?.(calls)
   options.onBroadcast?.()
   const result = await sendCalls({
     calls,
@@ -382,7 +444,7 @@ export async function submitTempoCalls(
   const hash = result.receipts?.[0]?.transactionHash
   if (!hash || !/^0x[\da-fA-F]{64}$/.test(hash))
     throw new Error(
-      'Tempo Wallet returned no transaction hash. Check wallet history before submitting again.',
+      'Tempo returned no transaction hash. Check the account history before submitting again.',
     )
   options.onHash(hash)
   if (result.status !== 'success') throw new SourceRevertedError()

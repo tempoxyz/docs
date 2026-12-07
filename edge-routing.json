@@ -1,0 +1,2987 @@
+{
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/blog",
+      "destination": "https://tempo.com/blog/?channel=engineering",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog",
+      "destination": "https://tempo.com/blog/?channel=engineering",
+      "permanent": true
+    },
+    {
+      "source": "/blog/",
+      "destination": "https://tempo.com/blog/?channel=engineering",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/",
+      "destination": "https://tempo.com/blog/?channel=engineering",
+      "permanent": true
+    },
+    {
+      "source": "/blog.md",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog.md",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog.md/",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog.md/",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/index.md",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/index.md",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/index.md/",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/index.md/",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog.md",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog.md",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog.md/",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog.md/",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/index.md",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/index.md",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/index.md/",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/index.md/",
+      "destination": "https://tempo.com/blog.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/human-authorization-in-agentic-workflows",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/human-authorization-in-agentic-workflows",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/human-authorization-in-agentic-workflows/",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/human-authorization-in-agentic-workflows/",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/human-authorization-in-agentic-workflows.md",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/human-authorization-in-agentic-workflows.md",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/human-authorization-in-agentic-workflows.md/",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/human-authorization-in-agentic-workflows.md/",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/human-authorization-in-agentic-workflows.md",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/human-authorization-in-agentic-workflows.md",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/human-authorization-in-agentic-workflows.md/",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/human-authorization-in-agentic-workflows.md/",
+      "destination": "https://tempo.com/blog/human-authorization-in-agentic-workflows.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/introducing-mercator",
+      "destination": "https://tempo.com/blog/introducing-mercator/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/introducing-mercator",
+      "destination": "https://tempo.com/blog/introducing-mercator/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/introducing-mercator/",
+      "destination": "https://tempo.com/blog/introducing-mercator/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/introducing-mercator/",
+      "destination": "https://tempo.com/blog/introducing-mercator/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/introducing-mercator.md",
+      "destination": "https://tempo.com/blog/introducing-mercator.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/introducing-mercator.md",
+      "destination": "https://tempo.com/blog/introducing-mercator.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/introducing-mercator.md/",
+      "destination": "https://tempo.com/blog/introducing-mercator.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/introducing-mercator.md/",
+      "destination": "https://tempo.com/blog/introducing-mercator.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/introducing-mercator.md",
+      "destination": "https://tempo.com/blog/introducing-mercator.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/introducing-mercator.md",
+      "destination": "https://tempo.com/blog/introducing-mercator.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/introducing-mercator.md/",
+      "destination": "https://tempo.com/blog/introducing-mercator.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/introducing-mercator.md/",
+      "destination": "https://tempo.com/blog/introducing-mercator.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/introducing-stable-bench-v1",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/introducing-stable-bench-v1",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/introducing-stable-bench-v1/",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/introducing-stable-bench-v1/",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/introducing-stable-bench-v1.md",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/introducing-stable-bench-v1.md",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/introducing-stable-bench-v1.md/",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/introducing-stable-bench-v1.md/",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/introducing-stable-bench-v1.md",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/introducing-stable-bench-v1.md",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/introducing-stable-bench-v1.md/",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/introducing-stable-bench-v1.md/",
+      "destination": "https://tempo.com/blog/introducing-stable-bench-v1.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/privacy-with-tempo-zones",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/privacy-with-tempo-zones",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/privacy-with-tempo-zones/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/privacy-with-tempo-zones/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/privacy-with-tempo-zones.md",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/privacy-with-tempo-zones.md",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/privacy-with-tempo-zones.md/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/privacy-with-tempo-zones.md/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/privacy-with-tempo-zones.md",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/privacy-with-tempo-zones.md",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/privacy-with-tempo-zones.md/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/privacy-with-tempo-zones.md/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/t6",
+      "destination": "https://tempo.com/blog/t6/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/t6",
+      "destination": "https://tempo.com/blog/t6/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/t6/",
+      "destination": "https://tempo.com/blog/t6/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/t6/",
+      "destination": "https://tempo.com/blog/t6/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/t6.md",
+      "destination": "https://tempo.com/blog/t6.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/t6.md",
+      "destination": "https://tempo.com/blog/t6.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/t6.md/",
+      "destination": "https://tempo.com/blog/t6.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/t6.md/",
+      "destination": "https://tempo.com/blog/t6.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/t6.md",
+      "destination": "https://tempo.com/blog/t6.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/t6.md",
+      "destination": "https://tempo.com/blog/t6.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/t6.md/",
+      "destination": "https://tempo.com/blog/t6.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/t6.md/",
+      "destination": "https://tempo.com/blog/t6.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/t7-network-upgrade",
+      "destination": "https://tempo.com/blog/t7-network-upgrade/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/t7-network-upgrade",
+      "destination": "https://tempo.com/blog/t7-network-upgrade/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/t7-network-upgrade/",
+      "destination": "https://tempo.com/blog/t7-network-upgrade/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/t7-network-upgrade/",
+      "destination": "https://tempo.com/blog/t7-network-upgrade/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/t7-network-upgrade.md",
+      "destination": "https://tempo.com/blog/t7-network-upgrade.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/t7-network-upgrade.md",
+      "destination": "https://tempo.com/blog/t7-network-upgrade.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/t7-network-upgrade.md/",
+      "destination": "https://tempo.com/blog/t7-network-upgrade.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/t7-network-upgrade.md/",
+      "destination": "https://tempo.com/blog/t7-network-upgrade.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/t7-network-upgrade.md",
+      "destination": "https://tempo.com/blog/t7-network-upgrade.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/t7-network-upgrade.md",
+      "destination": "https://tempo.com/blog/t7-network-upgrade.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/t7-network-upgrade.md/",
+      "destination": "https://tempo.com/blog/t7-network-upgrade.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/t7-network-upgrade.md/",
+      "destination": "https://tempo.com/blog/t7-network-upgrade.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/inside-tempo-zones",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/inside-tempo-zones",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/inside-tempo-zones/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/inside-tempo-zones/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/inside-tempo-zones.md",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/inside-tempo-zones.md",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/blog/inside-tempo-zones.md/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/blog/inside-tempo-zones.md/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/inside-tempo-zones.md",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/inside-tempo-zones.md",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/blog/inside-tempo-zones.md/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/blog/inside-tempo-zones.md/",
+      "destination": "https://tempo.com/blog/privacy-with-tempo-zones.md",
+      "permanent": true
+    },
+    {
+      "source": "/login",
+      "destination": "https://tempo.com/console",
+      "permanent": false
+    },
+    {
+      "source": "/developers/login",
+      "destination": "https://tempo.com/console",
+      "permanent": false
+    },
+    {
+      "source": "/developers/console",
+      "destination": "https://developers.tempo.xyz/console",
+      "permanent": false
+    },
+    {
+      "source": "/developers/console/:path(.*)",
+      "destination": "https://developers.tempo.xyz/console/:path",
+      "permanent": false
+    },
+    {
+      "source": "/docs/resources/partners.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides.md",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/privy.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets.md#privy",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/privy.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets.md#privy",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/privy.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/embedded-wallets.md#privy",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/privy.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/embedded-wallets.md#privy",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/dynamic.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets.md#dynamic",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/dynamic.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets.md#dynamic",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/dynamic.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/embedded-wallets.md#dynamic",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/dynamic.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/embedded-wallets.md#dynamic",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/turnkey.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets.md#turnkey",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/turnkey.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets.md#turnkey",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/turnkey.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/embedded-wallets.md#turnkey",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/turnkey.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/embedded-wallets.md#turnkey",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/fireblocks.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets.md#fireblocks",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/fireblocks.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets.md#fireblocks",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/fireblocks.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/embedded-wallets.md#fireblocks",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/fireblocks.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/embedded-wallets.md#fireblocks",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/bridge.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/funding-and-payouts.md#bridge",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/bridge.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/funding-and-payouts.md#bridge",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/bridge.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/funding-and-payouts.md#bridge",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/bridge.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/funding-and-payouts.md#bridge",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/alchemy.md",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes.md#alchemy",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/alchemy.md",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes.md#alchemy",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/alchemy.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/partners/rpc-and-nodes.md#alchemy",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/alchemy.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/partners/rpc-and-nodes.md#alchemy",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/quicknode.md",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes.md#quicknode",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/quicknode.md",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes.md#quicknode",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/quicknode.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/partners/rpc-and-nodes.md#quicknode",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/quicknode.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/partners/rpc-and-nodes.md#quicknode",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/allium.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-reconciliation.md#allium",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/allium.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-reconciliation.md#allium",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/allium.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-reconciliation.md#allium",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/allium.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-reconciliation.md#allium",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/goldsky.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-reconciliation.md#goldsky",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/goldsky.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-reconciliation.md#goldsky",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/goldsky.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-reconciliation.md#goldsky",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/goldsky.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-reconciliation.md#goldsky",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/trm.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening.md#trm",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/trm.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening.md#trm",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/trm.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-screening.md#trm",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/trm.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-screening.md#trm",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/chainalysis.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening.md#chainalysis",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/chainalysis.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening.md#chainalysis",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/chainalysis.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-screening.md#chainalysis",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/chainalysis.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-screening.md#chainalysis",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/elliptic.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening.md#elliptic",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/elliptic.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening.md#elliptic",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/elliptic.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-screening.md#elliptic",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/elliptic.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-screening.md#elliptic",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/blockaid.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening.md#blockaid",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/blockaid.md",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening.md#blockaid",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs/resources/partners/blockaid.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-screening.md#blockaid",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/partners/blockaid.md",
+      "destination": "https://tempo.com/developers/assets/md/docs/resources/guides/payment-screening.md#blockaid",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners",
+      "destination": "https://tempo.com/developers/docs/resources/guides",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners",
+      "destination": "https://tempo.com/developers/docs/resources/guides",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/privy",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets#privy",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/privy",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets#privy",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/dynamic",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets#dynamic",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/dynamic",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets#dynamic",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/turnkey",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets#turnkey",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/turnkey",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets#turnkey",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/fireblocks",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets#fireblocks",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/fireblocks",
+      "destination": "https://tempo.com/developers/docs/resources/guides/embedded-wallets#fireblocks",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/bridge",
+      "destination": "https://tempo.com/developers/docs/resources/guides/funding-and-payouts#bridge",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/bridge",
+      "destination": "https://tempo.com/developers/docs/resources/guides/funding-and-payouts#bridge",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/alchemy",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes#alchemy",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/alchemy",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes#alchemy",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/quicknode",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes#quicknode",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/quicknode",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes#quicknode",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/allium",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-reconciliation#allium",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/allium",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-reconciliation#allium",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/goldsky",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-reconciliation#goldsky",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/goldsky",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-reconciliation#goldsky",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/trm",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening#trm",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/trm",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening#trm",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/chainalysis",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening#chainalysis",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/chainalysis",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening#chainalysis",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/elliptic",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening#elliptic",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/elliptic",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening#elliptic",
+      "permanent": true
+    },
+    {
+      "source": "/docs/resources/partners/blockaid",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening#blockaid",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/partners/blockaid",
+      "destination": "https://tempo.com/developers/docs/resources/guides/payment-screening#blockaid",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/routes/quotes",
+      "destination": "https://tempo.com/developers/docs/api/routes/transfers#quoteroutestransfer",
+      "permanent": true
+    },
+    {
+      "source": "/docs/partners/assets",
+      "destination": "https://tempo.com/developers/docs/partners/stablecoins",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/partners/assets",
+      "destination": "https://tempo.com/developers/docs/partners/stablecoins",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/documentation/protocol/tips",
+      "destination": "https://tips.sh/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/documentation/protocol/tips/tip-1028",
+      "destination": "https://tips.sh/1028",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/documentation/protocol/blockspace",
+      "destination": "https://tempo.com/developers/docs/protocol/blockspace/overview",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/documentation/protocol/tip20",
+      "destination": "https://tempo.com/developers/docs/protocol/tip20/overview",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/documentation/protocol/tip20-rewards",
+      "destination": "https://tempo.com/developers/docs/protocol/upgrades/t7#deprecate-tip-20-rewards",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/documentation/protocol/tip20-rewards/:path*",
+      "destination": "https://tempo.com/developers/docs/protocol/upgrades/t7#deprecate-tip-20-rewards",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/documentation/protocol/tip403",
+      "destination": "https://tempo.com/developers/docs/protocol/tip403/overview",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/documentation/protocol/exchange/pathUSD",
+      "destination": "https://tempo.com/developers/docs/protocol/exchange/quote-tokens#pathusd",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/documentation/protocol/:path*",
+      "destination": "https://tempo.com/developers/docs/protocol/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/stablecoin-exchange/:path*",
+      "destination": "https://tempo.com/developers/docs/guide/stablecoin-dex/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/ai-support",
+      "destination": "https://tempo.com/developers/docs/guide/using-tempo-with-ai",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/building-with-ai",
+      "destination": "https://tempo.com/developers/docs/guide/using-tempo-with-ai",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide",
+      "destination": "https://tempo.com/developers/docs/quickstart/integrate-tempo",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/quickstart",
+      "destination": "https://tempo.com/developers/docs/quickstart/integrate-tempo",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/protocol/blockspace",
+      "destination": "https://tempo.com/developers/docs/protocol/blockspace/overview",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/protocol/tip20",
+      "destination": "https://tempo.com/developers/docs/protocol/tip20/overview",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/protocol/tip20-rewards",
+      "destination": "https://tempo.com/developers/docs/protocol/upgrades/t7#deprecate-tip-20-rewards",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/protocol/tip20-rewards/:path*",
+      "destination": "https://tempo.com/developers/docs/protocol/upgrades/t7#deprecate-tip-20-rewards",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/issuance/distribute-rewards",
+      "destination": "https://tempo.com/developers/docs/protocol/upgrades/t7#deprecate-tip-20-rewards",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/protocol/tip403",
+      "destination": "https://tempo.com/developers/docs/protocol/tip403/overview",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/learn/partners",
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/developers/learn/partners",
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/using-tempo-with-ai/partners",
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/developers/build/partners",
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/sdk/typescript/prool",
+      "destination": "https://tempo.com/developers/docs/sdk/typescript/prool/setup",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/cli/reference",
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/quickstart/tip20",
+      "destination": "https://tempo.com/developers/docs/protocol/tip20/overview",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/protocol/exchange/pathUSD",
+      "destination": "https://tempo.com/developers/docs/protocol/exchange/quote-tokens#pathusd",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/members",
+      "destination": "https://tempo.com/developers/docs/api/team",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/invitations",
+      "destination": "https://tempo.com/developers/docs/api/team",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/invite-links",
+      "destination": "https://tempo.com/developers/docs/api/team",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/usage",
+      "destination": "https://tempo.com/developers/docs/api/billing",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/users",
+      "destination": "https://tempo.com/developers/docs/api/organizations",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/payments/sponsor-user-fees",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/typed-client",
+      "destination": "https://tempo.com/developers/docs/sdk/typescript/api-client",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/tools",
+      "destination": "https://tempo.com/developers/docs/sdk",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/wallet",
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/wallet/use-with-agents",
+      "destination": "https://tempo.com/developers/docs/wallet/recipes#let-an-agent-pay-for-services",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/wallet/reference",
+      "destination": "https://tempo.com/developers/docs/cli/wallet#tempo-wallet-cli-command-reference",
+      "permanent": true
+    },
+    {
+      "source": "/developers/wallet",
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/developers/wallet/reference",
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/developers/wallet/:path*",
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/developers/cli/reference",
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/developers/cli/wallet",
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/developers/cli/:path*",
+      "destination": "https://tempo.com/developers/docs/cli/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/developers/sdk/typescript/prool",
+      "destination": "https://tempo.com/developers/docs/sdk/typescript/prool/setup",
+      "permanent": true
+    },
+    {
+      "source": "/developers/guide/use-accounts/fee-sponsorship",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/quickstart/tip20",
+      "destination": "https://tempo.com/developers/docs/protocol/tip20/overview",
+      "permanent": true
+    },
+    {
+      "source": "/developers/protocol/exchange/pathUSD",
+      "destination": "https://tempo.com/developers/docs/protocol/exchange/quote-tokens#pathusd",
+      "permanent": true
+    },
+    {
+      "source": "/developers/protocol/zones/overview",
+      "destination": "https://tempo.com/developers/docs/protocol/zones",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/assets",
+      "destination": "https://tempo.com/developers/docs/partners/stablecoins",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/assets",
+      "destination": "https://tempo.com/developers/docs/partners/stablecoins",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/wallets",
+      "destination": "https://tempo.com/developers/docs/partners/wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/wallets",
+      "destination": "https://tempo.com/developers/docs/partners/wallets",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/smart-contract-libraries",
+      "destination": "https://tempo.com/developers/docs/partners/smart-accounts",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/smart-contract-libraries",
+      "destination": "https://tempo.com/developers/docs/partners/smart-accounts",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/exchanges",
+      "destination": "https://tempo.com/developers/docs/partners/exchanges",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/exchanges",
+      "destination": "https://tempo.com/developers/docs/partners/exchanges",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/bridges",
+      "destination": "https://tempo.com/developers/docs/partners/bridges",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/bridges",
+      "destination": "https://tempo.com/developers/docs/partners/bridges",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/orchestration",
+      "destination": "https://tempo.com/developers/docs/partners/payments-and-ramps",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/orchestration",
+      "destination": "https://tempo.com/developers/docs/partners/payments-and-ramps",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/node-infrastructure",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/node-infrastructure",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/data-analytics",
+      "destination": "https://tempo.com/developers/docs/partners/data-and-oracles",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/data-analytics",
+      "destination": "https://tempo.com/developers/docs/partners/data-and-oracles",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/block-explorers",
+      "destination": "https://tempo.com/developers/docs/partners/explorers-and-debugging",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/block-explorers",
+      "destination": "https://tempo.com/developers/docs/partners/explorers-and-debugging",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/security-compliance",
+      "destination": "https://tempo.com/developers/docs/partners/security-and-compliance",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/security-compliance",
+      "destination": "https://tempo.com/developers/docs/partners/security-and-compliance",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem/developer-tools",
+      "destination": "https://tempo.com/developers/docs/partners/developer-tools",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem/developer-tools",
+      "destination": "https://tempo.com/developers/docs/partners/developer-tools",
+      "permanent": true
+    },
+    {
+      "source": "/docs/ecosystem",
+      "destination": "https://tempo.com/developers/docs/partners",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/ecosystem",
+      "destination": "https://tempo.com/developers/docs/partners",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/machine-payments/use-cases/:path*",
+      "destination": "https://tempo.com/developers/docs/guide/machine-payments",
+      "permanent": true
+    },
+    {
+      "source": "/assets/md/docs.md",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/assets/md/index.md",
+      "permanent": true
+    },
+    {
+      "source": "/docs.md",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/index.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/protocol/tips",
+      "destination": "https://tips.sh/",
+      "permanent": true
+    },
+    {
+      "source": "/docs/protocol/tips",
+      "destination": "https://tips.sh/",
+      "permanent": true
+    },
+    {
+      "source": "/protocol/tips",
+      "destination": "https://tips.sh/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers",
+      "permanent": true
+    },
+    {
+      "source": "/developers",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers",
+      "permanent": true
+    },
+    {
+      "source": "/docs",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers",
+      "permanent": true
+    },
+    {
+      "source": "/developers/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/guide/bridge-usdc-stargate",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/guide/bridge-layerzero",
+      "permanent": true
+    },
+    {
+      "source": "/guide/bridge-usdc-relay",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/guide/bridge-relay",
+      "permanent": true
+    },
+    {
+      "source": "/guide/node/validator-config-v2",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/guide/node/network-upgrades",
+      "permanent": true
+    },
+    {
+      "source": "/AccountKeychain",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/protocol/transactions/AccountKeychain",
+      "permanent": true
+    },
+    {
+      "source": "/developer-tools",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/partners",
+      "permanent": true
+    },
+    {
+      "source": "/developer-tools/fee-payer",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developer-tools/indexer",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api/indexer-api",
+      "permanent": true
+    },
+    {
+      "source": "/learn/partners",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/docs/learn/partners",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/docs/guide/using-tempo-with-ai/partners",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/build/partners",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/network-upgrades",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/guide/node/network-upgrades",
+      "permanent": true
+    },
+    {
+      "source": "/hosted-services",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api",
+      "permanent": true
+    },
+    {
+      "source": "/hosted-services/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/accounts",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/embed-passkeys",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/accounts/authentication/passkeys",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/add-funds",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/guide/getting-funds",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/authorize-access-keys",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/guide/tempo-transaction#access-keys",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/batch-transactions",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/guide/tempo-transaction#batch-calls",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/fee-sponsorship",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/scheduled-transactions",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/guide/tempo-transaction#scheduled-transactions",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/webauthn-p256-signatures",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/protocol/transactions/spec-tempo-transaction#signature-types",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/typescript/server",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/typescript/server/handlers",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/typescript/server/handler.feePayer",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/accounts/server",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/accounts/server/handler.feePayer",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/accounts/server/handler.relay",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/learn/tempo/receive-policies",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/accounts/policies/receive-policies",
+      "permanent": true
+    },
+    {
+      "source": "/docs/learn/tempo/receive-policies",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/accounts/policies/receive-policies",
+      "permanent": true
+    },
+    {
+      "source": "/learn/use-cases/agentic-commerce",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/learn/blockchain-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/learn/use-cases/embedded-finance",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/learn/stablecoin-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/learn/use-cases/global-payouts",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/learn/global-payouts/",
+      "permanent": true
+    },
+    {
+      "source": "/learn/use-cases/microtransactions",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/learn/microtransactions/",
+      "permanent": true
+    },
+    {
+      "source": "/learn/use-cases/payroll",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/learn/stablecoin-payroll/",
+      "permanent": true
+    },
+    {
+      "source": "/learn/use-cases/remittances",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/learn/cross-border-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/learn/use-cases/tokenized-deposits",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/learn/tokenized-deposits/",
+      "permanent": true
+    },
+    {
+      "source": "/protocol/tips/tip-1028",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tips.sh/1028",
+      "permanent": true
+    },
+    {
+      "source": "/guide",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/quickstart/integrate-tempo",
+      "permanent": true
+    },
+    {
+      "source": "/quickstart",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/quickstart/integrate-tempo",
+      "permanent": true
+    },
+    {
+      "source": "/wallet",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/sdk",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/partners",
+      "permanent": true
+    },
+    {
+      "source": "/:section(api|guide|quickstart|protocol|sdk|cli|wallet|tools|ecosystem|changelog|partners|agents|earn|routes|zones|network|development|payments)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/:section",
+      "permanent": true
+    },
+    {
+      "source": "/:section(api|guide|quickstart|protocol|sdk|cli|wallet|tools|ecosystem|developer-tools|agents|earn|routes|zones|network|development|resources|payments)/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/:section/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "faucet.tempo.xyz"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/quickstart/faucet",
+      "permanent": false
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "faucet.tempo.xyz"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/quickstart/faucet",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "bridge.tempo.xyz"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/guide/getting-funds",
+      "permanent": false
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "bridge.tempo.xyz"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/guide/getting-funds",
+      "permanent": false
+    },
+    {
+      "source": "/developers/docs",
+      "destination": "https://tempo.com/developers",
+      "permanent": true
+    },
+    {
+      "source": "/developers/build",
+      "destination": "https://tempo.com/developers/docs/build",
+      "permanent": true
+    },
+    {
+      "source": "/developers/build/tip20-tokens",
+      "destination": "https://tempo.com/developers/docs/protocol/tip20/overview",
+      "permanent": true
+    },
+    {
+      "source": "/developers/build/tempo-transactions",
+      "destination": "https://tempo.com/developers/docs/protocol/transactions",
+      "permanent": true
+    },
+    {
+      "source": "/developers/performance",
+      "destination": "https://tempo.com/developers/docs/protocol/blockspace/overview",
+      "permanent": true
+    },
+    {
+      "source": "/accounts",
+      "destination": "https://accounts.tempo.com",
+      "permanent": true
+    },
+    {
+      "source": "/accounts/:path*",
+      "destination": "https://accounts.tempo.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/api",
+      "destination": "https://tempo.com/developers/docs/api",
+      "permanent": true
+    },
+    {
+      "source": "/api/authentication",
+      "destination": "https://tempo.com/developers/docs/api/authentication",
+      "permanent": true
+    },
+    {
+      "source": "/api/conventions",
+      "destination": "https://tempo.com/developers/docs/api/conventions",
+      "permanent": true
+    },
+    {
+      "source": "/api/errors",
+      "destination": "https://tempo.com/developers/docs/api/errors",
+      "permanent": true
+    },
+    {
+      "source": "/api/indexer",
+      "destination": "https://tempo.com/developers/docs/api/indexer",
+      "permanent": true
+    },
+    {
+      "source": "/api/indexer-api",
+      "destination": "https://tempo.com/developers/docs/api/indexer-api",
+      "permanent": true
+    },
+    {
+      "source": "/api/json-rpc",
+      "destination": "https://tempo.com/developers/docs/api/json-rpc",
+      "permanent": true
+    },
+    {
+      "source": "/api/fee-payer",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/api/pagination",
+      "destination": "https://tempo.com/developers/docs/api/pagination",
+      "permanent": true
+    },
+    {
+      "source": "/api/rate-limits",
+      "destination": "https://tempo.com/developers/docs/api/rate-limits",
+      "permanent": true
+    },
+    {
+      "source": "/api/transactions",
+      "destination": "https://tempo.com/developers/docs/api/transactions",
+      "permanent": true
+    },
+    {
+      "source": "/api/transactions-and-transfers",
+      "destination": "https://tempo.com/developers/docs/api/transactions-and-transfers",
+      "permanent": true
+    },
+    {
+      "source": "/api/transfers",
+      "destination": "https://tempo.com/developers/docs/api/transfers",
+      "permanent": true
+    },
+    {
+      "source": "/api/versioning-policy",
+      "destination": "https://tempo.com/developers/docs/api/versioning-policy",
+      "permanent": true
+    },
+    {
+      "source": "/guide/bridge-usdc-stargate",
+      "destination": "https://tempo.com/developers/docs/guide/bridge-layerzero",
+      "permanent": true
+    },
+    {
+      "source": "/guide/bridge-usdc-relay",
+      "destination": "https://tempo.com/developers/docs/guide/bridge-relay",
+      "permanent": true
+    },
+    {
+      "source": "/network-upgrades",
+      "destination": "https://tempo.com/developers/docs/guide/node/network-upgrades",
+      "permanent": true
+    },
+    {
+      "source": "/AccountKeychain",
+      "destination": "https://tempo.com/developers/docs/protocol/transactions/AccountKeychain",
+      "permanent": true
+    },
+    {
+      "source": "/guide/node/validator-config-v2",
+      "destination": "https://tempo.com/developers/docs/guide/node/network-upgrades",
+      "permanent": true
+    },
+    {
+      "source": "/tip-:id",
+      "destination": "https://github.com/tempoxyz/tempo/blob/main/tips/tip-:id.md",
+      "permanent": true
+    },
+    {
+      "source": "/protocol/tips/tip-:id",
+      "destination": "https://github.com/tempoxyz/tempo/blob/main/tips/tip-:id.md",
+      "permanent": true
+    },
+    {
+      "source": "/guide",
+      "destination": "https://tempo.com/developers/docs/quickstart/integrate-tempo",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/fee-sponsorship",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/guide/using-tempo-with-ai/partners",
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/guide/machine-payments/use-cases/:path*",
+      "destination": "https://tempo.com/developers/docs/guide/machine-payments",
+      "permanent": true
+    },
+    {
+      "source": "/guide/machine-payments/use-cases",
+      "destination": "https://tempo.com/developers/docs/guide/machine-payments",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts",
+      "destination": "https://tempo.com/developers/docs/accounts",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/embed-passkeys",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication/passkeys",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/add-funds",
+      "destination": "https://tempo.com/developers/docs/guide/getting-funds",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/authorize-access-keys",
+      "destination": "https://tempo.com/developers/docs/guide/tempo-transaction#access-keys",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/batch-transactions",
+      "destination": "https://tempo.com/developers/docs/guide/tempo-transaction#batch-calls",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/scheduled-transactions",
+      "destination": "https://tempo.com/developers/docs/guide/tempo-transaction#scheduled-transactions",
+      "permanent": true
+    },
+    {
+      "source": "/guide/use-accounts/webauthn-p256-signatures",
+      "destination": "https://tempo.com/developers/docs/protocol/transactions/spec-tempo-transaction#signature-types",
+      "permanent": true
+    },
+    {
+      "source": "/guide/ai-support",
+      "destination": "https://tempo.com/developers/docs/guide/using-tempo-with-ai",
+      "permanent": true
+    },
+    {
+      "source": "/guide/building-with-ai",
+      "destination": "https://tempo.com/developers/docs/guide/using-tempo-with-ai",
+      "permanent": true
+    },
+    {
+      "source": "/guide/issuance/distribute-rewards",
+      "destination": "https://tempo.com/developers/docs/protocol/upgrades/t7#deprecate-tip-20-rewards",
+      "permanent": true
+    },
+    {
+      "source": "/guide/payments/sponsor-user-fees",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/guide/payments/configure-receive-policies",
+      "destination": "https://tempo.com/developers/docs/accounts/policies/receive-policies",
+      "permanent": true
+    },
+    {
+      "source": "/guide/:path*",
+      "destination": "https://tempo.com/developers/docs/guide/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/quickstart",
+      "destination": "https://tempo.com/developers/docs/quickstart/integrate-tempo",
+      "permanent": true
+    },
+    {
+      "source": "/quickstart/tip20",
+      "destination": "https://tempo.com/developers/docs/protocol/tip20/overview",
+      "permanent": true
+    },
+    {
+      "source": "/quickstart/:path*",
+      "destination": "https://tempo.com/developers/docs/quickstart/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/protocol",
+      "destination": "https://tempo.com/developers/docs/protocol",
+      "permanent": true
+    },
+    {
+      "source": "/protocol/exchange/pathUSD",
+      "destination": "https://tempo.com/developers/docs/protocol/exchange/quote-tokens#pathusd",
+      "permanent": true
+    },
+    {
+      "source": "/protocol/blockspace",
+      "destination": "https://tempo.com/developers/docs/protocol/blockspace/overview",
+      "permanent": true
+    },
+    {
+      "source": "/protocol/tip20",
+      "destination": "https://tempo.com/developers/docs/protocol/tip20/overview",
+      "permanent": true
+    },
+    {
+      "source": "/protocol/tip20-rewards",
+      "destination": "https://tempo.com/developers/docs/protocol/upgrades/t7#deprecate-tip-20-rewards",
+      "permanent": true
+    },
+    {
+      "source": "/protocol/tip20-rewards/:path*",
+      "destination": "https://tempo.com/developers/docs/protocol/upgrades/t7#deprecate-tip-20-rewards",
+      "permanent": true
+    },
+    {
+      "source": "/protocol/tip403",
+      "destination": "https://tempo.com/developers/docs/protocol/tip403/overview",
+      "permanent": true
+    },
+    {
+      "source": "/protocol/:path*",
+      "destination": "https://tempo.com/developers/docs/protocol/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/sdk",
+      "destination": "https://tempo.com/developers/docs/sdk",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/typescript/prool",
+      "destination": "https://tempo.com/developers/docs/sdk/typescript/prool/setup",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/typescript/server",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/typescript/server/handlers",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/typescript/server/handler.feePayer",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/:path*",
+      "destination": "https://tempo.com/developers/docs/sdk/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/cli",
+      "destination": "https://tempo.com/developers/docs/cli",
+      "permanent": true
+    },
+    {
+      "source": "/cli/reference",
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/cli/:path*",
+      "destination": "https://tempo.com/developers/docs/cli/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/wallet",
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/wallet/:path*",
+      "destination": "https://tempo.com/developers/docs/cli/wallet",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "destination": "https://tempo.com/developers/docs/sdk",
+      "permanent": true
+    },
+    {
+      "source": "/tools/:path*",
+      "destination": "https://tempo.com/developers/docs/sdk",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem",
+      "destination": "https://tempo.com/developers/docs/partners",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/assets",
+      "destination": "https://tempo.com/developers/docs/partners/stablecoins",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/wallets",
+      "destination": "https://tempo.com/developers/docs/partners/wallets",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/smart-contract-libraries",
+      "destination": "https://tempo.com/developers/docs/partners/smart-accounts",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/exchanges",
+      "destination": "https://tempo.com/developers/docs/partners/exchanges",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/bridges",
+      "destination": "https://tempo.com/developers/docs/partners/bridges",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/orchestration",
+      "destination": "https://tempo.com/developers/docs/partners/payments-and-ramps",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/node-infrastructure",
+      "destination": "https://tempo.com/developers/docs/partners/rpc-and-nodes",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/data-analytics",
+      "destination": "https://tempo.com/developers/docs/partners/data-and-oracles",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/block-explorers",
+      "destination": "https://tempo.com/developers/docs/partners/explorers-and-debugging",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/security-compliance",
+      "destination": "https://tempo.com/developers/docs/partners/security-and-compliance",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/developer-tools",
+      "destination": "https://tempo.com/developers/docs/partners/developer-tools",
+      "permanent": true
+    },
+    {
+      "source": "/ecosystem/:path*",
+      "destination": "https://tempo.com/developers/docs/ecosystem/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/developer-tools",
+      "destination": "https://tempo.com/developers/docs/partners",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/developer-tools/fee-payer",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/developer-tools/indexer",
+      "destination": "https://tempo.com/developers/docs/api/indexer-api",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/hosted-services",
+      "destination": "https://tempo.com/developers/docs/api",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/hosted-services/:path*",
+      "destination": "https://tempo.com/developers/docs/api",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/funding/chains",
+      "destination": "https://tempo.com/developers/docs/api/conventions#chain-identifiers",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/funding/providers",
+      "destination": "https://tempo.com/developers/docs/api/reference",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/funding/quotes",
+      "destination": "https://tempo.com/developers/docs/api/routes/transfers#quoteroutestransfer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/funding/:path*",
+      "destination": "https://tempo.com/developers/docs/api/routes/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/routes/chains",
+      "destination": "https://tempo.com/developers/docs/api/conventions#chain-identifiers",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/api/routes/providers",
+      "destination": "https://tempo.com/developers/docs/api/reference",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/use-accounts",
+      "destination": "https://tempo.com/developers/docs/accounts",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/use-accounts/embed-passkeys",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication/passkeys",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/use-accounts/add-funds",
+      "destination": "https://tempo.com/developers/docs/guide/getting-funds",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/use-accounts/authorize-access-keys",
+      "destination": "https://tempo.com/developers/docs/guide/tempo-transaction#access-keys",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/use-accounts/batch-transactions",
+      "destination": "https://tempo.com/developers/docs/guide/tempo-transaction#batch-calls",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/sandbox",
+      "destination": "https://tempo.com/developers/docs/accounts/create",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/new-device",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication/device-keys",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/admin-keys",
+      "destination": "https://tempo.com/developers/docs/accounts/access-keys",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/access-keys/admin-access-keys",
+      "destination": "https://tempo.com/developers/docs/accounts/access-keys",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/identity-provider",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/advanced/relay",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/authentication/p256-keys",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication/device-keys",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/authentication/email-otp",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/authentication/privy",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets#build-with-privy",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/authentication/login-services",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/authentication/relays",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/add-signers",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/multi-factor",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/rotate-keys",
+      "destination": "https://tempo.com/developers/docs/accounts/custodians/team-multisig#rotate-an-approvers-key",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/replace-keys",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/change-email",
+      "destination": "https://tempo.com/developers/docs/accounts/account-configuration/configuration-updates#remove-a-signer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/revoke-keys",
+      "destination": "https://tempo.com/developers/docs/accounts/access-keys#revoke-an-access-key",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/export",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/recover",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/upgrade",
+      "destination": "https://tempo.com/developers/docs/accounts/account-configuration/account-upgrade",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/advanced/verify-approvals",
+      "destination": "https://tempo.com/developers/docs/accounts/policies/signing-thresholds",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/advanced/team-accounts",
+      "destination": "https://tempo.com/developers/docs/accounts/custodians/team-multisig#give-a-team-a-budget",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/advanced/approval-rules",
+      "destination": "https://tempo.com/developers/docs/accounts/policies",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/integration",
+      "destination": "https://tempo.com/developers/docs/accounts/use-cases",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/agents",
+      "destination": "https://tempo.com/developers/docs/accounts/automations/give-an-agent-a-wallet",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/backend-automation",
+      "destination": "https://tempo.com/developers/docs/accounts/automations/pay-out-from-a-backend",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/security-policies",
+      "destination": "https://tempo.com/developers/docs/accounts/policies/signing-thresholds",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/wallet-provider",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/enterprise-sso",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/self-custody",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/automate-backend",
+      "destination": "https://tempo.com/developers/docs/accounts/automations/pay-out-from-a-backend",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/spending-account",
+      "destination": "https://tempo.com/developers/docs/accounts/automations/pay-from-an-embedded-wallet",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/agent-wallet",
+      "destination": "https://tempo.com/developers/docs/accounts/automations/give-an-agent-a-wallet",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/company-treasury",
+      "destination": "https://tempo.com/developers/docs/accounts/custodians/team-multisig",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/key-rotation",
+      "destination": "https://tempo.com/developers/docs/accounts/account-configuration",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/key-rotation/signer-rotation",
+      "destination": "https://tempo.com/developers/docs/accounts/account-configuration/configuration-updates#remove-a-signer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/key-rotation/signer-recovery",
+      "destination": "https://tempo.com/developers/docs/accounts/account-configuration/configuration-updates#remove-a-signer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/key-rotation/account-upgrade",
+      "destination": "https://tempo.com/developers/docs/accounts/account-configuration/account-upgrade",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/create/legacy-accounts",
+      "destination": "https://tempo.com/developers/docs/accounts/wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/authentication/oidc",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/guides/users/sign-in-with-your-login",
+      "destination": "https://tempo.com/developers/docs/accounts/apps",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/policies/escalation-rules",
+      "destination": "https://tempo.com/developers/docs/accounts/policies",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/policies/private-policies",
+      "destination": "https://tempo.com/developers/docs/accounts/policies",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/recovery",
+      "destination": "https://tempo.com/developers/docs/accounts/account-configuration",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/payments/configure-receive-policies",
+      "destination": "https://tempo.com/developers/docs/accounts/policies/receive-policies",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/approvals",
+      "destination": "https://tempo.com/developers/docs/accounts/policies/signing-thresholds",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/team-budgets",
+      "destination": "https://tempo.com/developers/docs/accounts/custodians/team-multisig#give-a-team-a-budget",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/advanced/private-policies",
+      "destination": "https://tempo.com/developers/docs/accounts/policies",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/advanced/verified-facts",
+      "destination": "https://tempo.com/developers/docs/accounts/policies",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/integrate",
+      "destination": "https://tempo.com/developers/docs/accounts/wallets#connect-a-wallet-to-your-app",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/balances",
+      "destination": "https://tempo.com/developers/docs/accounts/fund#check-the-balance",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/examples",
+      "destination": "https://tempo.com/developers/docs/guide/payments/send-a-payment/examples#payment-client-setup",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/accounts/providers",
+      "destination": "https://tempo.com/developers/docs/accounts/apps/self-custodial-wallets",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/use-accounts/fee-sponsorship",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/use-accounts/scheduled-transactions",
+      "destination": "https://tempo.com/developers/docs/guide/tempo-transaction#scheduled-transactions",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/guide/use-accounts/webauthn-p256-signatures",
+      "destination": "https://tempo.com/developers/docs/protocol/transactions/spec-tempo-transaction#signature-types",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/server",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/server/relay-handler",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/sdk/typescript/server",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/sdk/typescript/server/handlers",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/sdk/typescript/server/handler.feePayer",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/accounts/server",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/accounts/server/handler.feePayer",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/accounts/server/handler.relay",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/learn/tempo/receive-policies",
+      "destination": "https://tempo.com/developers/docs/accounts/policies/receive-policies",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/learn/tempo/receive-policies",
+      "destination": "https://tempo.com/developers/docs/accounts/policies/receive-policies",
+      "permanent": true
+    },
+    {
+      "source": "/developers/learn/use-cases/agentic-commerce",
+      "destination": "https://tempo.com/learn/blockchain-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/learn/use-cases/embedded-finance",
+      "destination": "https://tempo.com/learn/stablecoin-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/learn/use-cases/global-payouts",
+      "destination": "https://tempo.com/learn/global-payouts/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/learn/use-cases/microtransactions",
+      "destination": "https://tempo.com/learn/microtransactions/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/learn/use-cases/payroll",
+      "destination": "https://tempo.com/learn/stablecoin-payroll/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/learn/use-cases/remittances",
+      "destination": "https://tempo.com/learn/cross-border-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/learn/use-cases/tokenized-deposits",
+      "destination": "https://tempo.com/learn/tokenized-deposits/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/protocol/tips/tip-1028",
+      "destination": "https://tips.sh/1028",
+      "permanent": true
+    },
+    {
+      "source": "/developer-tools",
+      "destination": "https://tempo.com/developers/docs/partners",
+      "permanent": true
+    },
+    {
+      "source": "/developer-tools/fee-payer",
+      "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developer-tools/indexer",
+      "destination": "https://tempo.com/developers/docs/api/indexer-api",
+      "permanent": true
+    },
+    {
+      "source": "/developer-tools/:path*",
+      "destination": "https://tempo.com/developers/docs/developer-tools/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/hosted-services",
+      "destination": "https://tempo.com/developers/docs/api",
+      "permanent": true
+    },
+    {
+      "source": "/hosted-services/:path*",
+      "destination": "https://tempo.com/developers/docs/api",
+      "permanent": true
+    },
+    {
+      "source": "/changelog",
+      "destination": "https://tempo.com/developers/docs/changelog",
+      "permanent": true
+    },
+    {
+      "source": "/partners",
+      "destination": "https://tempo.com/developers/docs/partners",
+      "permanent": true
+    },
+    {
+      "source": "/learn/partners",
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/docs/learn/partners",
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/docs/guide/using-tempo-with-ai/partners",
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/build/partners",
+      "destination": "https://tempo.com/developers/docs/partners/join",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs.md",
+      "destination": "https://tempo.com/developers/index.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs.md",
+      "destination": "https://tempo.com/developers/assets/md/index.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/:path((?!blog(?:/|$)|images/|api/og$|RSC/).+)",
+      "destination": "/:path",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/developers/RSC/R/developers.txt",
+      "destination": "/developers/RSC/R/_root.txt"
+    },
+    {
+      "source": "/developers/RSC/R/developers/:path(.*)",
+      "destination": "/developers/RSC/R/:path"
+    },
+    {
+      "source": "/RSC/R/developers.txt",
+      "destination": "/RSC/R/_root.txt"
+    },
+    {
+      "source": "/RSC/R/developers/:path(.*)",
+      "destination": "/RSC/R/:path"
+    },
+    {
+      "source": "/developers/blog/:path*",
+      "destination": "/blog/:path*"
+    },
+    {
+      "source": "/developers/images/:path*",
+      "destination": "/images/:path*"
+    },
+    {
+      "source": "/developers/api/og",
+      "destination": "/api/og"
+    },
+    {
+      "source": "/ingest/static/:path(.*)",
+      "destination": "https://us-assets.i.posthog.com/static/:path"
+    },
+    {
+      "source": "/ingest/:path(.*)",
+      "destination": "https://us.i.posthog.com/:path"
+    },
+    {
+      "source": "/console",
+      "destination": "https://console.tempo.xyz/console"
+    },
+    {
+      "source": "/console/:path(.*)",
+      "destination": "https://console.tempo.xyz/console/:path"
+    },
+    {
+      "source": "/v1/auth/:path(.*)",
+      "destination": "https://console.tempo.xyz/v1/auth/:path"
+    }
+  ]
+}

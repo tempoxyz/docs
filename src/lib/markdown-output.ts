@@ -8,11 +8,12 @@ import {
   type IrOperation,
   parse,
 } from '../../node_modules/vocs/dist/internal/openapi/parser.js'
-import { operationWithQuery } from '../../node_modules/vocs/dist/internal/openapi/query-presets.js'
+import { operationWithPreset } from '../../node_modules/vocs/dist/internal/openapi/query-presets.js'
 import { groupPath } from '../../node_modules/vocs/dist/internal/openapi/route.js'
 import { codeSamples } from '../../node_modules/vocs/dist/internal/openapi/sample.js'
 import { tempoAgentSetupCommands } from './ai-install-commands'
 import { docsLinkCards } from './docs-link-cards'
+import { directorySchema, type TestRoute } from './routes-test'
 import { loadTempoOpenApi } from './tempo-openapi'
 import { type TidxNetwork, tidxNetworks } from './tidx-networks'
 
@@ -59,13 +60,21 @@ type MarkdownNode = {
 type MarkdownContext = {
   getSnippet: (fileName: string) => string | undefined
   openApi?: Ir
+  routes?: RouteDirectory
 }
 
-type MarkdownOptions = { loadOpenApi?: () => Promise<Ir> }
+type RouteDirectory = { source: string; routes: TestRoute[] }
+
+type MarkdownOptions = {
+  loadOpenApi?: () => Promise<Ir>
+  loadRoutes?: () => Promise<RouteDirectory | undefined>
+}
 
 const openApiSpecs = new Map<string, Promise<Ir>>()
 const markdownParser = unified().use(remarkParse)
 const openApiSpecUrl = 'https://api.tempo.xyz/openapi.json'
+const routesDirectoryUrl = 'https://api.tempo.xyz/v1/routes'
+const routesDirectories = new Map<string, Promise<RouteDirectory | undefined>>()
 const presentationOnlyElements = new Set([
   'meta',
   'script',
@@ -88,15 +97,13 @@ const interactiveDescriptions: Record<string, string> = {
   PasskeyAccountDemo:
     'In the interactive web page, create a passkey account or reconnect an existing passkey, inspect and copy its address, and disconnect. Creating the account does not move or fund stablecoins.',
   P256KeyDemo:
-    'In the interactive web page, create a non-extractable P-256 key with WebCrypto, kept in this browser’s IndexedDB, and see that the browser refuses to export it. Fund its test account on the Tempo Accounts devnet from the faucet, pay 1 AlphaUSD with no prompt, reload to see the key restored, then delete it. Each payment is a real devnet transaction.',
+    'In the interactive web page, create a non-extractable P-256 key with WebCrypto, kept in this browser’s IndexedDB, and see that the browser refuses to export it. Fund its test account on testnet from the faucet, pay 1 AlphaUSD with no prompt, reload to see the key restored, then delete it. Each payment is a real testnet transaction.',
   AccessKeyDemo:
-    'In the interactive web page, create a test account on the Tempo Accounts devnet whose signer is a non-extractable P-256 key in this browser, fund it with test AlphaUSD from the devnet faucet, authorize a second non-extractable P-256 browser key as an access key with a 10 AlphaUSD daily limit, a one-hour expiry, and transfers only, pay 2 AlphaUSD with it, attempt a 20 AlphaUSD payment that Tempo rejects, and revoke the key. Each step is a real devnet transaction.',
+    'In the interactive web page, create a test account on testnet whose signer is a non-extractable P-256 key in this browser, fund it with test AlphaUSD from the testnet faucet, authorize a second non-extractable P-256 browser key as an access key with a 10 AlphaUSD daily limit, a one-hour expiry, and transfers only, pay 2 AlphaUSD with it, attempt a 20 AlphaUSD payment that Tempo rejects, and revoke the key. Each step is a real testnet transaction.',
   UpgradeAccountDemo:
-    'In the interactive web page, create a private-key account on the Tempo Accounts devnet, fund it from the faucet, and pay 1 AlphaUSD with it. Then upgrade it in place to a configurable account with the original key and a new backup key as signers and a threshold of 2. A payment signed by the original key alone is rejected, and a payment approved by both signers succeeds. The address and balance stay the same. Each step is a real devnet transaction.',
+    'In the interactive web page, create a private-key account on testnet, fund it from the faucet, and pay 1 AlphaUSD with it. Then upgrade it in place to a configurable account with the original key and a new backup key as signers and a threshold of 2. A payment signed by the original key alone is rejected, and a payment approved by both signers succeeds. The address and balance stay the same. Each step is a real testnet transaction.',
   AccountSandbox:
-    'In the interactive web page, create a Tempo account on the Tempo Accounts devnet from its first signer: a passkey or a generated private key. Then get test funds, add signers, set weights and the threshold, authorize access keys with limits, and send payments. Every change is a real devnet transaction, so the page must be able to reach Tempo Accounts devnet.',
-  AdminKeyDemo:
-    'In the interactive web page, create or connect a testnet passkey account, authorize an admin key, inspect its onchain status, and revoke it.',
+    'In the interactive web page, create a Tempo account on testnet from its first signer: a passkey or a generated private key. Then get test funds, add signers, set weights and the threshold, authorize access keys with limits, and send payments. Every change is a real testnet transaction, so the page must be able to reach testnet.',
   SupportedRoutesTable:
     'The interactive page lists every route in the live directory, read from GET https://api.tempo.xyz/v1/routes, ' +
     "with each route's source and destination asset, funding methods, and whether fee coverage (1:1 delivery) is available. " +
@@ -105,11 +112,11 @@ const interactiveDescriptions: Record<string, string> = {
     'Open the interactive Routes demo (Try a route) at /docs/routes/test. Choose source and destination assets, ' +
     'get a quote (without a key, routes that support subsidies preview 1:1 delivery from a quote-only demo organization), ' +
     'add an API key to create the transfer or deposit address, ' +
-    'sign with Tempo Wallet (Tempo sources) or a browser wallet, and track delivery. ' +
+    'sign with Tempo (Tempo sources) or a browser wallet, and track delivery. ' +
     'The demo sends API requests directly to api.tempo.xyz; API keys stay in tab memory.',
   ConnectWallet: 'Connect a wallet in the interactive web page.',
   GuideDemo:
-    "In the interactive web page, a demo runs the steps that follow on the Tempo Accounts devnet with the reader's own signers: a passkey on their device, or keys the page generates. Each step that changes the account sends a devnet transaction and shows its hash, next to what changed in the app and on the account. It runs only where the page can reach Tempo Accounts devnet.",
+    "In the interactive web page, a demo runs the steps that follow on testnet with the reader's own signers: a passkey on their device, or keys the page generates. Each step that changes the account sends a testnet transaction and shows its hash, next to what changed in the app and on the account. It runs only where the page can reach testnet.",
   T7BenchmarkVisual: 'The benchmark values are listed in the table below.',
   TempoMcpExplorer: 'Use the interactive web page to try the Tempo MCP server.',
   TerminalDemo:
@@ -155,7 +162,7 @@ const demoStepLabels: Record<string, string> = {
   QueryOrder: 'Query order',
   RevokeTokenRoles: 'Revoke token roles',
   ReceivePolicyDemo:
-    'Create a temporary Tempo Accounts devnet account, accept AlphaUSD, hold BetaUSD, and recover the blocked payment.',
+    'Create a temporary testnet account, accept AlphaUSD, hold BetaUSD, and recover the blocked payment.',
   SendParallelPayments: 'Send parallel payments',
   SendPayment: 'Send payment',
   SendPaymentWithMemo: 'Send payment with memo',
@@ -164,7 +171,7 @@ const demoStepLabels: Record<string, string> = {
   SendTokensWithinZone: 'Send tokens within zone',
   SetFeeToken: 'Set fee token',
   SetSupplyCap: 'Set supply cap',
-  SignInWithTempo: 'Connect Tempo Wallet',
+  SignInWithTempo: 'Sign in with Tempo',
   SwapAcrossZones: 'Swap across zones',
   VirtualAddressesFastDemo: 'Virtual addresses fast demo',
   VirtualAddressesLiveDemo: 'Virtual addresses live demo',
@@ -194,8 +201,106 @@ export function plainMarkdownComponents(options: MarkdownOptions = {}) {
       const [badge] = children.splice(metadata, 1)
       children.splice(heading, 0, badge)
     }
-    rewriteChildren(tree, 1, { getSnippet, openApi })
+    const routes = contains(tree, 'SupportedRoutesTable')
+      ? await (options.loadRoutes ?? loadMarkdownRoutes)()
+      : undefined
+    rewriteChildren(tree, 1, { getSnippet, openApi, routes })
   }
+}
+
+function contains(node: MarkdownNode, name: string): boolean {
+  return node.name === name || (node.children ?? []).some((child) => contains(child, name))
+}
+
+/**
+ * Reads the complete public route directory once per build and source so the Markdown export
+ * lists every route. Returns undefined when the API is unreachable; the page then keeps only its
+ * description. Only successful reads are cached.
+ */
+async function loadMarkdownRoutes(): Promise<RouteDirectory | undefined> {
+  const source = process.env.ROUTES_DIRECTORY_URL ?? routesDirectoryUrl
+  let directory = routesDirectories.get(source)
+  if (!directory) {
+    directory = fetchRouteDirectory(source)
+    routesDirectories.set(source, directory)
+  }
+  const result = await directory.catch((error: unknown) => {
+    routesDirectories.delete(source)
+    throw error
+  })
+  // Retry on the next page instead of caching an unreachable API for the whole process.
+  if (!result) routesDirectories.delete(source)
+  return result
+}
+
+/**
+ * Throws when the directory answers with an error status, an unexpected shape or too many
+ * pages, so a broken API fails the build. Only an unreachable API or a timeout falls back.
+ */
+async function fetchRouteDirectory(source: string): Promise<RouteDirectory | undefined> {
+  const routes: TestRoute[] = []
+  let cursor: string | null = null
+  for (let page = 0; page < 20; page++) {
+    const url = new URL(source)
+    url.searchParams.set('limit', '50')
+    if (cursor) url.searchParams.set('cursor', cursor)
+    let response: Response
+    try {
+      response = await fetch(url, { signal: AbortSignal.timeout(15_000) })
+    } catch (error) {
+      console.warn(`[markdown] Could not reach the route directory at ${source}: ${String(error)}`)
+      return undefined
+    }
+    if (!response.ok) throw new Error(`GET ${url} returned ${response.status}`)
+    const parsed = directorySchema.parse(await response.json())
+    routes.push(...parsed.data)
+    cursor = parsed.nextCursor
+    if (!cursor) return { source, routes }
+  }
+  throw new Error(`The route directory at ${source} has more than 20 pages.`)
+}
+
+function renderSupportedRoutes(directory: RouteDirectory | undefined): MarkdownNode[] {
+  const description = markdownNodes(interactiveDescriptions.SupportedRoutesTable)
+  if (!directory?.routes.length) return description
+  const { routes, source } = directory
+  const asset = (route: TestRoute, side: 'source' | 'destination') =>
+    `${route[`${side}Token`].symbol} on ${route[`${side}Chain`].name}`
+  const items = routes
+    .map((route) => {
+      const methods = [
+        route.capabilities.transfer?.modes.length && 'transfer',
+        route.capabilities.depositAddress && 'deposit address',
+      ].filter(Boolean)
+      const covered = route.subsidies?.depositAddress || route.subsidies?.transfer
+      return {
+        label: `${asset(route, 'source')} to ${asset(route, 'destination')}`,
+        line: [
+          methods.length ? methods.join(', ') : 'no funding methods',
+          covered ? 'fee coverage available' : 'no fee coverage',
+        ].join('; '),
+        id: route.id,
+      }
+    })
+    .sort((a, b) => a.label.localeCompare(b.label))
+  return [
+    ...description,
+    paragraph([
+      text(`The directory listed ${routes.length} routes when this page was built. Call `),
+      inlineCode(`GET ${source}`),
+      text(' for the current list.'),
+    ]),
+    {
+      type: 'list',
+      ordered: false,
+      spread: false,
+      children: items.map(({ label, line, id }) => ({
+        type: 'listItem',
+        spread: false,
+        children: [paragraph([text(`${label}: ${line}. Route ID `), inlineCode(id)])],
+      })),
+    },
+  ]
 }
 
 function containsOpenApi(node: MarkdownNode): boolean {
@@ -355,6 +460,14 @@ function rewriteNode(
   if (node.name === 'TidxQuery' && node.attributes?.some((attribute) => attribute.name === 'sql'))
     return renderTidxQuery(node)
   if (node.name === 'Badge') return renderBadge(node)
+  // Waku's router link: its `to` is the page path, the same as a plain anchor's href.
+  if (node.name === 'Link' && stringAttribute(node, 'to') !== undefined) {
+    node.name = 'a'
+    node.attributes = node.attributes?.map((attribute) =>
+      attribute.name === 'to' ? { ...attribute, name: 'href' } : attribute,
+    )
+    return renderHtmlLink(node, headingDepth, context)
+  }
   if (node.name === 'Callout') return renderCallout(node, headingDepth, context)
   if (
     node.name === 'DocsLinkButton' ||
@@ -365,6 +478,7 @@ function rewriteNode(
     return renderLinkButton(node)
   if (node.name === 'OpenApi.Endpoints' || node.name === 'OpenApi.Playground')
     return renderOpenApi(node, headingDepth, context.openApi)
+  if (node.name === 'SupportedRoutesTable') return renderSupportedRoutes(context.routes)
   if (node.name && interactiveDescriptions[node.name])
     return markdownNodes(interactiveDescriptions[node.name])
 
@@ -625,8 +739,13 @@ function renderOpenApi(
       throw new TypeError(`Unknown OpenAPI operation for Markdown output: ${operationId}`)
     const href = `${mount}/${groupPath(group)}#${operation.id}`
     const query = optionalStaticStringAttribute(node, 'query')
+    const preset = {
+      body: optionalStaticStringAttribute(node, 'body'),
+      params: optionalStaticStringAttribute(node, 'params'),
+      query,
+    }
     const { sampleOperation, authentication } = apiAuthentication(
-      initialRequest(operationWithQuery(operation, query), query),
+      initialRequest(operationWithPreset(operation, preset), query),
       ir,
     )
     const samples = codeSamples(sampleOperation, ir.servers[0]?.url, {

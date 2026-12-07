@@ -2,7 +2,7 @@
 <br>
 
 <p align="center">
-  <a href="https://tempo.xyz">
+  <a href="https://tempo.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="/public/lockup-dark.svg">
       <img alt="tempo lockup" src="/public/lockup-light.svg" width="auto" height="80">
@@ -17,7 +17,7 @@
 
 This repository contains documentation for the Tempo blockchain, including the Protocol Specifications, Litepaper, and Getting Started guides.
 
-[tempo.xyz/developers](https://tempo.xyz/developers)
+[tempo.com/developers](https://tempo.com/developers)
 
 ## Usage
 
@@ -56,25 +56,68 @@ CI uploads the same gallery as `og-image-goldens`. See the
 
 ## Routing and redirects
 
-The canonical public documentation URL is [`https://tempo.xyz/developers`](https://tempo.xyz/developers). This repository serves the docs application, while the Tempo web application proxies that public mount to this deployment.
+The canonical public documentation URL is [`https://tempo.com/developers`](https://tempo.com/developers). This repository serves the docs application, while the Tempo web application proxies that public mount to this deployment.
+
+### Cloudflare staging
+
+Tempo's deploy broker deploys `tempo-docs` to `tempo-prd` on main. The
+staging domain is [`tempo-docs.tehq.net`](https://tempo-docs.tehq.net), reachable
+from the tailnet. Use `pnpm build:cloudflare` and `pnpm exec wrangler dev` to
+check the same assets and API handlers locally.
+
+Set the Vercel production values for `INDEXSUPPLY_API_KEY`,
+`ROUTES_QUOTE_API_KEY`, `SLACK_FEEDBACK_WEBHOOK`, and `ZONE_RPC_BASIC_AUTH`
+as Worker secrets. For live semantic search, set `CLOUDFLARE_ACCOUNT_ID` and
+`CLOUDFLARE_API_TOKEN` in the Worker. The GitHub Actions build gets its own
+account ID and short-lived Workers AI token from Cloudflare STS to generate
+the Vocs search index.
+
+The GitHub Actions repository variable `DOCS_CLOUDFLARE_BUILD_ENV` accepts one
+`NAME=value` per line for public build settings. Use it for `VITE_POSTHOG_KEY`,
+`VITE_POSTHOG_HOST`, and `VITE_GA_MEASUREMENT_ID`. Vite includes these settings
+in public client assets. Keep API tokens in secret storage. Redeploy from main
+after updating build settings.
+
+Run `pnpm exec tsx scripts/smoke-cloudflare.ts https://tempo-docs.tehq.net`
+from the tailnet before changing the Tempo web proxy's origin.
 
 ```mermaid
 flowchart LR
-  Legacy["docs.tempo.xyz\nnext.docs.tempo.xyz"] -->|"301"| Canonical["tempo.xyz/developers"]
-  Canonical -->|"Tempo web proxy"| Edge["Docs Vercel edge"]
+  Legacy["docs.tempo.xyz\nnext.docs.tempo.xyz"] -->|"301"| Canonical["tempo.com/developers"]
+  Canonical -->|"Tempo web proxy"| Edge["Cloudflare docs Worker"]
   Edge -->|"redirects and RSC rewrites"| Vocs["Vocs /docs routes"]
   Vocs --> Pages["Documentation pages"]
 ```
+
+#### Dispatch a deploy by webhook
+
+Send an authenticated POST to GitHub's workflow dispatch endpoint to rebuild
+the docs after an API release. Use a GitHub App installation token with
+`Actions: write` on `tempoxyz/docs`.
+
+```bash
+curl --fail-with-body --silent --show-error --request POST \
+  --header 'Accept: application/vnd.github+json' \
+  --header "Authorization: Bearer ${DOCS_DISPATCH_TOKEN}" \
+  --header 'Content-Type: application/json' \
+  --header 'X-GitHub-Api-Version: 2026-03-10' \
+  --data '{"ref":"main","inputs":{"source":"api-release"}}' \
+  https://api.github.com/repos/tempoxyz/docs/actions/workflows/deploy-cloudflare.yml/dispatches
+```
+
+GitHub labels the run `Deploy Cloudflare Docs (API release)`. Check the
+workflow run for the build and deploy result. Production jobs run only on
+`main`.
 
 ### Routing ownership
 
 | Surface | Owner | Purpose |
 | --- | --- | --- |
-| `tempo.xyz/developers/*` | Tempo web | Canonical public mount and proxy to this deployment. |
-| `docs.tempo.xyz` and `next.docs.tempo.xyz` | `vercel.json` | Permanent redirects to the canonical public URL. |
+| `tempo.com/developers/*` | Tempo web | Canonical public mount and proxy to this deployment. |
+| `docs.tempo.xyz` and `next.docs.tempo.xyz` | `edge-routing.json` | Permanent redirects to the canonical public URL. |
 | Native `/docs/*` paths | `vocs.config.ts` | Page-level redirects after a request reaches Vocs. |
-| Proxied `/developers/docs/*` paths | `vercel.json` | Compatibility redirects that must run before Vocs. |
-| RSC artifacts | `vercel.json`, Vite, and the docs layout | Normalize the proxy mount until the docs runtime can own `/developers` natively. |
+| Proxied `/developers/docs/*` paths | `edge-routing.json` | Compatibility redirects that must run before Vocs. |
+| RSC artifacts | `edge-routing.json`, Vite, and the docs layout | Normalize the proxy mount until the docs runtime can own `/developers` natively. |
 
 `developers.tempo.xyz` is a proxy origin. Do not add it to the legacy-host redirect matcher: that creates a redirect loop through Tempo web.
 
@@ -84,12 +127,12 @@ flowchart LR
 - Native and proxied forms of a removed docs page both remain supported. Production Vocs redirects must use the canonical absolute destination so a proxy-relative `Location` cannot escape `/developers`.
 - Preserve path parameters and query strings unless a route intentionally maps to one replacement page.
 - Keep API compatibility routes exact. A broad `/api/:path*` redirect would shadow real handlers such as `/api/og` and `/api/feedback`.
-- Keep Vercel's `trailingSlash: false` and Vocs' `trailingSlashRedirect: false` paired. Changing only one can reintroduce the `/developers/docs` loop.
+- Keep Vocs' `trailingSlashRedirect: false` to preserve the `/developers/docs` redirect.
 
 ### Move or remove a docs page
 
-1. Add the native redirect in `vocs.config.ts`. For a proxied legacy route, add it to [`src/lib/docs-routing.ts`](./src/lib/docs-routing.ts) so the Vercel mirror, tests, and smoke check share the contract.
-2. Add the matching `/developers/docs/...` Vercel redirect when the page is publicly available through the proxy mount.
+1. Add the native redirect in `vocs.config.ts`. For a proxied legacy route, add it to [`src/lib/docs-routing.ts`](./src/lib/docs-routing.ts) so the edge routing tests and smoke check share the contract.
+2. Add the matching `/developers/docs/...` redirect to `edge-routing.json` when the page is publicly available through the proxy mount.
 3. Run `pnpm test`, `pnpm check:types`, and `pnpm test:routing:smoke` against a deployment. The smoke command requires `DOCS_ROUTING_SMOKE_CANONICAL_ORIGIN` and `DOCS_ROUTING_SMOKE_LEGACY_ORIGIN`.
 4. For proxy or canonical URL changes, coordinate the Tempo web deployment first. Verify the public canonical URL before enabling legacy-host redirects.
 

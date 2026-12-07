@@ -43,23 +43,21 @@ function sourceMatchesRoute(source, route) {
   return route === prefix || route.startsWith(`${prefix}/`)
 }
 
-const [vocsConfig, routeContract, vercelConfigText] = await Promise.all([
+const [vocsConfig, routeContract, edgeRoutingText] = await Promise.all([
   readFile(new URL('../vocs.config.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/lib/docs-routing.ts', import.meta.url), 'utf8'),
-  readFile(new URL('../vercel.json', import.meta.url), 'utf8'),
+  readFile(new URL('../edge-routing.json', import.meta.url), 'utf8'),
 ])
 const redirectSources = [vocsConfig, routeContract].flatMap((config) =>
   [...config.matchAll(/source:\s*'([^']+)'/g)].map(([, source]) => source),
 )
-const vercelRedirectSources = JSON.parse(vercelConfigText).redirects.map(
-  (redirect) => redirect.source,
-)
+const edgeRedirectSources = JSON.parse(edgeRoutingText).redirects.map((redirect) => redirect.source)
 const missingAppRedirects = removedRoutes.filter(
   (route) => !redirectSources.some((source) => sourceMatchesRoute(source, route)),
 )
 const missingProxyRedirects = removedRoutes.filter(
   (route) =>
-    !vercelRedirectSources.some((source) => sourceMatchesRoute(source, `/developers${route}`)),
+    !edgeRedirectSources.some((source) => sourceMatchesRoute(source, `/developers${route}`)),
 )
 const missingRedirects = [
   ...missingAppRedirects.map((route) => `Vocs route: ${route}`),

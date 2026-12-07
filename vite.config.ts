@@ -8,7 +8,7 @@ import { zyzz } from 'zyzz/vite'
 import { graphiteRelatedDocsPlugin } from './scripts/graphite-related-docs-plugin'
 import { vocsSkipLinkPlugin } from './scripts/vocs-skip-link-plugin'
 import { vocsWithZyzz } from './scripts/zyzz-mdx-resources'
-import { blogPostsPlugin } from './src/marketing/blogPlugin'
+import { deployEnvironment } from './src/lib/deploy-environment'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -22,7 +22,8 @@ export default defineConfig(({ mode }) => {
     // Gzip-size reporting compresses every output just for the build log.
     build: { reportCompressedSize: !process.env.CI },
     define: {
-      'import.meta.env.VERCEL_ENV': JSON.stringify(process.env.VERCEL_ENV ?? ''),
+      'import.meta.env.DOCS_DEPLOY_ENV': JSON.stringify(deployEnvironment() ?? ''),
+      'import.meta.env.DOCS_VERCEL': Boolean(process.env.VERCEL),
     },
     plugins: [
       // Example regions are not complete modules. Keep server tooling out of
@@ -32,7 +33,6 @@ export default defineConfig(({ mode }) => {
           'src/snippets/**',
           'src/test/**',
           'src/pages/_api/**',
-          'src/marketing/blogPlugin.ts',
           'scripts/**',
           'e2e/**',
           'search-benchmark/**',
@@ -40,10 +40,10 @@ export default defineConfig(({ mode }) => {
           'playwright.zones.config.ts',
           'playwright.production.config.ts',
           'vocs.config.ts',
+          'worker/**',
         ],
         script: false,
       }),
-      blogPostsPlugin(),
       developersProxyBasePath(),
       graphiteRelatedDocsPlugin(),
       vocsSkipLinkPlugin(),
@@ -91,15 +91,19 @@ function developersProxyBasePath(): Plugin {
       })
     },
     configEnvironment(name) {
-      if (process.env.VERCEL_ENV !== 'production') return
-      // tempo.xyz strips /developers before requests reach Waku.
-      // Vercel serves at root. Only the browser on tempo.xyz uses the external mount.
+      if (deployEnvironment() !== 'production') return
+      // tempo.com (and the legacy tempo.xyz host) strips /developers before requests reach Waku,
+      // so the server routes at root. Prerendered HTML is read at the public mount, so its links
+      // carry /developers; the browser picks the mount from the host it runs on. The deployment
+      // host uses edge-routing.json to resolve requests at the /developers mount.
+      const basePath = {
+        client:
+          "(['tempo.com', 'tempo.xyz'].includes(window.location.hostname) ? '/developers/' : '/')",
+        ssr: JSON.stringify('/developers/'),
+      }[name]
       return {
         define: {
-          'import.meta.env.WAKU_CONFIG_BASE_PATH':
-            name === 'client'
-              ? "(window.location.hostname === 'tempo.xyz' ? '/developers/' : '/')"
-              : JSON.stringify('/'),
+          'import.meta.env.WAKU_CONFIG_BASE_PATH': basePath ?? JSON.stringify('/'),
         },
       }
     },

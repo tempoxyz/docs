@@ -27,6 +27,112 @@ Token rules.
     expect(output).not.toContain('<Badge')
   })
 
+  test('renders a router link as a plain Markdown link', async () => {
+    const output = await render(`
+<div className="docs-specification-meta">
+  <Link to="/docs/protocol"><Badge>Specification</Badge></Link>
+</div>
+
+# Tokens
+`)
+    expect(output).toContain('# Tokens\n\n[**Specification**](/docs/protocol)')
+    expect(output).not.toMatch(/<Link\b/)
+  })
+
+  test('lists every route from the directory in the supported routes export', async () => {
+    const route = (id: string, source: string, sourceChain: string, subsidized: boolean) => ({
+      id,
+      sourceChain: { id: 'eip155:1', name: sourceChain, addressFormat: 'hex' },
+      destinationChain: { id: 'eip155:4217', name: 'Tempo', addressFormat: 'hex' },
+      sourceToken: { tokenKey: `${id}/source`, symbol: source, decimals: 6 },
+      destinationToken: { tokenKey: `${id}/destination`, symbol: 'OUSD', decimals: 6 },
+      capabilities: {
+        depositAddress: true,
+        transfer: subsidized ? null : { modes: ['exactSource' as const] },
+      },
+      subsidies: { depositAddress: subsidized },
+    })
+    const output = String(
+      await unified()
+        .use(remarkParse)
+        .use(remarkMdx)
+        .use(plainMarkdownComponents, {
+          loadRoutes: async () => ({
+            source: 'https://routes.example/v1/routes',
+            routes: [
+              route('eip155:1/usdt-eip155:4217/ousd', 'USDT', 'Ethereum', false),
+              route('eip155:1/ousd-eip155:4217/ousd', 'OUSD', 'Ethereum', true),
+            ],
+          }),
+        })
+        .use(remarkStringify)
+        .process('## Available routes\n\n<SupportedRoutesTable />'),
+    )
+    expect(output).toContain(
+      'The directory listed 2 routes when this page was built. Call `GET https://routes.example/v1/routes` for the current list.',
+    )
+    expect(output).toContain(
+      '* OUSD on Ethereum to OUSD on Tempo: deposit address; fee coverage available. Route ID `eip155:1/ousd-eip155:4217/ousd`',
+    )
+    expect(output).toContain(
+      '* USDT on Ethereum to OUSD on Tempo: transfer, deposit address; no fee coverage.',
+    )
+    expect(output.indexOf('OUSD on Ethereum')).toBeLessThan(output.indexOf('USDT on Ethereum'))
+    expect(output).not.toContain('<SupportedRoutesTable')
+  })
+
+  test('fails the build when the route directory answers with an error or a bad shape', async () => {
+    const source = 'https://routes.example/errors'
+    vi.stubEnv('ROUTES_DIRECTORY_URL', source)
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 500 }))
+      .mockResolvedValueOnce(Response.json({ data: [{ id: 'x' }], nextCursor: null }))
+    vi.stubGlobal('fetch', fetch)
+    try {
+      await expect(renderRoutesPage()).rejects.toThrow('returned 500')
+      await expect(renderRoutesPage()).rejects.toThrow()
+      expect(fetch).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+    }
+  })
+
+  test('falls back when the route directory is unreachable and retries on the next page', async () => {
+    const source = 'https://routes.example/unreachable'
+    vi.stubEnv('ROUTES_DIRECTORY_URL', source)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const fetch = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce(Response.json({ data: [], nextCursor: null }))
+    vi.stubGlobal('fetch', fetch)
+    try {
+      expect(await renderRoutesPage()).toContain('The interactive page lists every route')
+      expect(warn).toHaveBeenCalled()
+      await renderRoutesPage()
+      expect(fetch).toHaveBeenCalledTimes(2)
+    } finally {
+      warn.mockRestore()
+      vi.unstubAllGlobals()
+      vi.unstubAllEnvs()
+    }
+  })
+
+  test('keeps the supported routes description when the directory is unavailable', async () => {
+    const output = String(
+      await unified()
+        .use(remarkParse)
+        .use(remarkMdx)
+        .use(plainMarkdownComponents, { loadRoutes: async () => undefined })
+        .use(remarkStringify)
+        .process('<SupportedRoutesTable />'),
+    )
+    expect(output).toContain('The interactive page lists every route in the live directory')
+    expect(output).not.toContain('The directory listed')
+  })
+
   test('exports setup card descriptions and destinations for agents', async () => {
     const output = await render('## Set up your project\n\n<DocsSetupCards />')
     expect(output).toContain('### Connect to Tempo')
@@ -175,22 +281,6 @@ Read the account's transfer history.
     expect(output).toContain('**Interactive demo: Sponsor User Fees**')
     expect(output).toContain('1. Connect')
     expect(output).not.toMatch(/<\/?[A-Z]/)
-  })
-
-  test('describes the admin key demo and preserves the following instructions', async () => {
-    const output = await render(`
-<AdminKeyDemo />
-
-## Revoke an admin key
-
-Use your root key to revoke the admin key.
-`)
-
-    expect(output).toContain('create or connect a testnet passkey account')
-    expect(output).toContain('authorize an admin key, inspect its onchain status, and revoke it')
-    expect(output).toContain('## Revoke an admin key')
-    expect(output).toContain('Use your root key to revoke the admin key.')
-    expect(output).not.toContain('<AdminKeyDemo')
   })
 
   test('describes the testnet Earn deposit flow for agent readers', async () => {
@@ -375,6 +465,22 @@ No validator P2P or RPC port should be directly accessible from the internet.
     expect(unchanged).not.toContain('currency=')
   })
 
+  test('uses embed path and body presets in Markdown samples', async () => {
+    const balances = await render(
+      '<OpenApi.Playground operationId="getAddressBalances" params="address=0xabc" query="currency=usd" />',
+    )
+    expect(balances).toContain('https://api.tempo.xyz/v1/addresses/0xabc/balances?currency=usd')
+    expect(balances).not.toContain('0x123')
+    expect(balances).not.toContain('chainId=')
+
+    const transfer = await render(
+      `<OpenApi.Playground operationId="createRoutesTransfer" body='{"amount": "1000000", "mode": "exactSource"}' />`,
+    )
+    expect(transfer).toContain('"amount": "1000000"')
+    expect(transfer).toContain("amount: '1000000'")
+    expect(transfer).not.toContain('quote_example')
+  })
+
   test('matches hidden query parameters in the API tool', async () => {
     const output = await render(
       '<OpenApi.Playground operationId="getAddressBalances" hideQueryParams />',
@@ -414,6 +520,27 @@ No validator P2P or RPC port should be directly accessible from the internet.
       '<OpenApi.Playground operationId="getAddressBalances" query={dynamic} />',
       'static query attribute',
     ],
+    [
+      '<OpenApi.Playground operationId="getAddressBalances" body={dynamic} />',
+      'static body attribute',
+    ],
+    [
+      '<OpenApi.Playground operationId="getAddressBalances" params={dynamic} />',
+      'static params attribute',
+    ],
+    [
+      '<OpenApi.Playground operationId="getAddressBalances" params="adress=0xabc" />',
+      'no path parameter `adress`',
+    ],
+    [
+      '<OpenApi.Playground operationId="getAddressBalances" query="curency=usd" />',
+      'no query parameter `curency`',
+    ],
+    [
+      `<OpenApi.Playground operationId="getAddressBalances" body='{"amount": "1"}' />`,
+      'has no request body',
+    ],
+    [`<OpenApi.Playground operationId="createRoutesTransfer" body='{"amount": ' />`, 'JSON'],
   ])('fails instead of silently losing API content: %s', async (source, message) => {
     await expect(render(source)).rejects.toThrow(message)
   })
@@ -666,6 +793,17 @@ async function render(source: string) {
       .use(plainMarkdownComponents, { loadOpenApi: async () => fixtureOpenApi })
       .use(remarkStringify)
       .process(source),
+  )
+}
+
+async function renderRoutesPage() {
+  return String(
+    await unified()
+      .use(remarkParse)
+      .use(remarkMdx)
+      .use(plainMarkdownComponents)
+      .use(remarkStringify)
+      .process('<SupportedRoutesTable />'),
   )
 }
 

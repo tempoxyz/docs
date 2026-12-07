@@ -12,6 +12,7 @@ import ConfigurableAccountsT14 from '../../../../snippets/configurable-accounts-
 
 Shuts off an access key for good.
 
+
 <span id="key-revocation" />
 <span id="what-revocation-stops" />
 
@@ -29,14 +30,13 @@ Revocation doesn't undo what the key did while it was active:
 
 - **Transactions Stay Final:** A payment racing the revocation goes through only if it lands first. Once the revocation lands, Tempo rejects the rest.
 - **Token Approvals Stay:** A spender the key approved still pulls tokens up to the allowance. Set each allowance to zero from the account.
-- **Authorized Keys Stay:** If it was an admin key, the keys it authorized stay authorized. Revoke each one.
 
 <span id="key-revocation-by-situation" />
 <span id="revoke-an-access-key" />
 
 ## Revoke a Key
 
-Enough of the account's signers to meet its threshold, or an [admin key](/docs/accounts/access-keys/admin-access-keys), approve the revocation. In Viem, call [`accessKey.revoke`](https://viem.sh/tempo/actions/accessKey.revoke) with the account and the key's address.
+Enough of the account's signers to meet its threshold approve the revocation. In Viem, call [`accessKey.revoke`](https://viem.sh/tempo/actions/accessKey.revoke) with the account and the key's address.
 
 When you authorize a key, save its address next to the device or service that holds it. That record tells you which address to revoke. Show a key as removed only after the revocation confirms.
 
@@ -51,7 +51,7 @@ When you authorize a key, save its address next to the device or service that ho
 
 Changing a configurable account's signers doesn't touch its access keys. Revoke them yourself after a recovery and before a hand-off.
 
-After you [replace a lost or compromised signer](/docs/accounts/account-configuration/configuration-updates#remove-a-lost-or-compromised-signer), revoke every key that signer's holder could use. That includes any key an attacker authorized. You won't have those addresses saved, so list every key the account has authorized from its `KeyAuthorized` events. Read the events in pages, because the devnet RPC searches at most 100,000 blocks per request.
+After you [replace a lost or compromised signer](/docs/accounts/account-configuration/configuration-updates#remove-a-lost-or-compromised-signer), revoke every key that signer's holder could use. That includes any key an attacker authorized. You won't have those addresses saved, so list every key the account has authorized from its `KeyAuthorized` events. Read the events in pages, because the testnet RPC searches at most 100,000 blocks per request.
 
 ```ts [find-keys.ts]
 import { Abis, Addresses } from 'viem/tempo'

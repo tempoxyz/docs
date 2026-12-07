@@ -1,0 +1,62 @@
+name: Deploy Cloudflare Docs
+run-name: ${{ inputs.source == 'api-release' && 'Deploy Cloudflare Docs (API release)' || '' }}
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      source:
+        description: What triggered the deploy
+        type: choice
+        options:
+          - manual
+          - api-release
+        default: manual
+
+permissions: {}
+
+concurrency:
+  group: deploy-cloudflare-docs
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      actions: write
+      artifact-metadata: write
+      attestations: write
+      contents: read
+      id-token: write
+    uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
+    with:
+      artifact-name: tempo-docs
+      build-command: |
+        NODE_OPTIONS=--max-old-space-size=6144 pnpm build:cloudflare
+        node -e 'if (!require("./dist/cloudflare/cloudflare-build.json").aiSearch) throw new Error("Vocs semantic search index is missing")'
+      workers-ai-sts-policy: workers-ai-build
+      workers-ai-sts-account: prd
+      wrangler-config: wrangler.jsonc
+    secrets:
+      build-environment: ${{ vars.DOCS_CLOUDFLARE_BUILD_ENV }}
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      id-token: write
+    steps:
+      - name: Secure runner
+        uses: tempoxyz/gh-actions/actions/secure-runner@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
+
+      - name: Deploy Worker
+        uses: tempoxyz/gh-actions/actions/cloudflare-deploy-broker@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
+        with:
+          deployment-id: tempo-docs
+          artifact-id: ${{ needs.build.outputs.artifact-id }}
+          archive-digest: ${{ needs.build.outputs.archive-digest }}
+          module-digest: ${{ needs.build.outputs.module-digest }}

@@ -80,7 +80,7 @@ jobs:
 
     steps:
       - name: Secure runner
-        uses: tempoxyz/gh-actions/actions/secure-runner@35019557465e3c38ee3468be171771fd73577584 # 2026-10-20T06-22-38Z-35019557
+        uses: tempoxyz/gh-actions/actions/secure-runner@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
         with:
           # Container jobs cannot be hardened in-place and lack the GitHub CLI.
           disable-enforcement: ${{ startsWith(matrix.target, 'e2e') }}
@@ -91,7 +91,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup pnpm
-        uses: tempoxyz/gh-actions/vendor/pnpm/action-setup@35019557465e3c38ee3468be171771fd73577584 # 2026-10-20T06-22-38Z-35019557
+        uses: tempoxyz/gh-actions/vendor/pnpm/action-setup@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
         with:
           run_install: false
           version: 10.28.1
@@ -192,6 +192,20 @@ jobs:
         if: matrix.target == 'production'
         run: pnpm run check:markdown
 
+      - name: Smoke-test Cloudflare Worker
+        if: matrix.target == 'production'
+        env:
+          DOCS_DEPLOY_ENV: production
+        run: |
+          pnpm exec tsx scripts/prepare-cloudflare.ts
+          pnpm exec wrangler dev --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/docs-worker.log" 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          if ! pnpm exec tsx scripts/smoke-cloudflare.ts http://127.0.0.1:8787; then
+            cat "$RUNNER_TEMP/docs-worker.log"
+            exit 1
+          fi
+
       - name: Build app for E2E
         if: matrix.target == 'e2e-build'
         run: node scripts/guard-vocs-config.mjs && pnpm run build:site
@@ -255,7 +269,7 @@ jobs:
       id-token: write
     steps:
       - name: Secure runner
-        uses: tempoxyz/gh-actions/actions/secure-runner@35019557465e3c38ee3468be171771fd73577584 # 2026-10-20T06-22-38Z-35019557
+        uses: tempoxyz/gh-actions/actions/secure-runner@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
 
       - name: Verify required jobs
         run: |

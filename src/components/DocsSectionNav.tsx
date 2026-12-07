@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useRouter } from 'waku'
 import ArrowUpRightIcon from '~icons/lucide/arrow-up-right'
-import BracesIcon from '~icons/lucide/braces'
 import ChevronDownIcon from '~icons/lucide/chevron-down'
 import CodeIcon from '~icons/lucide/code-xml'
 import CompassIcon from '~icons/lucide/compass'
@@ -50,7 +49,7 @@ const sectionIcons: Partial<Record<DocsSection['id'], typeof CompassIcon>> = {
 export const docsExternalTools = [
   { label: 'MPP', href: 'https://mpp.dev/', logo: MppLogo },
   { label: 'Mercator', href: 'https://mercator.sh/', logo: MercatorLogo },
-  { label: 'Tempo Console', href: 'https://console.tempo.xyz/', logo: TempoMark },
+  { label: 'Tempo Console', href: 'https://tempo.com/console', logo: TempoMark },
   { label: 'Tempo Wallet', href: 'https://wallet.tempo.xyz/', logo: TempoMark },
 ]
 
@@ -156,7 +155,6 @@ export function DocsApiDropdown({
           { label: 'Overview', href: '/docs/sdk', icon: CompassIcon },
           { label: 'SDKs', href: '/docs/sdk', icon: CodeIcon },
           { label: 'CLI', href: '/docs/cli', icon: TerminalIcon },
-          { label: 'Server handlers', href: '/docs/server', icon: BracesIcon },
         ].map((item) => (
           <Link
             key={item.href}
@@ -265,14 +263,6 @@ export default function DocsSectionNav() {
             </Link>
           ),
         )}
-        <Link
-          to="/blog"
-          className={`docs-section-utility-link ${docsSectionUtilityLink().className}`}
-          unstable_prefetchOnEnter={{}}
-          unstable_prefetchOnView={{}}
-        >
-          Blog
-        </Link>
       </div>
     </div>
   )

@@ -52,7 +52,7 @@ const baseToTempo = {
   capabilities: { depositAddress: true, transfer: { modes: ['exactSource'] } },
   subsidies: { depositAddress: true, transfer: true },
 }
-// Transfer only, Tempo source (Tempo Wallet signing), no subsidy.
+// Transfer only, Tempo source (Tempo ID signing), no subsidy.
 const tempoToTron = {
   id: 'tempo-usdt0-tron-usdt',
   sourceChain: chains.tempo,
@@ -561,7 +561,7 @@ async function createStellarTransfer(page: Page) {
   })
   await openDemo(page)
   await chooseRoute(page, ['Stellar', 'USDC'], ['Tempo', 'OUSD'])
-  await expect(button(page, 'Transfer')).toHaveAttribute('aria-pressed', 'true')
+  await expect(method(page, 'Transfer')).toHaveAttribute('aria-checked', 'true')
   await page.getByLabel('Amount (USDC)').fill('1')
   await lifecycle(page).getByRole('button', { name: '(Connect)' }).first().click()
   await expect(page.getByLabel('Sender on Stellar')).toHaveValue(stellarSender)
@@ -597,7 +597,11 @@ async function chooseRoute(page: Page, from: [string, string], to: [string, stri
   await pick(toSelect(page, 'Asset'), to[1])
 }
 const lifecycle = (page: Page) => page.locator('.routes-test-lifecycle')
+/** The quote summary: what is sent, what arrives, and any fee. */
+const quoteSummary = (page: Page) => lifecycle(page).locator('dl').first()
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+/** A funding method in the Transfer / Deposit address segmented control. */
+const method = (page: Page, name: string) => page.getByRole('radio', { name, exact: true })
 
 async function quoteBaseTransfer(page: Page) {
   await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
@@ -610,7 +614,7 @@ async function quoteBaseTransfer(page: Page) {
 
 async function createBaseDepositAddress(page: Page) {
   await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
-  await button(page, 'Deposit address').click()
+  await method(page, 'Deposit address').click()
   await page.getByLabel('Amount (USDC)').fill('1')
   await page.getByLabel('Recipient on Tempo').fill(tempoRecipient)
   await page.getByLabel('Refund address on Base').fill(sender)
@@ -640,21 +644,21 @@ test.describe('Routes demo', () => {
       'data-value',
       tempoToTron.destinationToken.tokenKey,
     )
-    await expect(button(page, 'Transfer')).toHaveAttribute('aria-pressed', 'true')
-    await expect(button(page, 'Deposit address')).toBeDisabled()
+    await expect(method(page, 'Transfer')).toHaveAttribute('aria-checked', 'true')
+    await expect(method(page, 'Deposit address')).toBeDisabled()
 
     // Non-EVM sources fund a deposit address.
     await pick(fromSelect(page, 'Network'), 'Solana')
-    await expect(button(page, 'Transfer')).toBeDisabled()
-    await expect(button(page, 'Deposit address')).toHaveAttribute('aria-pressed', 'true')
+    await expect(method(page, 'Transfer')).toBeDisabled()
+    await expect(method(page, 'Deposit address')).toHaveAttribute('aria-checked', 'true')
     // Deposit quotes use the recipient and refund address the address is created with.
     await expect(page.getByLabel('Amount (USDC)')).toBeVisible()
     await expect(page.getByLabel('Refund address on Solana')).toBeVisible()
 
     // Both flows, with the subsidy offered.
     await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
-    await expect(button(page, 'Transfer')).toBeEnabled()
-    await expect(button(page, 'Deposit address')).toBeEnabled()
+    await expect(method(page, 'Transfer')).toBeEnabled()
+    await expect(method(page, 'Deposit address')).toBeEnabled()
   })
 
   test('transfers from a browser wallet and tracks delivery', async ({ page }) => {
@@ -673,10 +677,11 @@ test.describe('Routes demo', () => {
     await openDemo(page)
     await quoteBaseTransfer(page)
 
-    // Transfer fees are charged on top of the routed amount, here in ETH.
+    // Without 1:1 delivery, the fee is the whole gap between what is sent and what arrives.
     await expect(lifecycle(page)).toContainText(
-      'You send1 USDCRecipient gets0.9991 USDC.eFee0.0001006 ETH',
+      'You send1 USDCRecipient gets0.9991 USDC.eFee0.0009 USDC',
     )
+    await expect(quoteSummary(page).getByText('Fee', { exact: true })).toHaveCount(1)
     const [quote] = api.to('GET', '/v1/routes/transfers/quote')
     expect(Object.fromEntries(quote.query)).toMatchObject({
       amount: '1000000',
@@ -759,10 +764,10 @@ test.describe('Routes demo', () => {
     await openDemo(page)
     await quoteBaseTransfer(page)
     await button(page, 'Create').click()
-    // The label wraps the select, so its accessible name includes the chosen wallet.
-    const picker = page.locator('#routes-wallet')
-    await expect(picker.locator('option')).toHaveText(['Rabby', 'MetaMask'])
-    await picker.selectOption({ label: 'MetaMask' })
+    await page.locator('#routes-wallet').click()
+    const wallets = page.getByRole('listbox').getByRole('option')
+    await expect(wallets).toHaveText(['Rabby', 'MetaMask'])
+    await wallets.filter({ hasText: 'MetaMask' }).click()
     await button(page, 'Sign and send').click()
     await expect(lifecycle(page)).toContainText('Delivered 0.9991 USDC.e.')
 
@@ -778,6 +783,23 @@ test.describe('Routes demo', () => {
       ),
     )
     expect(sent).toEqual({ Rabby: 0, MetaMask: 2 })
+  })
+
+  test('shows a subsidized transfer quote at 1:1 with no fee line', async ({ page }) => {
+    await mockRoutesApi(page, {
+      'GET /v1/routes': [directory],
+      'GET /v1/routes/transfers/quote': [
+        // A subsidized transfer quote keeps the provider's amount and fee, and guarantees 1:1.
+        { body: { ...transferQuote, subsidize: true, destinationAmountRequired: usd('1') } },
+      ],
+    })
+    await openDemo(page)
+    await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
+    await page.getByLabel('Amount (USDC)').fill('1')
+    await page.getByLabel('Sender on Base').fill(sender)
+    await page.getByLabel('Recipient on Tempo').fill(tempoRecipient)
+    await button(page, 'Get quote').click()
+    await expect(quoteSummary(page)).toHaveText('You send1 USDCRecipient gets1 USDC.e')
   })
 
   test('quotes subsidized 1:1 delivery and watches a deposit through delivery', async ({
@@ -797,9 +819,9 @@ test.describe('Routes demo', () => {
     })
     await openDemo(page)
     await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
-    await button(page, 'Deposit address').click()
+    await method(page, 'Deposit address').click()
     await page.getByLabel('Amount (USDC)').fill('1')
-    // The recipient is on Tempo, where Tempo Wallet can fill it in.
+    // The recipient is on Tempo, where Tempo ID can fill it in.
     await expect(lifecycle(page).getByRole('button', { name: '(Connect)' }).first()).toBeEnabled()
     await expect(page.getByLabel('Recipient on Tempo')).toHaveAttribute(
       'placeholder',
@@ -809,11 +831,10 @@ test.describe('Routes demo', () => {
     await page.getByLabel('Refund address on Base').fill(sender)
     await button(page, 'Get quote').click()
 
-    // Tempo covers the gap between the routed amount (0.9591) and 1:1 delivery.
-    await expect(lifecycle(page)).toContainText(
-      'Recipient gets1 USDC.eCovered by Tempo0.0409 USDC.eFeesNone',
-    )
-    await expect(lifecycle(page)).not.toContainText('1:1 delivery preview')
+    // 1:1 delivery: the recipient gets the amount sent, with no fee line.
+    await expect(lifecycle(page)).toContainText('You send1 USDCRecipient gets1 USDC.e')
+    await expect(lifecycle(page)).not.toContainText('Covered by Tempo')
+    await expect(quoteSummary(page)).not.toContainText('Fee')
     const quoteQuery = Object.fromEntries(
       api.to('GET', '/v1/routes/deposit-addresses/quote')[0].query,
     )
@@ -1041,7 +1062,7 @@ test.describe('Routes demo', () => {
     await button(page, 'Retry').click()
     await expect(fromSelect(page, 'Network')).toBeEnabled()
     await fromSelect(page, 'Network').click()
-    await expect(page.getByRole('listbox', { name: 'Network' }).getByRole('option')).toHaveCount(3)
+    await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(3)
   })
 
   test('explains the live Tron failures, and quotes without 1:1 when inventory runs out', async ({
@@ -1067,7 +1088,7 @@ test.describe('Routes demo', () => {
     })
     await openDemo(page)
     await chooseRoute(page, ['Tron', 'USDT'], ['Tempo', 'USDT0'])
-    await expect(button(page, 'Transfer')).toBeDisabled()
+    await expect(method(page, 'Transfer')).toBeDisabled()
     await page.getByLabel('Amount (USDT)').fill('1')
     await page.getByLabel('Recipient on Tempo').fill(tempoRecipient)
     await page.getByLabel('Refund address on Tron').fill(tronRecipient)
@@ -1148,6 +1169,7 @@ test.describe('Routes demo wallets', () => {
       page
         .locator('div')
         .filter({ has: page.getByLabel(label) })
+        .filter({ has: page.getByRole('button', { name: '(Connect)' }) })
         .last()
         .getByRole('button', { name: '(Connect)' })
 
@@ -1237,7 +1259,7 @@ test.describe('Routes demo wallets', () => {
     })
     await openDemo(page)
     await chooseRoute(page, ['Tron', 'USDT'], ['Tempo', 'USDT0'])
-    await expect(button(page, 'Transfer')).toHaveAttribute('aria-pressed', 'true')
+    await expect(method(page, 'Transfer')).toHaveAttribute('aria-checked', 'true')
     await page.getByLabel('Amount (USDT)').fill('1')
     await page.getByLabel('Sender on Tron').fill(tronRecipient)
     await page.getByLabel('Recipient on Tempo').fill(tempoRecipient)
@@ -1368,7 +1390,7 @@ test.describe('Routes demo without a key', () => {
     await page.goto(demo)
     await expect(fromSelect(page, 'Network')).toBeEnabled({ timeout: 30_000 })
     await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
-    await button(page, 'Deposit address').click()
+    await method(page, 'Deposit address').click()
     await page.getByLabel('Amount (USDC)').fill('1')
     await page.getByLabel('Recipient on Tempo').fill(tempoRecipient)
     await page.getByLabel('Refund address on Base').fill(sender)
@@ -1376,10 +1398,8 @@ test.describe('Routes demo without a key', () => {
 
     // Only an approved organization can quote 1:1 delivery, so the docs key prices the preview.
     await expect(lifecycle(page)).toContainText('Recipient gets1 USDC.e')
-    await expect(lifecycle(page)).toContainText('Covered by Tempo0.0409 USDC.e')
-    await expect(lifecycle(page)).toContainText(
-      '1:1 delivery preview from the docs demo organization. Creating a 1:1 route needs subsidy approval for your organization.',
-    )
+    await expect(lifecycle(page)).not.toContainText('Covered by Tempo')
+    await expect(lifecycle(page)).not.toContainText('1:1 delivery preview')
     await expect(lifecycle(page)).toContainText(
       'Add your Tempo API key here to create routes with configured pricing. Get yours in the Tempo API console.',
     )
@@ -1392,14 +1412,14 @@ test.describe('Routes demo without a key', () => {
     // "here" opens the key panel; the console link is where keys are made.
     await expect(lifecycle(page).getByRole('link', { name: 'Tempo API console' })).toHaveAttribute(
       'href',
-      'https://console.tempo.xyz/?to=/:org/api-keys',
+      'https://tempo.com/console?to=/:org/api-keys',
     )
     await lifecycle(page).getByRole('button', { name: 'here', exact: true }).click()
     await expect(page.getByLabel('Project API key')).toBeFocused()
     await page.getByLabel('Project API key').fill(key)
     await button(page, 'Use key').click()
-    await expect(lifecycle(page)).toContainText('Covered by Tempo0.0009 USDC.e')
-    await expect(lifecycle(page)).not.toContainText('1:1 delivery preview')
+    await expect(lifecycle(page)).toContainText('Recipient gets1 USDC.e')
+    await expect(lifecycle(page)).not.toContainText('Covered by Tempo')
     const keyed = api.to('GET', '/v1/routes/deposit-addresses/quote').at(-1)
     expect(keyed?.headers['tempo-api-key']).toBe(key)
     expect(keyed?.query.get('subsidize')).toBe('true')
@@ -1417,19 +1437,20 @@ test.describe('Routes demo without a key', () => {
     await page.goto(demo)
     await expect(fromSelect(page, 'Network')).toBeEnabled({ timeout: 30_000 })
     await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
-    await button(page, 'Deposit address').click()
+    await method(page, 'Deposit address').click()
     await page.getByLabel('Amount (USDC)').fill('1')
     await page.getByLabel('Recipient on Tempo').fill(tempoRecipient)
     await page.getByLabel('Refund address on Base').fill(sender)
     await button(page, 'Get quote').click()
-    await expect(lifecycle(page)).toContainText('1:1 delivery preview')
+    await expect(quoteSummary(page)).toHaveText('You send1 USDCRecipient gets1 USDC.e')
 
     await addKey(page, key)
     await expect(lifecycle(page)).toContainText('Recipient gets0.9591 USDC.e')
     await expect(lifecycle(page)).toContainText(
       'Quoted without 1:1 delivery. This organization is not approved for 1:1 delivery on this route. (routes_subsidy_not_allowed · request req_sub)',
     )
-    await expect(lifecycle(page)).not.toContainText('1:1 delivery preview')
+    // Without the subsidy, the one fee line returns.
+    await expect(quoteSummary(page)).toContainText('Recipient gets0.9591 USDC.eFee0.0409 USDC')
     expect(
       api.to('GET', '/v1/routes/deposit-addresses/quote').map((q) => q.query.get('subsidize')),
     ).toEqual(['true', 'false'])
@@ -1444,7 +1465,7 @@ test.describe('Routes demo without a key', () => {
     await page.goto(demo)
     await expect(fromSelect(page, 'Network')).toBeEnabled({ timeout: 30_000 })
     await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
-    await button(page, 'Deposit address').click()
+    await method(page, 'Deposit address').click()
     await page.getByLabel('Amount (USDC)').fill('1')
     await page.getByLabel('Recipient on Tempo').fill(tempoRecipient)
     await page.getByLabel('Refund address on Base').fill(sender)
@@ -1471,7 +1492,7 @@ test.describe('Routes demo without a key', () => {
     await page.goto(demo)
     await expect(fromSelect(page, 'Network')).toBeEnabled({ timeout: 30_000 })
     await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
-    await button(page, 'Deposit address').click()
+    await method(page, 'Deposit address').click()
     await page.getByLabel('Amount (USDC)').fill('1')
     await page.getByLabel('Recipient on Tempo').fill(tempoRecipient)
     await page.getByLabel('Refund address on Base').fill(sender)
@@ -1525,7 +1546,7 @@ test.describe('Routes demo without a key', () => {
     await page.goto(demo)
     await expect(fromSelect(page, 'Network')).toBeEnabled({ timeout: 30_000 })
     await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
-    await button(page, 'Deposit address').click()
+    await method(page, 'Deposit address').click()
     await page.getByLabel('Amount (USDC)').fill('1')
     await page.getByLabel('Recipient on Tempo').fill(tempoRecipient)
     await page.getByLabel('Refund address on Base').fill(sender)

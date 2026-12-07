@@ -4,19 +4,6 @@ import { expect, test } from './live'
 test('send a payment from the quickstart', async ({ page }) => {
   test.setTimeout(120000)
 
-  // Set up virtual authenticator via CDP
-  const client = await page.context().newCDPSession(page)
-  await client.send('WebAuthn.enable')
-  const { authenticatorId } = await client.send('WebAuthn.addVirtualAuthenticator', {
-    options: {
-      protocol: 'ctap2',
-      transport: 'internal',
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified: true,
-    },
-  })
-
   await page.goto('/get-started/quickstart')
 
   // Step 1: Sign in
@@ -54,7 +41,4 @@ test('send a payment from the quickstart', async ({ page }) => {
 
   // Wait for transaction receipt link
   await expectDemoSuccess(page, page.getByRole('link', { name: 'View receipt' }))
-
-  // Clean up
-  await client.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId })
 })
