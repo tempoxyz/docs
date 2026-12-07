@@ -298,6 +298,12 @@ P256 and WebAuthn ECDSA signatures MUST use low-s form: `0 < s <= floor(n / 2)`,
 
 Optional `valid_before`, `valid_after`, and key-authorization `expiry` values MUST be nonzero when present. JSON-RPC requests with an explicit zero timestamp MUST be rejected during deserialization. An absent transaction bound is unconstrained on that side; an absent key expiry means non-expiring. The transaction timestamp MUST be strictly less than `valid_before` and greater than or equal to `valid_after` when those bounds are present.
 
+#### Transaction pool validity windows
+
+Pool admission is separate from block validity. If set, `valid_before` MUST be more than three seconds after the tip block's timestamp. If set, `valid_after` MUST NOT exceed the node's wall clock by more than its configured limit (120 seconds by default).
+
+The pool holds otherwise admissible transactions whose `valid_after` is later than the tip in a separate delayed queue. When the tip reaches that timestamp, the pool resubmits them for validation against current state before they can enter the live pool.
+
 #### Nonce Validation
 Validation MUST branch on `nonce_key`:
 

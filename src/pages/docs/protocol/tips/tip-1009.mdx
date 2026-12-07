@@ -188,14 +188,11 @@ EXPIRING_NONCE_GAS = 2 * COLD_SLOAD_COST + WARM_SLOAD_COST + 3 * WARM_SSTORE_RES
 
 The transaction pool performs preliminary validation:
 
-1. Verify `nonceKey == uint256.max`
-2. Verify `nonce == 0`
-3. Verify `validBefore` is present
-4. Verify `validBefore > currentTime` (not expired)
-5. Verify `validBefore <= currentTime + MAX_EXPIRY_SECS` (within window)
-6. Query `expiringNonceSeen[txHash]` storage slot to check for existing entry
+1. Classify `nonceKey == uint256.max` as expiring nonce mode. Any `uint64` value is allowed for `nonce`.
+2. Require `validBefore` to be present and strictly greater than the tip timestamp plus three seconds. The maximum expiry window and replay checks still apply.
+3. If `validAfter` is set, reject values beyond the node's configured wall-clock limit (120 seconds by default). If an otherwise admissible transaction has a `validAfter` later than the tip, hold it in the delayed pool until the tip reaches that timestamp, then revalidate it.
 
-Transactions failing these checks are rejected before entering the pool.
+See [transaction pool validity windows](/docs/protocol/transactions/spec-tempo-transaction#transaction-pool-validity-windows).
 
 ### Interaction with Other Features
 
