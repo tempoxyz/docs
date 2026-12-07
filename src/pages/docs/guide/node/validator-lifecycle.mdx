@@ -43,7 +43,7 @@ The `tempo consensus` commands on this page submit transactions to the [Validato
 Commands take the validator as `<address/pubkey/index>`: its operator address, its ed25519 consensus public key, or its index. The index is a number that stays the same when you rotate the signing key. [Validator lookup](/docs/guide/node/validator-status#look-up-your-validator) shows all three.
 
 :::info[Preview or confirm transactions]
-For `tempo consensus` commands, use `--dry-run` to print the target contract address and calldata without signing or sending; it does not simulate execution. Use `--yes` to skip the confirmation prompt when sending.
+For `tempo consensus` commands, use `--dry-run` to print the target contract address and calldata without signing or sending. It doesn't simulate execution. Use `--yes` to skip the confirmation prompt when sending.
 :::
 
 ### Rotate validator identity
@@ -67,23 +67,17 @@ tempo consensus set-validator-fee-recipient <address/pubkey/index> \
 ```bash [Testnet]
 tempo consensus set-validator-fee-recipient <address/pubkey/index> \
   --fee-recipient <ETHEREUM_ADDRESS> \
-  --rpc-url https://rpc.testnet.tempo.xyz
+  --rpc-url https://rpc.moderato.tempo.xyz
 ```
 ::::
 
 ### Choose the validator fee token
 
-Choose the token your validator receives fees in with `tempo consensus set-validator-token`, available from [v1.12.0](https://github.com/tempoxyz/tempo/releases/tag/v1.12.0). Changing this preference is optional. Without a preference, the protocol uses pathUSD.
+Choose the token your validator receives fees in with `tempo consensus set-validator-token`, available from [v1.12.0](https://github.com/tempoxyz/tempo/releases/tag/v1.12.0). This is optional. If you don't set a preference, you keep receiving pathUSD.
 
-The token must be a deployed, USD-denominated [TIP-20 token](/docs/protocol/tip20/overview). These common options appear in the [network token lists](/docs/quickstart/tokenlist):
+The token must be a USD-denominated [TIP-20 token](/docs/protocol/tip20/overview) deployed on your network. [OUSD](/docs/guide/ousd) is available on mainnet and testnet. Testnet OUSD has no real-world value.
 
-| Token | Mainnet | Testnet (Moderato) | Before selecting |
-|-------|---------|-------------------|------------------|
-| pathUSD | Yes | Yes | Used when no preference is set. |
-| [OUSD](/docs/guide/ousd) | Yes | Yes | Testnet OUSD has no real-world value. |
-| USDC.e | Yes | Yes | Use the address for your network; mainnet and testnet addresses differ. |
-
-Token listing alone does not establish fee-conversion liquidity or permission to receive a token. When users pay in another token, the [Fee AMM](/docs/protocol/fees/spec-fee-amm) needs funded conversion routes into your chosen token. Selecting a token does not fund those routes or approve your recipient address.
+When users pay fees in a different token, the [Fee AMM](/docs/protocol/fees/spec-fee-amm) converts those fees into your chosen token. Each conversion needs a funded pool between the two tokens. Choosing a token doesn't create or fund pools. Before choosing a token other than pathUSD or OUSD, ask Tempo in your validator support channel whether its pools are funded.
 
 #### List tokens on your network
 
@@ -94,7 +88,7 @@ Use a current [node CLI release](/docs/guide/node/installation) to list verified
 tempo consensus set-validator-token --list --rpc-url https://rpc.tempo.xyz
 ```
 ```bash [Testnet]
-tempo consensus set-validator-token --list --rpc-url https://rpc.testnet.tempo.xyz
+tempo consensus set-validator-token --list --rpc-url https://rpc.moderato.tempo.xyz
 ```
 ::::
 
@@ -112,14 +106,14 @@ tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
 ```
 ```bash [Testnet]
 tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
-  --rpc-url https://rpc.testnet.tempo.xyz \
+  --rpc-url https://rpc.moderato.tempo.xyz \
   --dry-run
 ```
 ::::
 
-The preview prints the target contract and calldata; it does not simulate execution or check liquidity.
+The preview prints the target contract and calldata. It doesn't simulate execution or check liquidity.
 
-Remove `--dry-run` and add the [signer flag](/docs/guide/node/validator-keys#validator-operator-address-custody) for your fee-recipient address. For example, with a Ledger controlling that address:
+Remove `--dry-run` and add the [signer flag](/docs/guide/node/validator-keys#validator-operator-address-custody) for your fee-recipient address. For example, with a Ledger controlling that address. Use `--aws` or `--wallet-key <PATH>` for other custody:
 
 ::::code-group
 ```bash [Mainnet]
@@ -129,12 +123,12 @@ tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
 ```
 ```bash [Testnet]
 tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
-  --rpc-url https://rpc.testnet.tempo.xyz \
+  --rpc-url https://rpc.moderato.tempo.xyz \
   --ledger
 ```
 ::::
 
-To choose another eligible token, replace the OUSD address with its address on your network. Current CLI releases also accept a symbol or name from `--list`. For raw addresses, `--no-fetch-verified-tokens` skips the metadata lookup; the FeeManager still validates the token onchain.
+To choose another eligible token, replace the OUSD address with its address on your network. Current CLI releases also accept a symbol or name from `--list`. For raw addresses, `--no-fetch-verified-tokens` skips the metadata lookup. The FeeManager still validates the token onchain.
 
 If the transaction reverts with `CannotChangeWithinBlock`, its sender was that block's fee recipient. Resubmit so another validator proposes the block. For other errors, check the error details or contact Tempo through your validator support channel.
 
@@ -151,13 +145,13 @@ cast call 0xfeec000000000000000000000000000000000000 \
 ```bash [Testnet]
 cast call 0xfeec000000000000000000000000000000000000 \
   "validatorTokens(address)(address)" "<FEE_RECIPIENT_ADDRESS>" \
-  --rpc-url https://rpc.testnet.tempo.xyz
+  --rpc-url https://rpc.moderato.tempo.xyz
 ```
 ::::
 
 This read-only call needs no signer or transaction fee. For OUSD, expect `0x20c0000000000000000000006a37da5c996874be`, ignoring letter case. Without a preference, the call returns pathUSD (`0x20c0000000000000000000000000000000000000`).
 
-The result confirms the selected token, not pool funding or successful fee collection. The preference applies to future fees; it does not convert fees already accumulated in another token. [Claim those balances](#claim-validator-fees) by token. To change the destination address, [update the fee recipient](#update-the-fee-recipient).
+The preference applies to future fees only. Fees already accumulated in another token stay in that token. [Claim those balances](#claim-validator-fees) by token.
 
 ### Claim validator fees
 
@@ -183,7 +177,7 @@ tempo consensus transfer-validator-ownership <address/pubkey/index> \
 ```
 ```bash [Testnet]
 tempo consensus transfer-validator-ownership <address/pubkey/index> \
-  --rpc-url https://rpc.testnet.tempo.xyz \
+  --rpc-url https://rpc.moderato.tempo.xyz \
   --new-private-key <PATH_TO_NEW_VALIDATOR_PRIVATE_KEY>
 ```
 ::::
@@ -205,7 +199,7 @@ tempo consensus deactivate-validator <address/pubkey/index> \
 ```
 ```bash [Testnet]
 tempo consensus deactivate-validator <address/pubkey/index> \
-  --rpc-url https://rpc.testnet.tempo.xyz
+  --rpc-url https://rpc.moderato.tempo.xyz
 ```
 ::::
 
