@@ -18,7 +18,7 @@ At T11, [TIP-1093](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1093.md)
 :::
 
 :::info[T12 nonce discriminator]
-At T12, [TIP-1106](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1106.md) made `nonce` an opaque discriminator for expiring nonce transactions. It accepts any `uint64` value, not only `0`.
+At T12, [TIP-1106](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1106.md) made `nonce` an opaque discriminator for expiring nonce transactions. It accepts any `uint64` value, not only `0`. The replay-protection key used by the algorithm below is the [sender-scoped identifier](/docs/protocol/transactions/spec-tempo-transaction#nonce-validation).
 :::
 
 ## Abstract
@@ -334,6 +334,4 @@ The current capacity of 300,000 assumes:
 
 ### Transaction Hash Computation
 
-The transaction hash used for replay protection must be computed before signature recovery.
-
-**Question**: Should the spec explicitly define the hash computation (which fields, encoding) or reference the Tempo Transaction spec?
+The replay-protection key is `keccak256(encode_for_signing(transaction) || sender)`. Use the recovered sender address, not the signed transaction hash. This key is the `txHash` input in the replay-set algorithm above.
