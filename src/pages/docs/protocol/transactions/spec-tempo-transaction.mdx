@@ -982,7 +982,7 @@ Use `eth_estimateGas` with the complete transaction on the target network. Imple
 Transaction pools perform pre-execution validation checks before accepting transactions. These checks are performed for free by the nodes, making them potential DOS vectors. The three primary validation checks are:
 
 1. **Signature verification** - Must be valid
-2. **Nonce verification** - Must match current account nonce
+2. **Nonce verification** - A sequential nonce below the current account or nonce-key sequence is rejected. A higher nonce can be accepted but cannot execute until the earlier nonces are consumed. Expiring nonces use the replay-set check instead.
 3. **Balance check** - Account must have sufficient balance to pay for transaction
 
 This transaction type impacts all three areas:
