@@ -67,7 +67,7 @@ tempo consensus set-validator-fee-recipient <address/pubkey/index> \
 ```bash [Testnet]
 tempo consensus set-validator-fee-recipient <address/pubkey/index> \
   --fee-recipient <ETHEREUM_ADDRESS> \
-  --rpc-url https://rpc.moderato.tempo.xyz
+  --rpc-url https://rpc.testnet.tempo.xyz
 ```
 ::::
 
@@ -88,7 +88,7 @@ Use a current [node CLI release](/docs/guide/node/installation) to list verified
 tempo consensus set-validator-token --list --rpc-url https://rpc.tempo.xyz
 ```
 ```bash [Testnet]
-tempo consensus set-validator-token --list --rpc-url https://rpc.moderato.tempo.xyz
+tempo consensus set-validator-token --list --rpc-url https://rpc.testnet.tempo.xyz
 ```
 ::::
 
@@ -106,7 +106,7 @@ tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
 ```
 ```bash [Testnet]
 tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
-  --rpc-url https://rpc.moderato.tempo.xyz \
+  --rpc-url https://rpc.testnet.tempo.xyz \
   --dry-run
 ```
 ::::
@@ -123,7 +123,7 @@ tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
 ```
 ```bash [Testnet]
 tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
-  --rpc-url https://rpc.moderato.tempo.xyz \
+  --rpc-url https://rpc.testnet.tempo.xyz \
   --ledger
 ```
 ::::
@@ -145,7 +145,7 @@ cast call 0xfeec000000000000000000000000000000000000 \
 ```bash [Testnet]
 cast call 0xfeec000000000000000000000000000000000000 \
   "validatorTokens(address)(address)" "<FEE_RECIPIENT_ADDRESS>" \
-  --rpc-url https://rpc.moderato.tempo.xyz
+  --rpc-url https://rpc.testnet.tempo.xyz
 ```
 ::::
 
@@ -177,7 +177,7 @@ tempo consensus transfer-validator-ownership <address/pubkey/index> \
 ```
 ```bash [Testnet]
 tempo consensus transfer-validator-ownership <address/pubkey/index> \
-  --rpc-url https://rpc.moderato.tempo.xyz \
+  --rpc-url https://rpc.testnet.tempo.xyz \
   --new-private-key <PATH_TO_NEW_VALIDATOR_PRIVATE_KEY>
 ```
 ::::
@@ -199,7 +199,7 @@ tempo consensus deactivate-validator <address/pubkey/index> \
 ```
 ```bash [Testnet]
 tempo consensus deactivate-validator <address/pubkey/index> \
-  --rpc-url https://rpc.moderato.tempo.xyz
+  --rpc-url https://rpc.testnet.tempo.xyz
 ```
 ::::
 
