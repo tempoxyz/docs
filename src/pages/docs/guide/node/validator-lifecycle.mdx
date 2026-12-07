@@ -43,7 +43,7 @@ The `tempo consensus` commands on this page submit transactions to the [Validato
 Commands take the validator as `<address/pubkey/index>`: its operator address, its ed25519 consensus public key, or its index. The index is a number that stays the same when you rotate the signing key. [Validator lookup](/docs/guide/node/validator-status#look-up-your-validator) shows all three.
 
 :::info[Preview or confirm transactions]
-For `tempo consensus` commands, use `--dry-run` to print the target contract address and calldata without signing or sending; it does not simulate execution. Use `--yes` to skip the confirmation prompt when sending.
+For `tempo consensus` commands, use `--dry-run` to print the target contract address and calldata without signing or sending. It doesn't simulate execution. Use `--yes` to skip the confirmation prompt when sending.
 :::
 
 ### Rotate validator identity
@@ -73,9 +73,15 @@ tempo consensus set-validator-fee-recipient <address/pubkey/index> \
 
 ### Choose the validator fee token
 
-From [v1.12.0](https://github.com/tempoxyz/tempo/releases/tag/v1.12.0), `tempo consensus set-validator-token` lets you select the token your validator receives fees in. It must be a USD-denominated [TIP-20](/docs/protocol/tip20/overview) token, Tempo's stablecoin token standard. The command calls the [FeeManager](/docs/protocol/fees/spec-fee-amm#key-functions), the fee contract at `0xfeec000000000000000000000000000000000000` that collects fees and stores fee token preferences. It sets the preference for the **transaction sender**. Submit from your validator's fee-recipient address, which can differ from the validator operator address.
+Choose the token your validator receives fees in with `tempo consensus set-validator-token`, available from [v1.12.0](https://github.com/tempoxyz/tempo/releases/tag/v1.12.0). This is optional. If you don't set a preference, you keep receiving pathUSD.
 
-List the tokens the CLI knows as verified on your network. This needs no signer:
+The token must be a USD-denominated [TIP-20 token](/docs/protocol/tip20/overview) deployed on your network. [OUSD](/docs/guide/ousd) is available on mainnet and testnet. Testnet OUSD has no real-world value.
+
+When users pay fees in a different token, the [Fee AMM](/docs/protocol/fees/spec-fee-amm) converts those fees into your chosen token. Each conversion needs a funded pool between the two tokens. Choosing a token doesn't create or fund pools. Before choosing a token other than pathUSD or OUSD, ask Tempo in your validator support channel whether its pools are funded.
+
+#### List tokens on your network
+
+Use a current [node CLI release](/docs/guide/node/installation) to list verified token names and addresses. This read-only command needs no signer:
 
 ::::code-group
 ```bash [Mainnet]
@@ -86,17 +92,66 @@ tempo consensus set-validator-token --list --rpc-url https://rpc.testnet.tempo.x
 ```
 ::::
 
-Preview a selection using a token address, symbol, or name from the list:
+#### Switch to OUSD
 
-```bash
-tempo consensus set-validator-token <TOKEN> \
+Submit from your **fee-recipient address**, which can differ from your validator operator address. The FeeManager stores the preference for the transaction sender. Fund that address with enough of a supported fee token to pay the transaction fee. On testnet, request test tokens from the [faucet](/docs/quickstart/faucet).
+
+OUSD uses `0x20c0000000000000000000006a37da5c996874be` on both networks. Preview the call without signing or sending:
+
+::::code-group
+```bash [Mainnet]
+tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
   --rpc-url https://rpc.tempo.xyz \
   --dry-run
 ```
+```bash [Testnet]
+tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
+  --rpc-url https://rpc.testnet.tempo.xyz \
+  --dry-run
+```
+::::
 
-For a raw token address, `--no-fetch-verified-tokens` skips the verified-token list lookup. The FeeManager still validates the token onchain.
+The preview prints the target contract and calldata. It doesn't simulate execution or check liquidity.
 
-The token must be a deployed TIP-20 token with currency `USD`. The FeeManager rejects a preference change in a block whose fee recipient is the caller, such as a block your own validator proposes. Send the transaction again so it lands in a block another validator proposes. This command changes the preferred token, not the fee-recipient address; see [Update the fee recipient](#update-the-fee-recipient) to change that address.
+Remove `--dry-run` and add the [signer flag](/docs/guide/node/validator-keys#validator-operator-address-custody) for your fee-recipient address. For example, with a Ledger controlling that address. Use `--aws` or `--wallet-key <PATH>` for other custody:
+
+::::code-group
+```bash [Mainnet]
+tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
+  --rpc-url https://rpc.tempo.xyz \
+  --ledger
+```
+```bash [Testnet]
+tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
+  --rpc-url https://rpc.testnet.tempo.xyz \
+  --ledger
+```
+::::
+
+To choose another eligible token, replace the OUSD address with its address on your network. Current CLI releases also accept a symbol or name from `--list`. For raw addresses, `--no-fetch-verified-tokens` skips the metadata lookup. The FeeManager still validates the token onchain.
+
+If the transaction reverts with `CannotChangeWithinBlock`, its sender was that block's fee recipient. Resubmit so another validator proposes the block. For other errors, check the error details or contact Tempo through your validator support channel.
+
+#### Verify the selected token
+
+After the transaction succeeds, read `validatorTokens(address)` on the FeeManager using [Foundry's `cast`](/docs/sdk/foundry). Replace `<FEE_RECIPIENT_ADDRESS>` with the same address that submitted the change:
+
+::::code-group
+```bash [Mainnet]
+cast call 0xfeec000000000000000000000000000000000000 \
+  "validatorTokens(address)(address)" "<FEE_RECIPIENT_ADDRESS>" \
+  --rpc-url https://rpc.tempo.xyz
+```
+```bash [Testnet]
+cast call 0xfeec000000000000000000000000000000000000 \
+  "validatorTokens(address)(address)" "<FEE_RECIPIENT_ADDRESS>" \
+  --rpc-url https://rpc.testnet.tempo.xyz
+```
+::::
+
+This read-only call needs no signer or transaction fee. For OUSD, expect `0x20c0000000000000000000006a37da5c996874be`, ignoring letter case. Without a preference, the call returns pathUSD (`0x20c0000000000000000000000000000000000000`).
+
+The preference applies to future fees only. Fees already accumulated in another token stay in that token. [Claim those balances](#claim-validator-fees) by token.
 
 ### Claim validator fees
 
