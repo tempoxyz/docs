@@ -82,7 +82,7 @@ const cases: {
     title: 'How to Use the Tempo Console | Tempo Docs',
     ogTitle: 'Tempo Console',
     descriptionIncludes: 'create projects and API keys',
-    ogImageIncludes: '/og/2026-q4/og_2026-q4_docs_api-console_title-f5_v02.png',
+    ogImageIncludes: '/og/2026-q4/og_2026-q4_docs_api-console_title-f5_v03.png',
   },
 ]
 

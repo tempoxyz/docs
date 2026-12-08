@@ -182,7 +182,7 @@ describe('docs structured data', () => {
       meta: {
         articleModifiedTime: false,
         ogImage:
-          'https://tempo.com/developers/og/2026-q4/og_2026-q4_docs_api-activities_title-f5_v02.png',
+          'https://tempo.com/developers/og/2026-q4/og_2026-q4_docs_api-activities_title-f5_v03.png',
       },
     })
   })

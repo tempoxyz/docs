@@ -71,7 +71,7 @@ export function docsStructuredDataHead(
   const image =
     frontmatter?.ogImage ??
     (apiReferenceImages.includes(apiReference)
-      ? `/og/2026-q4/og_2026-q4_docs_api-${apiReference.replace('/', '-')}_title-f5_v02.png`
+      ? `/og/2026-q4/og_2026-q4_docs_api-${apiReference.replace('/', '-')}_title-f5_v03.png`
       : undefined)
   const ogImage = image
     ? { ogImage: image.startsWith('/') ? `${developersUrl}${image}` : image }
