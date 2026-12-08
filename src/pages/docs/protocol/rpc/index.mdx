@@ -133,7 +133,7 @@ Returns the latest finalized block. The `notarized` field is always `null`.
 | Field | Type | Description |
 |-------|------|-------------|
 | `finalized` | `CertifiedBlock \| null` | Latest finalized block |
-| `notarized` | `CertifiedBlock \| null` | Always `null` |
+| `notarized` | `null` | Always `null`; kept for compatibility |
 
 ```bash
 cast rpc consensus_getLatest --rpc-url <VALIDATOR_RPC>
@@ -141,7 +141,7 @@ cast rpc consensus_getLatest --rpc-url <VALIDATOR_RPC>
 
 ### `consensus_subscribe` / `consensus_unsubscribe`
 
-WebSocket-only subscription to finalized-block consensus events.
+WebSocket-only subscription to consensus events. Tempo nodes emit a `finalized` event for each finalized block. The `notarized` and `nullified` types remain in the event schema, but nodes don't emit them, so don't depend on them.
 
 **Event types:**
 

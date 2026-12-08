@@ -56,7 +56,7 @@ The specification does not require any specific ordering of transactions: paymen
 
 ### 3. Gas accounting & validity (consensus)
 
-Validity of a block requires that,
+Transactions are processed in block order against two budgets from the header: `general_gas_limit` for non-payment transactions, and `gas_limit - shared_gas_limit` for all transactions. A transaction stays in the proposer's lane while its `gas_consumed` fits every remaining budget that applies to it (payments draw only on the second). The proposer's lane therefore always satisfies:
 ```
 general_gas_limit >= Σ gas_consumed(tx[i])   
 for all i such that !is_payment(tx[i])
