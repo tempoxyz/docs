@@ -36,6 +36,14 @@ fee = FIXED_DEPOSIT_GAS × zoneGasRate
 
 Deposits must also cover the bounce-back fee. The Zone deducts it when a [failed deposit](/docs/protocol/zones/bridging#encrypted-deposits) is refunded to Tempo. To read both amounts, call `calculateDepositFee()` and `calculateBouncebackFee()` on the portal.
 
+The bounce-back fee depends on the current Tempo base fee:
+
+```text
+fee = ceil(bouncebackGas × baseFee / 10^12)
+```
+
+An `eth_call` without a gas price runs with a base fee of 0, so `calculateBouncebackFee()` returns 0 through it. Compute the fee from `bouncebackGas()` and the latest Tempo block's base fee instead.
+
 ## Withdrawal Fees
 
 Withdrawals charge a processing fee in the withdrawn token:
@@ -47,6 +55,21 @@ fee = (WITHDRAWAL_BASE_GAS + gasLimit) × tempoGasRate
 `WITHDRAWAL_BASE_GAS` is 50,000 gas. `gasLimit` is the gas the user reserves for a [withdrawal callback](/docs/protocol/zones/bridging), a contract call on Tempo that runs with the withdrawal. It's `0` for a plain withdrawal, with a maximum of 10,000,000.
 
 The sequencer, which orders Zone blocks and submits them to the portal, sets `tempoGasRate` through `ZoneOutbox.setTempoGasRate()`. It can't exceed the `maxTempoGasRate` that the portal admin sets. Call `calculateWithdrawalFee(gasLimit)` to read the fee. The withdrawal fee is charged on top of the requested withdrawal amount. It's separate from the Zone transaction gas fee.
+
+## Fee Changes
+
+Each fee input has one owner and one event that announces a change:
+
+| Input | Set by | Event |
+|-------|--------|-------|
+| `zoneGasRate` | Portal admin | `ZoneGasRateUpdated` on the Tempo portal |
+| `bouncebackGas` | Portal admin | `BouncebackGasUpdated` on the Tempo portal |
+| `maxTempoGasRate` | Portal admin | `MaxTempoGasRateUpdated` on the Tempo portal |
+| `tempoGasRate` | Sequencer | `TempoGasRateUpdated` on the Zone outbox |
+
+Cache the deposit fee until the portal emits one of its events. The Zone RPC [filters out](/docs/protocol/zones/rpc#event-filtering) outbox events, so read `calculateWithdrawalFee(gasLimit)` before each withdrawal. The Tempo base fee changes between blocks, so read it whenever you price a bounce-back.
+
+The Zone's own base fee is 0 in every block. You don't need to read it before sending a transaction.
 
 ## Fixed Gas Costs
 

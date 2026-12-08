@@ -48,7 +48,7 @@ After an identity rotation, this section and the release table below list the ne
 
 | Release | Date | Network | Description | Priority |
 |---------|------|---------|-------------|----------|
-| [tempo/v1.19.0](https://github.com/tempoxyz/tempo/releases/tag/tempo%2Fv1.19.0) | Nov 19, 2026 | Testnet + Mainnet | Required for [T14](/docs/protocol/upgrades/t14): configurable accounts, admin access key removal, and validator, consensus, and Zone Portal rules. T14 is active on testnet since November 24, 2026 and activates on mainnet on December 8, 2026, both at 15:00 UTC. Images are verified with GitHub build-provenance attestations instead of Cosign signatures. | <Badge variant="red">Required</Badge> |
+| [tempo/v1.19.0](https://github.com/tempoxyz/tempo/releases/tag/tempo%2Fv1.19.0) | Nov 19, 2026 | Testnet + Mainnet | Required for [T14](/docs/protocol/upgrades/t14): configurable accounts, admin access key removal, and validator, consensus, and Zone Portal rules. T14 is active on testnet since November 24, 2026 and on mainnet since December 8, 2026, both at 15:00 UTC. Images are verified with GitHub build-provenance attestations instead of Cosign signatures. | <Badge variant="red">Required</Badge> |
 | [tempo/v1.18.4](https://github.com/tempoxyz/tempo/releases/tag/tempo%2Fv1.18.4) | Nov 16, 2026 | Testnet + Mainnet | Maintenance release with an EVM execution fix. Does not activate a network upgrade. Operators on v1.18.3 should upgrade; v1.18.2 needs no action. | <Badge variant="yellow">Recommended</Badge> |
 | [tempo/v1.18.3](https://github.com/tempoxyz/tempo/releases/tag/tempo%2Fv1.18.3) | Nov 12, 2026 | Testnet + Mainnet | Maintenance release with reliability fixes for consensus, block building, the transaction pool, and RPC. Superseded by tempo/v1.18.4. | <Badge variant="gray">Superseded</Badge> |
 | [tempo/v1.18.2](https://github.com/tempoxyz/tempo/releases/tag/tempo%2Fv1.18.2) | Nov 6, 2026 | Testnet + Mainnet | Maintenance release with security and reliability fixes for consensus, block execution, and RPC. Does not activate a network upgrade. High priority for validators, recommended for RPC nodes. | <Badge variant="yellow">Recommended</Badge> |
@@ -119,10 +119,10 @@ T15 is planned but not yet scheduled. Activation times and timestamps are set wh
 | **Details** | [T14 network upgrade](/docs/protocol/upgrades/t14) |
 | **Release** | [tempo/v1.19.0](https://github.com/tempoxyz/tempo/releases/tag/tempo%2Fv1.19.0) |
 | **Testnet** | Active since November 24, 2026 at 15:00 UTC (`1795532400`) |
-| **Mainnet** | Scheduled: December 8, 2026 at 15:00 UTC (`1796742000`) |
+| **Mainnet** | Active since December 8, 2026 at 15:00 UTC (`1796742000`) |
 | **Priority** | <Badge variant="red">Required</Badge> |
 
-T14 is active on testnet and scheduled for mainnet, and is supported by [tempo/v1.19.0](https://github.com/tempoxyz/tempo/releases/tag/tempo%2Fv1.19.0), published on November 19, 2026. Testnet nodes need it now to keep syncing, and mainnet nodes must run it before the mainnet activation timestamp (`1796742000`) to stay synced.
+T14 is active on testnet and mainnet and supported by [tempo/v1.19.0](https://github.com/tempoxyz/tempo/releases/tag/tempo%2Fv1.19.0), published on November 19, 2026. Node operators were required to run the T14 release before activation to stay synced.
 
 ---
 
@@ -343,7 +343,7 @@ See the [T3 network upgrade](/docs/protocol/upgrades/t3) page for breaking chang
 
 | | |
 |---|---|
-| **Scope** | T1A removes the 16.7M per-transaction gas limit in favor of Tempo's 30M cap; T1B adds keychain precompile gas metering and expiring nonce replay-protection hardening |
+| **Scope** | T1A removes the 16.7M per-transaction gas limit in favor of Tempo's 30M cap; T1B charges key authorizations as intrinsic gas sized to their storage writes, replacing T1's in-call metering of the keychain precompile, and hardens expiring nonce replay protection |
 | **TIPs** | T1A: [Mainnet gas parameters](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1010.md); T1B: upgrade hardening release |
 | **Release** | [v1.3.1](https://github.com/tempoxyz/tempo/releases/tag/v1.3.1) |
 | **Testnet** | T1A + T1B: Feb 23, 2026 15:00 UTC (unix: 1771858800) |
@@ -364,10 +364,13 @@ See the [T3 network upgrade](/docs/protocol/upgrades/t3) page for breaking chang
 
 ---
 
-## T0 (Genesis)
+<span id="t0-genesis" />
+
+## T0
 
 | | |
 |---|---|
-| **Scope** | Initial mainnet launch |
+| **Scope** | Initial mainnet launch. Mainnet starts at T0; the earlier Genesis rule set ran only on Moderato, until T0 and T1 activated together there |
+| **Testnet** | Moderato: Feb 5, 2026 15:00 UTC (unix: 1770303600), together with T1 |
 | **Mainnet** | Jan 16, 2026 (genesis) — Release: [v1.0.0](https://github.com/tempoxyz/tempo/releases/tag/v1.0.0) |
 | **Priority** | <Badge variant="red">Required</Badge> |

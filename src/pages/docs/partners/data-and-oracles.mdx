@@ -5,7 +5,7 @@ description: Query blockchain data on Tempo with indexers, analytics platforms, 
 ogImage: /og/2026-q4/og_2026-q4_docs_partners-data-and-oracles_title-image_v02.jpg
 ---
 
-import { partnerLogo, partnerLogoAllium, partnerLogoArtemis, partnerLogoChainlink, partnerLogoCodex, partnerLogoCoingecko, partnerLogoDune, partnerLogoEnvio, partnerLogoGoldsky, partnerLogoMoralis, partnerLogoRange, partnerLogoRedstone, partnerLogoSonarx, partnerLogoSqd, partnerLogoZerion } from '../../../components/PartnerLogos.styles'
+import { partnerLogo, partnerLogoAllium, partnerLogoArtemis, partnerLogoChainlink, partnerLogoCodex, partnerLogoCoingecko, partnerLogoDune, partnerLogoEnvio, partnerLogoGoldsky, partnerLogoMoralis, partnerLogoQuicknode, partnerLogoRange, partnerLogoRedstone, partnerLogoSonarx, partnerLogoSqd, partnerLogoZerion } from '../../../components/PartnerLogos.styles'
 
 <span id="data-and-analytics-providers" />
 
@@ -106,6 +106,16 @@ Pass `tempo` or `0x1079` as the Data API `chain` value (or in `chains` on multi-
 
 Create an API key in the [Moralis dashboard](https://admin.moralis.com) and see the [Tempo release notes](https://docs.moralis.com/changelog#tempo-is-now-supported) for the full feature list.
 
+## <span className={`partner-logo partner-logo--quicknode ${partnerLogo().className + ' ' + partnerLogoQuicknode().className}`} aria-hidden="true" />Quicknode
+
+[Quicknode](https://www.quicknode.com/chains/tempo) supports Tempo mainnet and Moderato testnet with full-archive RPC endpoints, Streams, and Webhooks:
+
+- **[Streams](https://www.quicknode.com/docs/streams/getting-started):** Real-time and historical block, transaction, log, receipt, and trace data delivered to your own destination. Tempo is on the [Streams supported chains](https://www.quicknode.com/docs/streams/supported-chains) list for every dataset except validator activity.
+- **[Webhooks](https://www.quicknode.com/docs/webhooks/getting-started):** Notifications for onchain events that match your filters.
+- **[Archive RPC](https://www.quicknode.com/docs/tempo/api-overview):** Historical state with no pruning, plus the Debug and Trace APIs for transaction traces.
+
+Enterprise plans include a 99.99% uptime SLA on Quicknode's [Tempo RPC endpoints](/docs/partners/rpc-and-nodes#quicknode).
+
 ## <span className={`partner-logo partner-logo--range ${partnerLogo().className + ' ' + partnerLogoRange().className}`} aria-hidden="true" />Range
 
 [Range](https://www.range.org) runs the Stablecoin Explorer, which traces stablecoin flows across 100+ chains, including Tempo. It shows a transfer's full cross-chain lifecycle, bridge routes, verified entities, risk signals, and sanctions-list checks.
@@ -136,4 +146,8 @@ Get started with the [SQD docs](https://docs.sqd.ai/) and deploy indexers via [S
 
 Use [Zerion](https://zerion.io/api) for token balances and transaction history. Its [chain coverage matrix](https://zerion.io/api/chains) lists these products for Tempo, with DeFi and NFT data unavailable. Filter wallet requests with `filter[chain_ids]=tempo`; that API identifier differs from the numeric EVM chain ID.
 
-Create an API key in the [Zerion dashboard](https://dashboard.zerion.io/) and follow its [authentication](https://developers.zerion.io/authentication) and [pagination](https://developers.zerion.io/pagination-and-filtering) instructions.
+Create an API key in the [Zerion dashboard](https://dashboard.zerion.io/) and follow its [authentication](https://developers.zerion.io/authentication) and [pagination](https://developers.zerion.io/pagination-and-filtering) instructions. Use [Zerion webhooks](https://developers.zerion.io/webhooks) to receive new transactions to watched Tempo addresses.
+
+To skip the API key, pay per request in stablecoins on Tempo with [Zerion's MPP support](https://developers.zerion.io/build-with-ai/mpp).
+
+Zerion also offers a [self-custodial wallet](/docs/partners/wallets#zerion) with Tempo portfolio tracking.

@@ -30,7 +30,7 @@ The address is the last 20 bytes of `keccak256(x ‖ y)`, the hash of the root k
 | P-256 | `Account.fromP256(privateKey)` |
 | WebAuthn (passkey) | `Account.fromWebAuthnP256(credential)` |
 
-Because the key fixes the address, you can't replace the root key: a new key is a new address. To change keys and keep the address, [upgrade to a configurable account](#upgrade-to-a-configurable-account). A [configurable account](/docs/development/configurable-accounts) is one address controlled by weighted owner keys. Configurable accounts run on [testnet](/docs/accounts/create#connect-to-testnet) now. [T14](/docs/protocol/upgrades/t14) brings them to mainnet on December 8, 2026.
+Because the key fixes the address, you can't replace the root key: a new key is a new address. To change keys and keep the address, [upgrade to a configurable account](#upgrade-to-a-configurable-account). A [configurable account](/docs/development/configurable-accounts) is one address controlled by weighted owner keys. Configurable accounts run on mainnet and testnet since [T14](/docs/protocol/upgrades/t14).
 
 ## Signing with the root key
 
@@ -75,7 +75,7 @@ An upgrade turns a single-key account into a [configurable account](/docs/develo
 
 <ConfigurableAccountsT14 />
 
-The upgrade ([TIP-1113](https://tips.sh/1113)) takes effect on testnet now and on mainnet once T14 activates there on December 8, 2026. On mainnet until then, the upgrade transaction does nothing. It succeeds and charges its fee, but the root key still approves alone. For a walkthrough with a demo that runs in your browser, follow [Account upgrade](/docs/accounts/account-configuration/account-upgrade).
+The upgrade ([TIP-1113](https://tips.sh/1113)) runs on mainnet and testnet since T14. For a walkthrough with a demo that runs in your browser, follow [Account upgrade](/docs/accounts/account-configuration/account-upgrade).
 
 | Property | Rule |
 | --- | --- |

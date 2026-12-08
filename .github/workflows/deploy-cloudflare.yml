@@ -30,7 +30,7 @@ jobs:
       attestations: write
       contents: read
       id-token: write
-    uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@d83b733948486790531e7632a0aa18f107d1fa01 # 2026-11-28T21-46-58Z-d83b7339
+    uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
     with:
       artifact-name: tempo-docs
       build-command: |
@@ -51,10 +51,10 @@ jobs:
       id-token: write
     steps:
       - name: Secure runner
-        uses: tempoxyz/gh-actions/actions/secure-runner@35019557465e3c38ee3468be171771fd73577584 # 2026-10-20T06-22-38Z-35019557
+        uses: tempoxyz/gh-actions/actions/secure-runner@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
 
       - name: Deploy Worker
-        uses: tempoxyz/gh-actions/actions/cloudflare-deploy-broker@3b48f6372c71d89bb4f9b581ba523f9537dc56eb # 2026-11-29T00-40-38Z-3b48f637
+        uses: tempoxyz/gh-actions/actions/cloudflare-deploy-broker@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
         with:
           deployment-id: tempo-docs
           artifact-id: ${{ needs.build.outputs.artifact-id }}
