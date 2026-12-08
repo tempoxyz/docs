@@ -1053,12 +1053,11 @@ export default defineConfig({
               },
               {
                 text: 'T14',
-                badge: { text: 'Testnet', variant: 'info' as const },
+                badge: { text: 'Mainnet', variant: 'info' as const },
                 link: '/docs/protocol/upgrades/t14',
               },
               {
                 text: 'T13',
-                badge: { text: 'Mainnet', variant: 'info' as const },
                 link: '/docs/protocol/upgrades/t13',
               },
               {
