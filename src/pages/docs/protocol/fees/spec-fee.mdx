@@ -119,7 +119,7 @@ The protocol checks for token preferences in five ways, with this order of prece
 2. Account (set on the FeeManager contract by the `fee_payer` of the transaction)
 3. TIP-20 contract (if the transaction is calling `transfer` or `transferWithMemo` on a TIP-20 token contract, the transaction uses that token as its fee token)
 4. Stablecoin DEX (for certain swap calls, the transaction uses the `tokenIn` argument as its fee token)
-5. PathUSD (as a fallback; from [T13](/docs/protocol/upgrades/t13), pathUSD and then OUSD)
+5. Protocol fallback, starting with pathUSD (from [T13](/docs/protocol/upgrades/t13), pathUSD and then OUSD)
 
 The protocol checks preferences at each of these levels, stopping at the first one at which a preference is specified. At that level, the protocol performs the following checks. If any of the checks fail, the transaction is invalid (without looking at any further levels):
 
@@ -171,7 +171,7 @@ For [Tempo Transactions](/docs/protocol/transactions/spec-tempo-transaction), th
 
 ### pathUSD
 
-If no fee preference is set at the transaction, account, or contract level, the protocol falls back to [pathUSD](/docs/protocol/exchange/quote-tokens#pathusd) as the user's fee token preference.
+[pathUSD](/docs/protocol/exchange/quote-tokens#pathusd) is the root quote token on the Stablecoin DEX and the protocol's first fallback fee token.
 
 #### Ordered fallback from T13
 
