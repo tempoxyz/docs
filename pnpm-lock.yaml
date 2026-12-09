@@ -72,13 +72,13 @@ importers:
         version: 2.0.0(react@19.3.1)(vue@3.5.44(typescript@6.0.3))
       '@wagmi/core':
         specifier: 3.6.5
-        version: 3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.0.0-alpha.20261117205014-0fb6232)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.57.20)
+        version: 3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.32.20261209220841)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.57.20)
       abitype:
         specifier: ^1.2.4
         version: 1.2.4(typescript@6.0.3)(zod@4.6.7)
       accounts:
-        specifier: 1.0.0-alpha.20261117205014-0fb6232
-        version: 1.0.0-alpha.20261117205014-0fb6232(@wagmi/core@3.6.5)(mppx@0.13.3)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)(zod@4.6.7)
+        specifier: 1.32.20261209220841
+        version: 1.32.20261209220841(@playwright/test@1.61.1)(@wagmi/core@3.6.5)(mppx@0.13.3)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)(zod@4.6.7)
       hono:
         specifier: ^4.13.16
         version: 4.13.18
@@ -150,7 +150,7 @@ importers:
         version: 2.12.0(patch_hash=e83b9b6396228cc7fee340e97ca6e8bfa346f4ee760af4314804bededecca918)(@cfworker/json-schema@4.1.1)(@types/react@19.2.17)(@vue/compiler-sfc@3.5.44)(change-case@5.4.4)(esbuild@0.28.2)(idb-keyval@6.2.2)(mermaid@11.17.2)(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.104.1(esbuild@0.28.2)))(react@19.3.1)(rolldown@1.2.15)(rollup@4.60.1)(typescript@6.0.3)(vite@8.1.6(@types/node@26.1.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.0))(waku@1.0.0-rc.3(patch_hash=70493b32a3f116a94b6fda2de8497a754444b81424d033f2280778110a680e79)(@types/node@26.1.0)(esbuild@0.28.2)(jiti@2.7.0)(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.104.1(esbuild@0.28.2)))(react@19.3.1)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.0))(webpack@5.104.1(esbuild@0.28.2))
       wagmi:
         specifier: 3.7.7
-        version: 3.7.7(@tanstack/query-core@5.101.2)(@tanstack/react-query@5.101.2(react@19.3.1))(@types/react@19.2.17)(accounts@1.0.0-alpha.20261117205014-0fb6232)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)
+        version: 3.7.7(@tanstack/query-core@5.101.2)(@tanstack/react-query@5.101.2(react@19.3.1))(@types/react@19.2.17)(accounts@1.32.20261209220841)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)
       waku:
         specifier: 1.0.0-rc.3
         version: 1.0.0-rc.3(patch_hash=70493b32a3f116a94b6fda2de8497a754444b81424d033f2280778110a680e79)(@types/node@26.1.0)(esbuild@0.28.2)(jiti@2.7.0)(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.104.1(esbuild@0.28.2)))(react@19.3.1)(terser@5.51.2)(tsx@4.22.4)(yaml@2.9.0)
@@ -3022,24 +3022,25 @@ packages:
     resolution: {integrity: sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==}
     engines: {node: '>= 0.6'}
 
-  accounts@1.0.0-alpha.20261117205014-0fb6232:
-    resolution: {integrity: sha512-vpfvZl6fxnZgo98NGgSVeX7HjASZ0gWtGyE0KxD5J9aeVCs5SioidMPZ2ISBxwhNxJRJEd72AzC52XMU5GJDgA==}
+  accounts@1.32.20261209220841:
+    resolution: {integrity: sha512-ReIuwd9FVALI1av0CJDDhMLDeEpcmLQ/g1DDNCPWdWFzEuyZwYB663v/wBnQVVcBwW3PkI7ahRPrtmkXIY8Cwg==}
     peerDependencies:
+      '@playwright/test': '>=1.43'
       '@wagmi/core': ^3.6.7
       expo-secure-store: '>=14'
       expo-web-browser: '>=14'
       mppx: '>=0.19.0'
       react: '>=18'
       react-native-get-random-values: '>=1'
-      viem: ^2.57.19
+      viem: ^2.58.8
     peerDependenciesMeta:
+      '@playwright/test':
+        optional: true
       '@wagmi/core':
         optional: true
       expo-secure-store:
         optional: true
       expo-web-browser:
-        optional: true
-      mppx:
         optional: true
       react:
         optional: true
@@ -4119,6 +4120,9 @@ packages:
 
   jose@6.2.15:
     resolution: {integrity: sha512-qdF6ewcZARtef63fJ9AKKZPgxw+t7USH6HLXYcD4CrdmSvDp79rpJSPFEKc90QBeGS63u1KQtN2MZQHC0yDIzA==}
+
+  jose@6.2.17:
+    resolution: {integrity: sha512-wOuK9V1yujQFH5S0ZWmLcDZN7+IKh9bUCC2ZPCf2HDlol3WWHy+PPyNjEI75FXRLMp3vDKQcupP59xhVU95hcg==}
 
   js-base64@3.7.8:
     resolution: {integrity: sha512-hNngCeKxIUQiEUN3GPJOkz4wF/YvdUdbNL9hsBcMQTkKzboD7T/q3OYOuuPZLUE6dBxSGpwhk5mwuDud7JVAow==}
@@ -6117,8 +6121,8 @@ packages:
       utf-8-validate:
         optional: true
 
-  xstate@5.33.3:
-    resolution: {integrity: sha512-AnDRjS/GyKHmbA1PyhVCYBqYsA7EGe3KGgeD0ht3NFsXzoz7leX/HQDFX9QlHFJ/ltLHPsgChJYwPzRvB/0b4g==}
+  xstate@5.33.4:
+    resolution: {integrity: sha512-eGNMu3BNqU0Z85P+ouYG5OCZqIABU+QsW6vUieFt9p9gOGs3C+BL10Exg7XdRPSXPQKlP6XoYpYf93r9VmW8mQ==}
 
   yallist@3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
@@ -8615,15 +8619,15 @@ snapshots:
     dependencies:
       vue: 3.5.44(typescript@6.0.3)
 
-  '@wagmi/connectors@8.2.0(@wagmi/core@3.6.5)(accounts@1.0.0-alpha.20261117205014-0fb6232)(typescript@6.0.3)(viem@2.57.20)':
+  '@wagmi/connectors@8.2.0(@wagmi/core@3.6.5)(accounts@1.32.20261209220841)(typescript@6.0.3)(viem@2.57.20)':
     dependencies:
-      '@wagmi/core': 3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.0.0-alpha.20261117205014-0fb6232)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.57.20)
+      '@wagmi/core': 3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.32.20261209220841)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.57.20)
       viem: 2.57.20(mppx@0.13.3)(typescript@6.0.3)(zod@4.6.7)
     optionalDependencies:
-      accounts: 1.0.0-alpha.20261117205014-0fb6232(@wagmi/core@3.6.5)(mppx@0.13.3)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)(zod@4.6.7)
+      accounts: 1.32.20261209220841(@playwright/test@1.61.1)(@wagmi/core@3.6.5)(mppx@0.13.3)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)(zod@4.6.7)
       typescript: 6.0.3
 
-  '@wagmi/core@3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.0.0-alpha.20261117205014-0fb6232)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.20)':
+  '@wagmi/core@3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.32.20261209220841)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.20)':
     dependencies:
       eventemitter3: 5.0.1
       mipd: 0.0.7(typescript@6.0.3)
@@ -8631,7 +8635,7 @@ snapshots:
       zustand: 5.0.0(@types/react@19.2.17)(immer@11.2.9)(react@19.3.1)(use-sync-external-store@1.4.0(react@19.3.1))
     optionalDependencies:
       '@tanstack/query-core': 5.101.2
-      accounts: 1.0.0-alpha.20261117205014-0fb6232(@wagmi/core@3.6.5)(mppx@0.13.3)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)(zod@4.6.7)
+      accounts: 1.32.20261209220841(@playwright/test@1.61.1)(@wagmi/core@3.6.5)(mppx@0.13.3)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)(zod@4.6.7)
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@types/react'
@@ -8639,7 +8643,7 @@ snapshots:
       - react
       - use-sync-external-store
 
-  '@wagmi/core@3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.0.0-alpha.20261117205014-0fb6232)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.57.20)':
+  '@wagmi/core@3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.32.20261209220841)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.57.20)':
     dependencies:
       eventemitter3: 5.0.1
       mipd: 0.0.7(typescript@6.0.3)
@@ -8647,7 +8651,7 @@ snapshots:
       zustand: 5.0.0(@types/react@19.2.17)(immer@11.2.9)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     optionalDependencies:
       '@tanstack/query-core': 5.101.2
-      accounts: 1.0.0-alpha.20261117205014-0fb6232(@wagmi/core@3.6.5)(mppx@0.13.3)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)(zod@4.6.7)
+      accounts: 1.32.20261209220841(@playwright/test@1.61.1)(@wagmi/core@3.6.5)(mppx@0.13.3)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)(zod@4.6.7)
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@types/react'
@@ -8750,15 +8754,16 @@ snapshots:
       mime-types: 3.0.2
       negotiator: 1.0.0
 
-  accounts@1.0.0-alpha.20261117205014-0fb6232(@wagmi/core@3.6.5)(mppx@0.13.3)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)(zod@4.6.7):
+  accounts@1.32.20261209220841(@playwright/test@1.61.1)(@wagmi/core@3.6.5)(mppx@0.13.3)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20)(zod@4.6.7):
     dependencies:
-      jose: 6.2.15
+      jose: 6.2.17
+      mppx: 0.13.3(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.1)(zod@4.6.7))(express@5.2.1)(hono@4.13.18)(typescript@6.0.3)(viem@2.57.20)
       ox: 0.14.67(typescript@6.0.3)(zod@4.6.7)
       viem: 2.57.20(mppx@0.13.3)(typescript@6.0.3)(zod@4.6.7)
-      xstate: 5.33.3
+      xstate: 5.33.4
     optionalDependencies:
-      '@wagmi/core': 3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.0.0-alpha.20261117205014-0fb6232)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.57.20)
-      mppx: 0.13.3(@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.1)(zod@4.6.7))(express@5.2.1)(hono@4.13.18)(typescript@6.0.3)(viem@2.57.20)
+      '@playwright/test': 1.61.1
+      '@wagmi/core': 3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.32.20261209220841)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.7.0(react@19.3.1))(viem@2.57.20)
       react: 19.3.1
     transitivePeerDependencies:
       - typescript
@@ -9933,6 +9938,8 @@ snapshots:
   jiti@2.7.0: {}
 
   jose@6.2.15: {}
+
+  jose@6.2.17: {}
 
   js-base64@3.7.8: {}
 
@@ -12222,11 +12229,11 @@ snapshots:
 
   w3c-keyname@2.2.8: {}
 
-  wagmi@3.7.7(@tanstack/query-core@5.101.2)(@tanstack/react-query@5.101.2(react@19.3.1))(@types/react@19.2.17)(accounts@1.0.0-alpha.20261117205014-0fb6232)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20):
+  wagmi@3.7.7(@tanstack/query-core@5.101.2)(@tanstack/react-query@5.101.2(react@19.3.1))(@types/react@19.2.17)(accounts@1.32.20261209220841)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(viem@2.57.20):
     dependencies:
       '@tanstack/react-query': 5.101.2(react@19.3.1)
-      '@wagmi/connectors': 8.2.0(@wagmi/core@3.6.5)(accounts@1.0.0-alpha.20261117205014-0fb6232)(typescript@6.0.3)(viem@2.57.20)
-      '@wagmi/core': 3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.0.0-alpha.20261117205014-0fb6232)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.20)
+      '@wagmi/connectors': 8.2.0(@wagmi/core@3.6.5)(accounts@1.32.20261209220841)(typescript@6.0.3)(viem@2.57.20)
+      '@wagmi/core': 3.6.5(@tanstack/query-core@5.101.2)(@types/react@19.2.17)(accounts@1.32.20261209220841)(immer@11.2.9)(react@19.3.1)(typescript@6.0.3)(use-sync-external-store@1.4.0(react@19.3.1))(viem@2.57.20)
       react: 19.3.1
       use-sync-external-store: 1.4.0(react@19.3.1)
       viem: 2.57.20(mppx@0.13.3)(typescript@6.0.3)(zod@4.6.7)
@@ -12374,7 +12381,7 @@ snapshots:
 
   ws@8.23.0: {}
 
-  xstate@5.33.3: {}
+  xstate@5.33.4: {}
 
   yallist@3.1.1: {}
 
