@@ -51,9 +51,9 @@ An unsynchronized clock can cause your node to reject valid blocks or produce bl
 
 ## Data integrity
 
-- **Never delete the data directory and re-sync with the same signing key** — the node loses its record of past votes, so it risks double-signing: casting conflicting votes. Recovering requires [rotating to a new identity](/docs/guide/node/validator-lifecycle#resetting-your-validators-data). Deleting the `<datadir>/consensus` subdirectory also removes consensus certificates the node needs at startup. Coordinate recovery from a snapshot with the Tempo team. [Signing-share recovery](/docs/guide/node/validator-keys#signing-share-recovery), which restores the node's share of the committee's signing key, doesn't replace those certificates.
-- **Never run the same signing key on more than one node** — give each host, including standbys and followers, its own key, and switch hosts by [rotating the validator identity](/docs/guide/node/validator-rotation#rotate-validator-identity). See [validator failover](/docs/guide/node/validator-failover).
-- **Back up your signing key** — if the key file is lost and no backup exists, you will need to rotate to a new key and coordinate with the Tempo team.
+- **Never delete the data directory and re-sync with the same signing key** — the node loses its record of past votes, so it risks double-signing: casting conflicting votes. Recovering requires [rotating to a new identity](/docs/guide/node/validator-lifecycle#resetting-your-validators-data). Deleting the `<datadir>/consensus` subdirectory also removes consensus certificates the node needs at startup. Recover by bringing up a replacement from a snapshot and [rotating to it](/docs/guide/node/validator-failover#replace-a-failed-validator). [Signing-share recovery](/docs/guide/node/validator-keys#signing-share-recovery), which restores the node's share of the committee's signing key, doesn't replace those certificates.
+- **Never run the same signing key on more than one node** — pre-generate a distinct key for each future validator host and use it only once that host is rotated in. Followers and RPC nodes run without a signing key. Switch hosts by [rotating the validator identity](/docs/guide/node/validator-rotation#rotate-validator-identity), as described in [validator failover](/docs/guide/node/validator-failover).
+- **Back up your signing key** — if the key file is lost and no backup exists, you will need to [rotate to a new key](/docs/guide/node/validator-rotation#rotate-validator-identity).
 
 ## Staying up to date
 

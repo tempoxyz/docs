@@ -15,6 +15,10 @@ Each host has its own signing key. Never copy the active validator's signing key
 
 If the old host is still healthy, for example during planned maintenance, follow [validator rotation](/docs/guide/node/validator-rotation) instead and keep the old validator running until it leaves the committee.
 
+<span id="bare-metal-validator" />
+<span id="cloud-validator" />
+<span id="prepare-cloud-consensus-storage" />
+
 ## Recommended setup
 
 | Deployment | Run | On failure |
@@ -38,6 +42,8 @@ Plan alerting and on-call around detecting a failure and submitting the rotation
 - **Version:** run the same `tempo` release and chain configuration on the replacement as on the active validator.
 - **Monitoring:** alert on the validator's [health and consensus participation](/docs/guide/node/validator-monitoring) so you notice a failure quickly.
 - **Optional: keep your own snapshots.** Periodically stop a follower and copy its complete data directory to storage inside your infrastructure. Restoring from it is usually faster than downloading a public snapshot. Never snapshot the validator itself.
+
+<span id="restore-the-replacement" />
 
 ## Replace a failed validator
 
