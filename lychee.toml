@@ -25,6 +25,8 @@ exclude_path = [
 ]
 
 exclude = [
+  # NIST CSRC returns 503 to CI runners; links verified reachable manually.
+  "^https://csrc\\.nist\\.gov/",
   # Local / placeholder hosts.
   "^https?://localhost",
   "^https?://127\\.0\\.0\\.1",
