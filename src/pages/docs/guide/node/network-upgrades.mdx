@@ -98,7 +98,7 @@ After an identity rotation, this section and the release table below list the ne
 
 | | |
 |---|---|
-| **Scope** | Zone identity and org rules, Zone transfers, Zone deposit addresses, outflow limits, unbounded deposit queues, configurable account voucher signers, payment-lane trailing bytes, post-quantum signature types (SLH-DSA-SHAKE-128s and ML-DSA-65), encrypted Zone deposits, and DKG and ValidatorConfig V1 changes |
+| **Scope** | Post-quantum track: SLH-DSA-SHAKE-128s and ML-DSA-65 signature types, configurable account voucher signers. Enterprise Zone track: Zone identity and org rules, Zone transfers, deposit addresses, encrypted deposits, outflow limits and unbounded deposit queues |
 | **TIPs** | [T15 meta-TIP](https://tips.sh/1158), [Zone transfers](https://tips.sh/1160), [Zone deposit addresses](https://tips.sh/1094), [Unbounded deposit queues](https://tips.sh/1171), [Outflow limits](https://tips.sh/1150), [Zone identity](https://tips.sh/1180), [Configurable voucher signers](https://tips.sh/1166), [SLH-DSA-SHAKE-128s](https://tips.sh/1190), [ML-DSA-65](https://tips.sh/1193), [Encrypted Zone deposits](https://tips.sh/1196) |
 | **Details** | [T15 network upgrade](/docs/protocol/upgrades/t15) |
 | **Release** | Not yet published, expected around January 4, 2027 |
@@ -106,7 +106,7 @@ After an identity rotation, this section and the release table below list the ne
 | **Mainnet** | Planned: January 12, 2027 (target) |
 | **Priority** | <Badge variant="red">Required</Badge> |
 
-Activation times and timestamps are set when the T15 release is published. This section lists the release then. Node operators need to run it before each network's activation to stay synced. T15 switches off the ValidatorConfig V1 precompile, so move any tooling that still calls it to ValidatorConfigV2.
+Activation times and timestamps are set when the T15 release is published. This section lists the release then. Node operators need to run it before each network's activation to stay synced.
 
 ---
 

@@ -1,18 +1,18 @@
 ---
 title: "T15 Network Upgrade"
 seoTitle: "T15 Network Upgrade | Tempo Docs"
-description: T15 adds post-quantum signature types, lets companies share a Zone with org-based rules, adds Zone transfers, deposit addresses, encrypted deposits, outflow limits and unbounded deposit queues, lets configurable accounts sign payment-channel vouchers, and tightens validator rules.
+description: T15 adds post-quantum signature types so Tempo accounts can move to quantum-safe keys at the same address, and ships Enterprise Zones with org rules, transfers, deposit addresses, encrypted deposits and outflow limits.
 ---
 
 # T15 Network Upgrade
 
-T15 adds post-quantum signatures and lets several companies share one Zone safely.
+T15 adds post-quantum signatures to Tempo accounts and ships Enterprise Zones.
 
 :::warning[T15 status]
 T15 is planned to activate on testnet on **January 6, 2027** and on mainnet on **January 12, 2027**. These are target dates. The T15 release is expected around January 4, 2027, and sets the exact activation times and timestamps.
 :::
 
-**Integration note:** if you parse Tempo transaction signatures yourself, such as an indexer, explorer, custodian or analytics pipeline, T15 adds two post-quantum signature types, `0x06` and `0x0a`, with signatures thousands of bytes long, which changes the [integration impact](#integration-impact) for parsers.
+**Integration note:** T15 adds two post-quantum signature types, `0x06` and `0x0a`, with signatures thousands of bytes long. If you parse or verify Tempo transaction signatures yourself, read the [integration impact](#integration-impact).
 
 ## Timeline
 
@@ -25,98 +25,34 @@ T15 is planned to activate on testnet on **January 6, 2027** and on mainnet on *
 
 ## T15 overview
 
-- **Shared Zones with org rules:** a Zone groups its accounts into orgs. Each org's admin decides who its members can send to and receive from, and which Tempo addresses they can deposit from and withdraw to.
-- **Transfers inside a Zone:** TIP-20 `transfer` and `transferFrom` work between accounts on a Zone once its operator turns on org rules.
-- **Zone deposit addresses:** anyone can deposit into a Zone with an ordinary TIP-20 transfer on Tempo.
-- **Outflow limits:** a Zone operator can cap how fast each token leaves the Zone's portal, leaving time to pause it in an emergency.
-- **No deposit queue cap:** a Zone's deposit queue no longer fills up at 230 pending deposits.
-- **Configurable account voucher signers:** a configurable account can sign payment-channel vouchers with its own signers.
-- **Tagged payments stay in the payment lane:** a TIP-20 payment call can carry up to 32 extra bytes, such as an attribution ID.
-- **Validator and consensus rules:** stricter DKG checks in blocks, and the retired ValidatorConfig V1 precompile is switched off.
-- **Post-quantum signature types:** SLH-DSA-SHAKE-128s and ML-DSA-65 keys for accounts, access keys and configurable account signers.
-- **Encrypted Zone deposits:** 96-byte AES-256 deposits hide the recipient and memo and stay private against quantum attacks.
-- **Zone memos and events:** Zone withdrawals and deposits carry their memos in TIP-20 memo transfers, and the Zone bounce-back event gains a `fallbackNonce` field.
+T15 has two tracks.
 
-Read the [T15 meta TIP](https://tips.sh/1158) for the full list of changes.
+**Post-quantum:** Tempo's plan is for every account to switch to quantum-safe keys at its existing address, without moving funds, before quantum computers can break today's keys. T15 adds the key types that make this possible. See [post-quantum accounts](/docs/accounts/security#post-quantum-accounts).
+
+- **Post-quantum signature types:** SLH-DSA-SHAKE-128s and ML-DSA-65 keys for accounts, access keys and [configurable account](/docs/development/configurable-accounts) signers.
+- **Configurable accounts in payment channels:** a configurable account can sign payment-channel vouchers with its own signers.
+
+**Enterprise Zones:** several companies can share one Zone, each with its own rules for where its funds can go.
+
+- **Zone identity and org rules:** each org's admin decides who its members can pay and which Tempo addresses they can deposit from and withdraw to.
+- **Transfers inside a Zone:** TIP-20 transfers work between Zone accounts once the operator turns on org rules.
+- **Zone deposit addresses:** anyone can deposit into a Zone with an ordinary TIP-20 transfer on Tempo.
+- **Encrypted Zone deposits:** deposits that hide the recipient and memo stay private against quantum attacks.
+- **Outflow limits and unbounded deposit queues:** an operator can cap how fast each token leaves a Zone, and busy Zones no longer reject deposits.
+
+Read the [T15 meta TIP](https://tips.sh/1158) for the full list of changes, including smaller fork-gated changes.
 
 <span id="features" />
 
 ## T15 features
 
-### Zone identity and org rules
-
-A new Zone predeploy, `ZoneIdentity`, groups Zone accounts into orgs. For each TIP-20 token, an org's admin decides which orgs its members can send to and receive from on the Zone, and which Tempo addresses they can deposit from and withdraw to. The Zone checks every transfer, deposit and withdrawal against these rules, so several companies can share one Zone without funds leaving the paths they configured. Rules restrict counterparties, not amounts or calls. An org's admin, and readers it names, can read its members' state.
-
-Read the [specification](https://tips.sh/1180).
-
-### Transfers inside a Zone
-
-Before T15, Zone balances move only through deposits and withdrawals. From T15, a Zone accepts TIP-20 `transfer` and `transferFrom` between its accounts once the Zone operator turns on identity enforcement, and the org rules above decide which transfers are allowed. T15 also:
-
-- **Mirrors token pauses:** a token its issuer pauses on Tempo is paused on every Zone.
-- **Removes Permit2 and Multicall3 from Zones:** transfers would make them reachable, so their predeploys are removed.
-
-Read the [specification](https://tips.sh/1160).
-
-### Zone deposit addresses
-
-A Zone deposit address is a [virtual address](/docs/protocol/tip20/virtual-addresses) that belongs to one Zone. A TIP-20 transfer to it on Tempo becomes a deposit into that Zone. Only the Zone can read which account to credit. If the deposit can't be credited, the Zone refunds the sender on Tempo.
-
-Read the [specification](https://tips.sh/1094).
-
-### Zone outflow limits
-
-A Zone operator can set an optional outflow limit for each token the Zone's portal holds on Tempo: a maximum amount that refills over a set period. A withdrawal over the remaining capacity waits in a queue on Tempo, and anyone can pay it out as capacity refills. A limit only slows outflow, so a token without a limit is unprotected.
-
-Read the [specification](https://tips.sh/1150).
-
-### Unbounded Zone deposit queues
-
-T15 removes the 230-entry cap on a Zone's queue of pending deposits, so a busy Zone no longer rejects new deposits. Each Zone block processes as many queued deposits as fit its budget and leaves the rest for later blocks. Because anyone could then delay later deposits by lengthening the queue, each user deposit pays a network fee for at least 900,000 gas, which protects the Zone from spam.
-
-Read the [specification](https://tips.sh/1171).
-
-### Configurable account voucher signers
-
-Under T14, `open` rejects a voucher signer that is a configurable account, so configurable payers need a separate single-key `authorizedSigner`. From T15, the voucher signer (`authorizedSigner` if set, otherwise `payer`) can be a configurable account:
-
-- **Salt is the configuration commitment:** if the signer has a nonzero configuration commitment when `open` executes, the channel descriptor's `salt` must equal it. Otherwise `open` reverts with `SaltNotSignerCommitment(signer, commitment)`. Signers without a commitment keep choosing `salt` freely.
-- **Opening commitment fixed for the channel's lifetime:** `open` emits `OpeningCommitmentRecorded(channelId, signer, commitment)`. `settle` and `close` check vouchers against that opening commitment, never the signer's current configuration.
-- **`0x05` vouchers only:** a channel with a nonzero opening commitment accepts only `0x05` configurable-account voucher signatures whose configuration hashes to the commitment and whose owner signatures reach the threshold. Primitive signatures from the retired root key are rejected.
-- **Top-ups after a configuration change:** a nonzero `topUp` reverts with `SignerConfigChanged(signer)` if the signer's configuration changed since `open`, or with `RootKeyRetired(signer)` if the channel opened without a commitment and the signer now has one. A zero `topUp` still cancels a close request.
-- **`verifyVoucher` view:** returns whether `settle` and `close` would accept a voucher signature for a channel, without reimplementing the configurable-account rules. [TIP-1166](https://tips.sh/1166) and the [channel reserve reference](/docs/protocol/tip20/spec#configurable-voucher-signers) define all of these rules.
-
-No existing method, event, or the `channelId` formula changes, and channels still use one storage slot. Existing channels behave as before. Because the salt can't vary, a payer can open only one channel per payee, operator, token, and configurable signer in a transaction. A second open in the same transaction reverts with `ChannelAlreadyExists`.
-
-### Zone memos, events and views
-
-- **Memos in TIP-20 memo transfers:** a plain Zone withdrawal with a nonzero memo pays out on Tempo through `transferWithMemo`, so the recipient's `TransferWithMemo` event carries the memo. An encrypted deposit with a nonzero memo is credited on the Zone through `mintWithMemo`. Zero memos still use `transfer` and `mint`.
-- **Bounce-back event gains `fallbackNonce`:** when a failed withdrawal is refunded on the Zone, the inbox emits `WithdrawalBounceBackProcessed(address indexed zoneFallbackRecipient, uint64 indexed fallbackNonce, address token, uint128 amount)`, so the refund can be linked to its withdrawal. The event signature changes, so filters on the old three-field event stop matching.
-- **Pending-withdrawal and refund views are operator-only:** `ZoneOutbox.pendingWithdrawalsCount`, `ZoneOutbox.getPendingWithdrawals` and `ZoneInbox.refunds` answer only the Zone operator's unredacted RPC and system calls. A refund's owner, and readers its org allows, can still read `ZoneInbox.refunds`.
-
-Read the [specification](https://tips.sh/1158).
-
-### Trailing bytes in payment calls
-
-From T15, a TIP-20 payment call can carry up to 32 extra bytes after its arguments, such as an attribution tag, and still qualify for the payment lane. Since T12 these calls succeed, but as general transactions. The extra bytes aren't interpreted. A call with more than 32 extra bytes doesn't qualify for the payment lane.
-
-Read the [specification](https://tips.sh/1158).
-
-### Validator and consensus changes
-
-- **DKG outcome checked in execution:** the last block of each epoch carries the next epoch's DKG outcome. From T15, a node rejects that block if the outcome doesn't match the validator set in ValidatorConfigV2.
-- **No trailing bytes in DKG data:** a block's DKG data must fill its `extra_data` exactly. A proposal or boundary block with trailing bytes fails verification.
-- **ValidatorConfig V1 disabled:** every V1 precompile function, including views, reverts with `UnknownFunctionSelector(bytes4)`, as do `migrateValidator` and `initializeIfMigrated` on ValidatorConfigV2. Mainnet and testnet already read only V2.
-- **Zone precompile calls charge for input:** fixed-gas Zone precompile calls, such as Zone TIP-20 transfers and approvals, also pay for their calldata length.
-- **Fewer account loads on out-of-gas storage access:** a precompile storage access that can't pay the cold storage surcharge fails without loading a cold account first. Network fees, results and state don't change, but the state witness a Zone prover receives does.
-
-Read the [specification](https://tips.sh/1158).
+### Post-quantum track
 
 <span id="post-quantum-signature-types" />
 
-### Post-quantum signature types
+#### Post-quantum signature types
 
-T15 adds two post-quantum key types. Both derive a normal 20-byte Tempo address and work as a standalone account, an access key, or a signer on a [configurable account](/docs/development/configurable-accounts). Tempo recommends SLH-DSA-SHAKE-128s.
+T15 adds two post-quantum key types. Both derive a normal 20-byte Tempo address and work as a standalone account, an access key, or a signer on a [configurable account](/docs/development/configurable-accounts). An existing account adds a post-quantum signer at the same address, then retires its old keys. Tempo recommends SLH-DSA-SHAKE-128s.
 
 | Key type | Signature type | Signature size | Based on |
 |---|---|---|---|
@@ -125,22 +61,59 @@ T15 adds two post-quantum key types. Both derive a normal 20-byte Tempo address 
 
 Read the specifications for [SLH-DSA-SHAKE-128s](https://tips.sh/1190) and [ML-DSA-65](https://tips.sh/1193).
 
-### Encrypted Zone deposits
+<span id="configurable-account-voucher-signers" />
 
-T15 adds 96-byte AES-256 encrypted Zone deposits. They hide the recipient and memo without public-key cryptography, so encrypted deposit details stay private against quantum attacks.
+#### Configurable accounts in payment channels
+
+From T15, a configurable account can sign its own payment-channel vouchers, so it no longer needs a separate single-key `authorizedSigner`. Existing channels behave as before. To use it:
+
+- **Payers:** open the channel with the signer's configuration commitment as `salt` and sign vouchers with that configuration until the channel closes. If the configuration changes, the channel still settles but can't be topped up.
+- **Payees:** call `verifyVoucher` on the channel reserve to check a voucher before serving.
+- **Accounts moving to a configurable account:** close open channels first, then reopen them.
+
+Read the [specification](https://tips.sh/1166) and the [channel reserve reference](/docs/protocol/tip20/spec#configurable-voucher-signers).
+
+### Enterprise Zone track
+
+#### Zone identity and org rules
+
+A new Zone predeploy, `ZoneIdentity`, groups Zone accounts into orgs. For each TIP-20 token, an org's admin decides which orgs its members can send to and receive from on the Zone, and which Tempo addresses they can deposit from and withdraw to. The Zone checks every transfer, deposit and withdrawal against these rules.
+
+Read the [specification](https://tips.sh/1180).
+
+#### Transfers inside a Zone
+
+Before T15, Zone balances move only through deposits and withdrawals. From T15, a Zone accepts TIP-20 `transfer` and `transferFrom` between its accounts once the operator turns on identity enforcement, and the org rules decide which transfers are allowed. A token paused on Tempo is also paused on every Zone.
+
+Read the [specification](https://tips.sh/1160).
+
+#### Zone deposit addresses
+
+A Zone deposit address is a [virtual address](/docs/protocol/tip20/virtual-addresses) that belongs to one Zone. A TIP-20 transfer to it on Tempo becomes a deposit into that Zone, and the Zone refunds the sender if the deposit can't be credited.
+
+Read the [specification](https://tips.sh/1094).
+
+#### Encrypted Zone deposits
+
+T15 adds 96-byte AES-256 encrypted Zone deposits. They hide the recipient and memo without public-key cryptography, so they stay private against quantum attacks.
 
 Read the [specification](https://tips.sh/1196).
+
+#### Zone outflow limits
+
+A Zone operator can set an optional outflow limit for each token: a maximum amount that refills over a set period. A withdrawal over the remaining capacity waits in a queue on Tempo until capacity refills.
+
+Read the [specification](https://tips.sh/1150).
+
+#### Unbounded Zone deposit queues
+
+T15 removes the 230-entry cap on a Zone's deposit queue, so a busy Zone no longer rejects new deposits. Each user deposit pays a network fee for at least 900,000 gas, which protects the Zone from spam.
+
+Read the [specification](https://tips.sh/1171).
 
 ## Integration impact
 
 | Integration | What to do |
 |---|---|
-| Indexers, explorers, custodians and analytics | If you parse or verify Tempo transaction signatures yourself, add the post-quantum signature types `0x06` and `0x0a`, which are thousands of bytes long. Index `OpeningCommitmentRecorded`. Test on testnet after January 6. |
-| Payment integrations that tag transfers | Calls with up to 32 trailing bytes return to the payment lane. Calls with more still execute as general transactions. |
-| Configurable payers, SDKs, and wallets | Open channels with the signer's configuration commitment as `salt`. Keep each channel's opening configuration until it closes, and sign vouchers with `0x05` using it. |
-| Payees and operators of payment channels | When `OpeningCommitmentRecorded` was emitted at open, check that a voucher's configuration hashes to `descriptor.salt` before serving, or call `verifyVoucher`. Handle `SaltNotSignerCommitment`, `SignerConfigChanged`, and `RootKeyRetired` as described in the [channel reserve reference](/docs/protocol/tip20/spec#channel-reserve-errors). |
-| Accounts migrating to a configurable account | Close open payment channels first, then reopen them with the commitment as `salt`. A channel opened before the migration can't be signed for by the account's new signers and can't be topped up. |
-| Zone integrations | Stop using Permit2 and Multicall3 on Zones. Expect transfers, deposits and withdrawals to revert when an org's rules don't allow them, and withdrawals to queue when a token's outflow limit is reached. Budget a network fee for at least 900,000 gas per deposit. |
-| Zone indexers and operators | Update filters for the new `WithdrawalBounceBackProcessed` signature with `fallbackNonce`, read withdrawal and deposit memos from `TransferWithMemo`, and read pending withdrawals and refunds through the operator RPC. |
-| Wallets and SDKs adding post-quantum keys | Support `0x06` and `0x0a` signing. Estimate network fees with the real signature instead of reusing fixed limits, since these signatures are much larger. |
-| Validators and node tooling | Install the T15 release before testnet activation. Move any tooling still calling ValidatorConfig V1, such as `xtask generate-add-peer`, to ValidatorConfigV2. |
+| Indexers, explorers, custodians and analytics | If you parse or verify Tempo transaction signatures yourself, add signature types `0x06` and `0x0a`. Don't assume a fixed signature size: these signatures are 5,262 and 7,889 bytes. Test on testnet after January 6. |
+| Wallets and SDKs | Integrate [configurable accounts](/docs/development/configurable-accounts) so users can add a post-quantum signer at their existing address. Support `0x06` and `0x0a` signing, and estimate network fees with the real signature instead of fixed limits. |
