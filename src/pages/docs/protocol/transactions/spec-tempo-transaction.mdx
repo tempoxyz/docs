@@ -293,7 +293,15 @@ Existing nonce streams and new nonce streams have different costs. New streams c
    - WebAuthn: Parse clientDataJSON, verify challenge and type, then P256 verify
    - Keychain: Verify inner signature, then validate access key authorization via AccountKeychain precompile
 
+P256 and WebAuthn ECDSA signatures MUST use low-s form: `0 < s <= floor(n / 2)`, where `n` is the P256 curve order.
+
 Optional `valid_before`, `valid_after`, and key-authorization `expiry` values MUST be nonzero when present. JSON-RPC requests with an explicit zero timestamp MUST be rejected during deserialization. An absent transaction bound is unconstrained on that side; an absent key expiry means non-expiring. The transaction timestamp MUST be strictly less than `valid_before` and greater than or equal to `valid_after` when those bounds are present.
+
+#### Transaction pool validity windows
+
+Pool admission is separate from block validity. If set, `valid_before` MUST be more than three seconds after the tip block's timestamp. If set, `valid_after` MUST NOT exceed the node's wall clock by more than its configured limit (120 seconds by default).
+
+The pool holds otherwise admissible transactions whose `valid_after` is later than the tip in a separate delayed queue. When the tip reaches that timestamp, the pool resubmits them for validation against current state before they can enter the live pool.
 
 #### Nonce Validation
 Validation MUST branch on `nonce_key`:
@@ -321,7 +329,7 @@ The Tempo Transaction Type (0x76) supports **gas sponsorship** where a third par
 For computing the transaction hash that the sender signs:
 
 * Fields are preceded by transaction type byte `0x76`
-* Field 11 (`fee_token`) is encoded as empty string (`0x80`) **if and only if** `fee_payer_signature` is present. This allows the fee payer to specify the fee token.
+* If `fee_payer_signature` is present, field 11 (`fee_token`) is forced to the empty string (`0x80`), allowing the fee payer to specify the fee token. Otherwise, encode the selected token address, or `0x80` when no token is selected.
 * Field 12 (`fee_payer_signature`) is encoded as:
   - Single byte `0x00` if fee payer signature will be present (placeholder)
   - Empty string `0x80` if no fee payer
@@ -679,8 +687,8 @@ When a limited Access Key attempts to call any mutable keychain function:
 The protocol tracks and enforces spending limits for TIP20 token transfers:
 
 **Scope:** Direct TIP-20 transfers and approval increases are tracked, along with account-paid fees and token pulls by approved protocol precompiles. T12 additionally tracks `burnAt` when burning the transaction originator's tokens.
-- Spending limits only apply when `msg.sender == tx.origin` (direct EOA calls)
-- When a contract makes transfers on behalf of the user, spending limits do NOT apply (e.g., `transferFrom()`)
+- For ordinary direct TIP-20 transfers and approval increases, limits apply when `msg.sender == tx.origin`.
+- A contract's ordinary `transferFrom()` call does not charge the user's spending limit; this exception does not cover the protocol paths listed above.
 - Native value transfers are unsupported: every Tempo call MUST have `value = 0`
 - NFT transfers are NOT limited
 - Other asset types are NOT limited
@@ -974,7 +982,7 @@ Use `eth_estimateGas` with the complete transaction on the target network. Imple
 Transaction pools perform pre-execution validation checks before accepting transactions. These checks are performed for free by the nodes, making them potential DOS vectors. The three primary validation checks are:
 
 1. **Signature verification** - Must be valid
-2. **Nonce verification** - Must match current account nonce
+2. **Nonce verification** - A sequential nonce below the current account or nonce-key sequence is rejected. A higher nonce can be accepted but cannot execute until the earlier nonces are consumed. Expiring nonces use the replay-set check instead.
 3. **Balance check** - Account must have sufficient balance to pay for transaction
 
 This transaction type impacts all three areas:
