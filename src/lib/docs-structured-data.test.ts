@@ -42,6 +42,20 @@ describe('docs structured data', () => {
     ])
   })
 
+  test('names the homepage in full for link previews and structured data', () => {
+    const frontmatter = { title: 'Documentation', ogTitle: 'Tempo Developer Documentation' }
+    expect(docsStructuredDataHead('/', { frontmatter })?.meta).toMatchObject({
+      ogTitle: 'Tempo Developer Documentation',
+      twitterTitle: 'Tempo Developer Documentation',
+    })
+    const article = node(graph('/', frontmatter), 'TechArticle')
+    expect(article).toMatchObject({
+      name: 'Tempo Developer Documentation',
+      headline: 'Tempo Developer Documentation',
+    })
+    expect(docsStructuredDataHead('/get-started', {})?.meta).not.toHaveProperty('ogTitle')
+  })
+
   test('uses the no-slash homepage canonical in both head and structured data', () => {
     const head = docsStructuredDataHead('/', { frontmatter: { title: 'Documentation' } })
     expect(head).toMatchObject({ canonical: 'https://tempo.com/developers' })
