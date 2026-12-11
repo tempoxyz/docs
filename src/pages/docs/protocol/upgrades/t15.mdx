@@ -6,13 +6,13 @@ description: T15 adds post-quantum signature types, lets companies share a Zone 
 
 # T15 Network Upgrade
 
-T15 adds Tempo's first post-quantum signature types, so accounts can use keys that resist attacks from quantum computers. It lets several companies share one Zone, each with its own rules for who its members can pay and where funds can enter or leave, and adds transfers inside a Zone, Zone deposit addresses, outflow limits and unbounded deposit queues. It also lets [configurable accounts](/docs/development/configurable-accounts) sign their own payment-channel vouchers and tightens validator and consensus rules.
+T15 adds post-quantum signatures and lets several companies share one Zone safely.
 
 :::warning[T15 status]
 T15 is planned to activate on testnet on **January 6, 2027** and on mainnet on **January 12, 2027**. These are target dates. The T15 release is expected around January 4, 2027, and sets the exact activation times and timestamps.
 :::
 
-**Integration note:** if you parse Tempo transaction signatures yourself, such as an indexer, explorer, custodian or analytics pipeline, T15 adds two post-quantum signature types, `0x06` and `0x0a`, with signatures thousands of bytes long. [See integration impact](#integration-impact).
+**Integration note:** if you parse Tempo transaction signatures yourself, such as an indexer, explorer, custodian or analytics pipeline, T15 adds two post-quantum signature types, `0x06` and `0x0a`, with signatures thousands of bytes long, which changes the [integration impact](#integration-impact) for parsers.
 
 ## Timeline
 
@@ -72,7 +72,7 @@ Read the [specification](https://tips.sh/1150).
 
 ### Unbounded Zone deposit queues
 
-T15 removes the 230-entry cap on a Zone's queue of pending deposits, so a busy Zone no longer rejects new deposits. Each Zone block processes as many queued deposits as fit its budget and leaves the rest for later blocks. Because anyone could then delay later deposits by lengthening the queue, each user deposit pays a fixed minimum of 900,000 gas, which protects the Zone from spam.
+T15 removes the 230-entry cap on a Zone's queue of pending deposits, so a busy Zone no longer rejects new deposits. Each Zone block processes as many queued deposits as fit its budget and leaves the rest for later blocks. Because anyone could then delay later deposits by lengthening the queue, each user deposit pays a network fee for at least 900,000 gas, which protects the Zone from spam.
 
 Read the [specification](https://tips.sh/1171).
 
@@ -108,7 +108,7 @@ Read the [specification](https://tips.sh/1158).
 - **No trailing bytes in DKG data:** a block's DKG data must fill its `extra_data` exactly. A proposal or boundary block with trailing bytes fails verification.
 - **ValidatorConfig V1 disabled:** every V1 precompile function, including views, reverts with `UnknownFunctionSelector(bytes4)`, as do `migrateValidator` and `initializeIfMigrated` on ValidatorConfigV2. Mainnet and testnet already read only V2.
 - **Zone precompile calls charge for input:** fixed-gas Zone precompile calls, such as Zone TIP-20 transfers and approvals, also pay for their calldata length.
-- **Fewer account loads on out-of-gas storage access:** a precompile storage access that can't pay the cold storage surcharge fails without loading a cold account first. Gas, results and state don't change, but the state witness a Zone prover receives does.
+- **Fewer account loads on out-of-gas storage access:** a precompile storage access that can't pay the cold storage surcharge fails without loading a cold account first. Network fees, results and state don't change, but the state witness a Zone prover receives does.
 
 Read the [specification](https://tips.sh/1158).
 
@@ -140,7 +140,7 @@ Read the [specification](https://tips.sh/1196).
 | Configurable payers, SDKs, and wallets | Open channels with the signer's configuration commitment as `salt`. Keep each channel's opening configuration until it closes, and sign vouchers with `0x05` using it. |
 | Payees and operators of payment channels | When `OpeningCommitmentRecorded` was emitted at open, check that a voucher's configuration hashes to `descriptor.salt` before serving, or call `verifyVoucher`. Handle `SaltNotSignerCommitment`, `SignerConfigChanged`, and `RootKeyRetired` as described in the [channel reserve reference](/docs/protocol/tip20/spec#channel-reserve-errors). |
 | Accounts migrating to a configurable account | Close open payment channels first, then reopen them with the commitment as `salt`. A channel opened before the migration can't be signed for by the account's new signers and can't be topped up. |
-| Zone integrations | Stop using Permit2 and Multicall3 on Zones. Expect transfers, deposits and withdrawals to revert when an org's rules don't allow them, and withdrawals to queue when a token's outflow limit is reached. Budget at least 900,000 gas per deposit. |
+| Zone integrations | Stop using Permit2 and Multicall3 on Zones. Expect transfers, deposits and withdrawals to revert when an org's rules don't allow them, and withdrawals to queue when a token's outflow limit is reached. Budget a network fee for at least 900,000 gas per deposit. |
 | Zone indexers and operators | Update filters for the new `WithdrawalBounceBackProcessed` signature with `fallbackNonce`, read withdrawal and deposit memos from `TransferWithMemo`, and read pending withdrawals and refunds through the operator RPC. |
-| Wallets and SDKs adding post-quantum keys | Support `0x06` and `0x0a` signing. Estimate gas with the real signature instead of reusing fixed limits, since these signatures are much larger. |
+| Wallets and SDKs adding post-quantum keys | Support `0x06` and `0x0a` signing. Estimate network fees with the real signature instead of reusing fixed limits, since these signatures are much larger. |
 | Validators and node tooling | Install the T15 release before testnet activation. Move any tooling still calling ValidatorConfig V1, such as `xtask generate-add-peer`, to ValidatorConfigV2. |
