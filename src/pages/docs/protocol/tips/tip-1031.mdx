@@ -18,7 +18,7 @@ Embed consensus metadata into the `TempoHeader`.
 ## Motivation
 
 Consensus context is a prerequisite to newer features in Commonware.
- * [Deferred Verification](https://github.com/commonwarexyz/monorepo/blob/main/consensus/src/marshal/standard/deferred.rs#L487). A reduction in finalization latency by optimisitically notarizing blocks and verifying them async in the background.
+ * [Deferred Verification](https://github.com/commonwarexyz/monorepo/blob/28596e605b40a63852289851e4722314e96a9685/consensus/src/marshal/standard/deferred.rs#L487). A reduction in finalization latency by optimisitically notarizing blocks and verifying them async in the background.
 
 By embedding the context into the header, Tempo blocks can implement the required [CertifiableBlock](https://github.com/commonwarexyz/monorepo/blob/2a588e4e341548333a4bd753c016e814ae0ecca0/consensus/src/lib.rs#L57) trait.
 
