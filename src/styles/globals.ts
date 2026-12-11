@@ -869,7 +869,7 @@ global({
     '--vocs-background-color-surfaceTint': 'var(--surface-block)',
     '--vocs-background-color-code-block': 'var(--surface-block)',
     '--vocs-background-color-code-highlighted':
-      'color-mix(in srgb, var(--foreground) 8%, var(--surface-block))',
+      'color-mix(in srgb, var(--accent-blue) 8%, var(--surface-block))',
     '--vocs-background-color-inline-code': 'var(--surface-block)',
     '--vocs-text-color-primary': 'var(--foreground)',
     '--vocs-text-color-secondary': 'var(--foreground-secondary)',
@@ -880,7 +880,7 @@ global({
     '--vocs-text-color-quote': 'var(--prose-quote)',
     '--vocs-border-color-primary': 'var(--line)',
     '--vocs-border-color-secondary': 'var(--line-strong)',
-    '--vocs-border-color-code-highlighted': 'var(--line-strong)',
+    '--vocs-border-color-code-highlighted': 'var(--accent-blue)',
     '--showcase-window-frame': 'var(--surface-block-muted)',
     '--showcase-window-frame-border': 'var(--line-strong)',
     '--showcase-window-bg': 'var(--surface-block)',
