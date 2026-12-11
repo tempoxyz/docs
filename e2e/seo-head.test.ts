@@ -44,7 +44,7 @@ const cases: {
   {
     path: '/',
     title: 'Tempo Docs: Stablecoin Payments APIs, SDKs &amp; Guides',
-    ogTitle: 'Documentation',
+    ogTitle: 'Tempo Developer Documentation',
     descriptionIncludes: 'Build with Tempo Accounts, Earn, Routes, and Zones',
     ogImageIncludes: '/og/2026-q4/og_2026-q4_developers_developers_title-f5_v02.png',
   },
