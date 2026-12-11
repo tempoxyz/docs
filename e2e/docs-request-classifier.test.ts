@@ -53,6 +53,17 @@ const cases: ClassificationCase[] = [
     },
   },
   {
+    name: 'Perplexity crawler reading a full-text section',
+    input: { path: '/llms-full-api-reference-2.txt', userAgent: 'PerplexityBot/1.0' },
+    expected: {
+      agent_family: 'perplexity',
+      agent_kind: 'crawler',
+      match_source: 'official_ua',
+      shouldTrack: true,
+      surface: 'llms',
+    },
+  },
+  {
     name: 'Google crawler',
     input: { path: '/.well-known/ai-plugin.json', userAgent: 'Google-CloudVertexBot' },
     expected: {

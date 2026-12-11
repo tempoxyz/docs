@@ -4,7 +4,10 @@ export function canonicalizeGeneratedDeveloperLinks(content: string, publicDocsU
   function canonicalUrl(value: string) {
     const [, pathname = '', suffix = ''] = /^([^?#]*)(.*)$/.exec(value) ?? []
     const route = pathname.replace(/^\/developers(?=\/|$)/, '')
-    if (['/llms.txt', '/llms-full.txt', '/SKILL.md', '/index.md'].includes(route))
+    if (
+      ['/llms.txt', '/llms-full.txt', '/SKILL.md', '/index.md'].includes(route) ||
+      /^\/llms-full-[a-z0-9-]+\.txt$/.test(route)
+    )
       return `${siteUrl}${route}${suffix}`
     if (route === '/' || route === '' || route === '/docs') {
       // Empty hrefs and fragment-only links retain their current-page meaning.

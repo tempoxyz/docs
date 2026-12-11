@@ -26,6 +26,17 @@ describe('canonicalizeGeneratedDeveloperLinks', () => {
     )
   })
 
+  test('uses canonical public URLs for the full-text section files', () => {
+    expect(
+      canonicalizeGeneratedDeveloperLinks(
+        'Full text: [llms-full-api-reference-2.txt](/llms-full-api-reference-2.txt)',
+        publicDevelopersUrl,
+      ),
+    ).toBe(
+      'Full text: [llms-full-api-reference-2.txt](https://tempo.com/developers/llms-full-api-reference-2.txt)',
+    )
+  })
+
   test('uses canonical public URLs for generated Markdown links', () => {
     expect(
       canonicalizeGeneratedDeveloperLinks(
