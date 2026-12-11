@@ -2,6 +2,9 @@ type DocsFrontmatter = {
   description?: string
   title?: string
   ogImage?: string
+  // The page's name in link previews and structured data, where the short
+  // on-page title (such as "Documentation") doesn't say whose it is.
+  ogTitle?: string
 }
 
 type DocsStructuredDataContext = {
@@ -17,6 +20,8 @@ type DocsHeadTags = {
   )[]
   meta: {
     ogImage?: string
+    ogTitle?: string
+    twitterTitle?: string
     articleModifiedTime?: false
   }
   script?: { type: 'application/ld+json'; innerHTML: string }[]
@@ -73,9 +78,11 @@ export function docsStructuredDataHead(
     (apiReferenceImages.includes(apiReference)
       ? `/og/2026-q4/og_2026-q4_docs_api-${apiReference.replace('/', '-')}_title-f5_v03.png`
       : undefined)
-  const ogImage = image
-    ? { ogImage: image.startsWith('/') ? `${developersUrl}${image}` : image }
-    : {}
+  const ogTitle = frontmatter?.ogTitle?.trim() || undefined
+  const ogImage = {
+    ...(image ? { ogImage: image.startsWith('/') ? `${developersUrl}${image}` : image } : {}),
+    ...(ogTitle ? { ogTitle, twitterTitle: ogTitle } : {}),
+  }
 
   if (
     pagePath !== '/' &&
@@ -188,8 +195,8 @@ export function docsStructuredDataHead(
         '@type': ['WebPage', 'TechArticle'],
         '@id': url,
         url,
-        name: title,
-        headline: title,
+        name: ogTitle ?? title,
+        headline: ogTitle ?? title,
         ...(description ? { description } : {}),
         isPartOf: { '@id': websiteId },
         about: { '@id': organizationId },
