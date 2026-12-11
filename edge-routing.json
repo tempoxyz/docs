@@ -1057,6 +1057,96 @@
       "permanent": true
     },
     {
+      "source": "/developers/docs/resources/guides/fbo-accounts",
+      "destination": "https://tempo.com/learn/fbo-accounts/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/fbo-accounts.md",
+      "destination": "https://tempo.com/learn/fbo-accounts.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/guides/fbo-accounts.md",
+      "destination": "https://tempo.com/learn/fbo-accounts.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/nostro-vostro-accounts",
+      "destination": "https://tempo.com/learn/nostro-vostro-accounts/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/nostro-vostro-accounts.md",
+      "destination": "https://tempo.com/learn/nostro-vostro-accounts.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/guides/nostro-vostro-accounts.md",
+      "destination": "https://tempo.com/learn/nostro-vostro-accounts.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/prefunding",
+      "destination": "https://tempo.com/learn/prefunding/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/prefunding.md",
+      "destination": "https://tempo.com/learn/prefunding.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/guides/prefunding.md",
+      "destination": "https://tempo.com/learn/prefunding.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/stablecoins-for-business",
+      "destination": "https://tempo.com/learn/stablecoins-for-business/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/stablecoins-for-business.md",
+      "destination": "https://tempo.com/learn/stablecoins-for-business.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/guides/stablecoins-for-business.md",
+      "destination": "https://tempo.com/learn/stablecoins-for-business.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/payment-rails",
+      "destination": "https://tempo.com/learn/payment-rails/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/payment-rails.md",
+      "destination": "https://tempo.com/learn/payment-rails.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/guides/payment-rails.md",
+      "destination": "https://tempo.com/learn/payment-rails.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/cross-border-payments",
+      "destination": "https://tempo.com/learn/cross-border-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/resources/guides/cross-border-payments.md",
+      "destination": "https://tempo.com/learn/cross-border-payments.md",
+      "permanent": true
+    },
+    {
+      "source": "/developers/assets/md/docs/resources/guides/cross-border-payments.md",
+      "destination": "https://tempo.com/learn/cross-border-payments.md",
+      "permanent": true
+    },
+    {
       "source": "/developers/docs/protocol/tip20-rewards",
       "destination": "https://tempo.com/developers/docs/protocol/upgrades/t7#deprecate-tip-20-rewards",
       "permanent": true
