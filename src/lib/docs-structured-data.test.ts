@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { docsStructuredDataHead } from './docs-structured-data'
+import { tempoOrganizationSchema, tempoWebsiteSchema } from './tempo-entity'
 
 function graph(path: string, frontmatter?: { description?: string; title?: string }) {
   const head = docsStructuredDataHead(path, { frontmatter })
@@ -20,6 +21,12 @@ function node(schema: ReturnType<typeof graph>, type: string) {
 }
 
 describe('docs structured data', () => {
+  test('describes the organization as the marketing pages do', () => {
+    const schema = graph('/docs/guide/payments/send-a-payment', { title: 'Send a payment' })
+    expect(node(schema, 'Corporation')).toEqual(tempoOrganizationSchema())
+    expect(node(schema, 'WebSite')).toEqual(tempoWebsiteSchema())
+  })
+
   test.each([
     ['/', '/index'],
     ['/get-started', '/get-started'],
