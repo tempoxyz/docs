@@ -98,15 +98,15 @@ After an identity rotation, this section and the release table below list the ne
 
 | | |
 |---|---|
-| **Scope** | Configurable account voucher signers for payment channels; other features to be added as they're specified |
-| **TIPs** | [Configurable voucher signers](https://tips.sh/1166) |
+| **Scope** | Zone identity and org rules, Zone transfers, Zone deposit addresses, outflow limits, unbounded deposit queues, configurable account voucher signers, payment-lane trailing bytes, post-quantum signature types (SLH-DSA-SHAKE-128s and ML-DSA-65), encrypted Zone deposits, and DKG and ValidatorConfig V1 changes |
+| **TIPs** | [T15 meta-TIP](https://tips.sh/1158), [Zone transfers](https://tips.sh/1160), [Zone deposit addresses](https://tips.sh/1094), [Unbounded deposit queues](https://tips.sh/1171), [Outflow limits](https://tips.sh/1150), [Zone identity](https://tips.sh/1180), [Configurable voucher signers](https://tips.sh/1166), [SLH-DSA-SHAKE-128s](https://tips.sh/1190), [ML-DSA-65](https://tips.sh/1193), [Encrypted Zone deposits](https://tips.sh/1196) |
 | **Details** | [T15 network upgrade](/docs/protocol/upgrades/t15) |
-| **Release** | Not yet published |
-| **Testnet** | Planned: December 8, 2026 (target) |
-| **Mainnet** | Planned: December 15, 2026 (target) |
+| **Release** | Not yet published, expected around January 4, 2027 |
+| **Testnet** | Planned: January 6, 2027 (target) |
+| **Mainnet** | Planned: January 12, 2027 (target) |
 | **Priority** | <Badge variant="red">Required</Badge> |
 
-T15 is planned but not yet scheduled. Activation times and timestamps are set when the T15 release is published. This section lists the release then. Node operators will need to run it before each network's activation to stay synced.
+Activation times and timestamps are set when the T15 release is published. This section lists the release then. Node operators need to run it before each network's activation to stay synced. T15 switches off the ValidatorConfig V1 precompile, so move any tooling that still calls it to ValidatorConfigV2.
 
 ---
 
