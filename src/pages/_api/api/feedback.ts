@@ -1,7 +1,13 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { FeedbackError, parseFeedbackRequest, submitFeedback } from '../../../lib/feedback'
+import {
+  FeedbackError,
+  normalizeFeedback,
+  parseFeedbackRequest,
+  submitFeedback,
+} from '../../../lib/feedback'
 import { type FeedbackAnalyticsConfig, recordFeedback } from '../../../lib/feedback-analytics'
+import { clientKey } from '../../../lib/feedback-client-key'
 
 /** A Cloudflare Workers rate limit binding. */
 export type FeedbackRateLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> }
@@ -26,15 +32,16 @@ function createFeedbackApp(context: FeedbackContext = {}) {
   )
 
   app.post('/api/feedback', async (c) => {
-    if (context.rateLimiter) {
-      const key = c.req.header('cf-connecting-ip') ?? 'unknown'
-      const { success } = await context.rateLimiter.limit({ key })
-      if (!success)
-        return c.json({ success: false, error: 'Too many requests. Try again in a minute.' }, 429)
-    }
-
     try {
       const body = await parseFeedbackRequest(c.req.raw)
+      // Validate before counting, so a malformed request doesn't use up the client's slot.
+      normalizeFeedback(body)
+
+      if (context.rateLimiter) {
+        const { success } = await context.rateLimiter.limit({ key: clientKey(c.req.raw) })
+        if (!success)
+          return c.json({ success: false, error: 'Too many requests. Try again in a minute.' }, 429)
+      }
 
       const result = await submitFeedback(body, {
         record: (feedback, posted) => {

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { clientKey } from '../lib/feedback-client-key'
 import feedback, { type FeedbackContext } from '../pages/_api/api/feedback'
 
 const submitted: unknown[] = []
@@ -39,6 +40,40 @@ function post(body: unknown, headers: Record<string, string> = {}, context?: Fee
   )
 }
 
+describe('clientKey', () => {
+  const request = (headers: Record<string, string>) =>
+    new Request('https://developers.tempo.xyz/api/feedback', { headers })
+
+  it('uses the connecting IP for direct requests', () => {
+    expect(
+      clientKey(request({ 'CF-Connecting-IP': '192.0.2.7', 'X-Forwarded-For': '198.51.100.1' })),
+    ).toBe('192.0.2.7')
+  })
+
+  it('uses the visitor seen by the tempo.com edge for proxied requests', () => {
+    const egress = '2a06:98c0:3600::103'
+    const key = clientKey(
+      request({
+        'CF-Connecting-IP': egress,
+        'CF-Worker': 'tempo.com',
+        'X-Forwarded-For': `203.0.113.9, 198.51.100.4, ${egress}`,
+      }),
+    )
+    expect(key).toBe('tempo.com:198.51.100.4')
+  })
+
+  it('ignores a forged worker header from a regular client', () => {
+    const key = clientKey(
+      request({
+        'CF-Connecting-IP': '192.0.2.7',
+        'CF-Worker': 'tempo.com',
+        'X-Forwarded-For': '198.51.100.4',
+      }),
+    )
+    expect(key).toBe('192.0.2.7')
+  })
+})
+
 describe('POST /api/feedback', () => {
   it('posts page feedback with a message to Slack', async () => {
     const response = await post(pageVote, { Origin: 'https://tempo.com' })
@@ -72,6 +107,19 @@ describe('POST /api/feedback', () => {
     expect((await post(agentFeedback, headers, { rateLimiter })).status).toBe(429)
     expect(keys).toEqual(['192.0.2.7', '192.0.2.7'])
     expect(submitted).toHaveLength(1)
+  })
+
+  it('does not count malformed requests against the limit', async () => {
+    let calls = 0
+    const rateLimiter = {
+      limit: async () => {
+        calls++
+        return { success: false }
+      },
+    }
+    const response = await post({ source: 'mcp', sentiment: 'bogus' }, {}, { rateLimiter })
+    expect(response.status).toBe(400)
+    expect(calls).toBe(0)
   })
 
   it('records every vote in PostHog with its page', async () => {
