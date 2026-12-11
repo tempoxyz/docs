@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   defangLinks,
   FeedbackError,
+  hasWrittenMessage,
   normalizeFeedback,
   redactSecrets,
   submitFeedback,
@@ -113,6 +114,7 @@ describe('feedback links', () => {
     submitted.length = 0
     await submitFeedback({
       helpful: false,
+      message: 'The payment example is missing the fee token.',
       pageUrl: 'https://docs-abc.vercel.app/docs/guide/payments',
     })
     expect(submitted[0]).toMatchObject({
@@ -157,11 +159,15 @@ describe('feedback links', () => {
 
   it('still delivers feedback whose resource cannot be resolved as a URL', async () => {
     submitted.length = 0
-    await submitFeedback({ source: 'mcp', message: 'x', relatedResource: '//192.0.2.1/docs' })
+    await submitFeedback({
+      source: 'mcp',
+      message: 'Missing setup',
+      relatedResource: '//192.0.2.1/docs',
+    })
     expect(submitted).toHaveLength(1)
     expect(submitted[0]).toMatchObject({
       pageUrl: 'https://tempo.com/developers/',
-      message: 'x\nResource: //192[.]0[.]2[.]1/docs',
+      message: 'Missing setup\nResource: //192[.]0[.]2[.]1/docs',
     })
   })
 
@@ -211,5 +217,46 @@ describe('feedback links', () => {
       message: 'line1\u0001\u001b[31m red\u202e txt\u200b ok\nline2',
     })
     expect(feedback.message).toBe('line1[31m red txt ok line2')
+  })
+})
+
+describe('Slack posts', () => {
+  it.each([
+    [undefined, false],
+    ['hi', false],
+    ['x', false],
+    ['aaaaaaaaaaaaaaaa', false],
+    ['😀😀😀😀😀😀😀😀', false],
+    ['Great docs', true],
+    ['The faucet section could show the response example', true],
+  ])('treats %j as a written message: %s', (message, expected) => {
+    expect(hasWrittenMessage({ message })).toBe(expected)
+  })
+
+  it('counts votes without a message but does not post them', async () => {
+    submitted.length = 0
+    const recorded: Array<[string, boolean]> = []
+    const result = await submitFeedback(
+      { helpful: true, pageUrl: 'https://tempo.com/developers/docs/guide/payments' },
+      { record: (feedback, posted) => void recorded.push([feedback.path ?? '', posted]) },
+    )
+    expect(submitted).toHaveLength(0)
+    expect(result).toMatchObject({ delivered: false, posted: false })
+    expect(recorded).toEqual([['/guide/payments', false]])
+  })
+
+  it('posts and records feedback with a message', async () => {
+    submitted.length = 0
+    const recorded: boolean[] = []
+    await submitFeedback(
+      {
+        helpful: false,
+        message: 'The faucet section could show the response example',
+        pageUrl: 'https://tempo.com/developers/docs/quickstart/faucet',
+      },
+      { record: (_feedback, posted) => void recorded.push(posted) },
+    )
+    expect(submitted).toHaveLength(1)
+    expect(recorded).toEqual([true])
   })
 })
