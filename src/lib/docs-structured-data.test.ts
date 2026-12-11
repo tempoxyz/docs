@@ -83,23 +83,27 @@ describe('docs structured data', () => {
     expect(() => node(graph('/docs/api/balances', { title: 'Balances' }), 'WebAPI')).toThrow()
   })
 
-  test('uses the scoped Tempo entity description and verified profiles', () => {
+  test("matches tempo.com's organization and verified profiles", () => {
     const schema = graph('/docs/api/authentication', { title: 'Authentication' })
+    const description =
+      'Tempo is a purpose-built blockchain for stablecoin financial products, including global payments, stablecoin accounts, institutional settlement, and agentic payments.'
 
     expect(node(schema, 'Corporation')).toMatchObject({
-      description:
-        'Tempo is a payments-first Layer 1 blockchain built for stablecoin payments, global payouts, agentic payments, and enterprise settlement.',
+      legalName: 'Tempo Labs Inc.',
+      alternateName: ['Tempo Labs', 'Tempo blockchain'],
+      description,
+      logo: { url: 'https://tempo.com/android-chrome-512x512.png', width: 512, height: 512 },
       sameAs: [
         'https://x.com/tempo',
         'https://twitter.com/tempo',
         'https://github.com/tempoxyz',
         'https://www.linkedin.com/company/tempo',
+        'https://www.youtube.com/@tempo',
+        'https://www.crunchbase.com/organization/tempo-24b7',
+        'https://www.wikidata.org/wiki/Q140472934',
       ],
     })
-    expect(node(schema, 'WebSite')).toMatchObject({
-      description:
-        'Tempo is a payments-first Layer 1 blockchain built for stablecoin payments, global payouts, agentic payments, and enterprise settlement.',
-    })
+    expect(node(schema, 'WebSite')).toMatchObject({ description })
   })
 
   test('uses generated titles and omits an unavailable generated description', () => {
