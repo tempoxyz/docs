@@ -78,7 +78,7 @@ export function docsStructuredDataHead(
     (apiReferenceImages.includes(apiReference)
       ? `/og/2026-q4/og_2026-q4_docs_api-${apiReference.replace('/', '-')}_title-f5_v03.png`
       : undefined)
-  const ogTitle = frontmatter?.ogTitle?.trim()
+  const ogTitle = frontmatter?.ogTitle?.trim() || undefined
   const ogImage = {
     ...(image ? { ogImage: image.startsWith('/') ? `${developersUrl}${image}` : image } : {}),
     ...(ogTitle ? { ogTitle, twitterTitle: ogTitle } : {}),
