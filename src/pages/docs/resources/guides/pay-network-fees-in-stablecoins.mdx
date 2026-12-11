@@ -24,9 +24,9 @@ Tempo picks the fee token in this order:
 2. **Your account's default.** You set it once.
 3. **The stablecoin you send.** A transfer of USDC.e pays its fee in USDC.e.
 4. **The stablecoin you swap from.** This applies to a single swap.
-5. **pathUSD.** The fallback for every other transaction.
+5. **Protocol fallback.** The protocol tries pathUSD first, then OUSD if the fee payer's pathUSD balance can't cover the maximum fee.
 
-When an app or fee payer covers the fee, its own default applies instead of yours. The fee token must be a USD stablecoin. Tempo rejects a transaction when your account can't cover the maximum fee in that token. It doesn't try another token.
+When an app or fee payer covers the fee, its own default applies instead of yours. The fee token must be a USD stablecoin. Outside the protocol fallback, Tempo rejects a transaction if the fee payer can't cover the maximum fee in the selected token.
 
 ## Fees in Tempo Wallet
 
