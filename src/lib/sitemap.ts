@@ -18,10 +18,48 @@ export function sitemapCoverage(sitemap: string, routes: readonly string[]) {
   return { urls, missing: urls.filter((url) => !locations.has(url)) }
 }
 
+/** The page URL of each generated OpenAPI route, keyed by its slug. */
+export function openApiLocations(sitemap: string, openApiRouteSlugs: readonly string[]) {
+  const openApiIndexUrl = Array.from(
+    sitemap.matchAll(LOCATION_PATTERN),
+    ([, location]) => location,
+  ).find((location) => /\/docs\/api\/?$/.test(location))
+  if (!openApiIndexUrl) throw new Error('Could not resolve the OpenAPI base URL from the sitemap')
+  const openApiBaseUrl = `${openApiIndexUrl.replace(/\/$/, '')}/`
+  return new Map(
+    [...new Set(openApiRouteSlugs)].map((slug) => [
+      slug,
+      `${openApiBaseUrl}${slug.split('/').map(encodeURIComponent).join('/')}`,
+    ]),
+  )
+}
+
+/** Give every URL a lastmod: authored pages keep their Git date, others take `lastmod`. */
+function fillLastmod(sitemap: string, lastmod: (location: string) => string) {
+  return sitemap.replace(/<url>\s*<loc>([^<]+)<\/loc>\s*<\/url>/g, (entry, location: string) => {
+    const indent = /\n(\s*)<loc>/.exec(entry)?.[1] ?? '    '
+    return entry.replace(
+      `<loc>${location}</loc>`,
+      `<loc>${location}</loc>\n${indent}<lastmod>${lastmod(location)}</lastmod>`,
+    )
+  })
+}
+
+export type FinalizeSitemapOptions = {
+  /** The lastmod (YYYY-MM-DD) of a URL whose page has no source file date, such as an OpenAPI route. */
+  lastmod?: (location: string) => string
+}
+
 export function finalizeSitemap(
   sitemap: string,
   openApiRouteSlugs: readonly string[] = [],
+  options: FinalizeSitemapOptions = {},
 ): string {
+  const finalized = finalizeSitemapEntries(sitemap, openApiRouteSlugs)
+  return options.lastmod ? fillLastmod(finalized, options.lastmod) : finalized
+}
+
+function finalizeSitemapEntries(sitemap: string, openApiRouteSlugs: readonly string[]): string {
   let withoutTemplates = sitemap.replace(TEMPLATE_URL_PATTERN, '')
 
   const existingLocations = new Set(
@@ -66,35 +104,10 @@ export function finalizeSitemap(
     throw new Error('Could not find the sitemap urlset closing tag')
   }
 
-  const entries: { lastmod?: string; location: string }[] = []
-
-  if (uniqueOpenApiSlugs.length > 0) {
-    const openApiIndexUrl = Array.from(existingLocations).find((location) =>
-      /\/docs\/api\/?$/.test(location),
-    )
-    if (!openApiIndexUrl) {
-      throw new Error('Could not resolve the OpenAPI base URL from the sitemap')
-    }
-    const openApiBaseUrl = `${openApiIndexUrl.replace(/\/$/, '')}/`
-    entries.push(
-      ...uniqueOpenApiSlugs.map((slug) => ({
-        location: `${openApiBaseUrl}${slug.split('/').map(encodeURIComponent).join('/')}`,
-      })),
-    )
-  }
-
-  const newEntries = entries
-    .filter(({ location }) => !existingLocations.has(location))
-    .map(({ location, lastmod }) =>
-      [
-        '  <url>',
-        `    <loc>${location}</loc>`,
-        lastmod ? `    <lastmod>${lastmod}</lastmod>` : undefined,
-        '  </url>',
-      ]
-        .filter(Boolean)
-        .join('\n'),
-    )
+  const locations = [...openApiLocations(withoutTemplates, uniqueOpenApiSlugs).values()]
+  const newEntries = locations
+    .filter((location) => !existingLocations.has(location))
+    .map((location) => ['  <url>', `    <loc>${location}</loc>`, '  </url>'].join('\n'))
 
   if (newEntries.length === 0) return withoutTemplates
 
