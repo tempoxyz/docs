@@ -11,6 +11,13 @@ Vocs generates page Markdown, `llms.txt`, `llms-full.txt`, and
 Do not maintain copies by hand in `public/`. Sidebar entries order content;
 they do not determine which authored pages are exported.
 
+After `vite build`, `scripts/split-llms-full.ts` moves each section's pages
+from `llms-full.txt` into `llms-full-<section>.txt` (then `-2`, `-3` when a
+section passes 900 KB), so no file passes 1 MB. `llms-full.txt` keeps the
+index, the list of section files, and pages outside the sections; `llms.txt`
+links each section's files under its heading. The script updates
+`markdown-manifest.json` to match.
+
 `markdown.output.validation` is `fail` in this repository. Both modes run the
 same checks: `warn` prints findings and continues; `fail` rejects the build.
 There are no separate warning/error issue categories.
