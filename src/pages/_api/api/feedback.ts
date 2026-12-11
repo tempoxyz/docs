@@ -13,7 +13,7 @@ export type FeedbackContext = {
   waitUntil?: ((promise: Promise<unknown>) => void) | undefined
 }
 
-export function createFeedbackApp(context: FeedbackContext = {}) {
+function createFeedbackApp(context: FeedbackContext = {}) {
   const app = new Hono()
 
   app.use(

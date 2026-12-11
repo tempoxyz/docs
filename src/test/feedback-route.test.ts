@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import feedback, { type FeedbackContext } from './feedback'
+import feedback, { type FeedbackContext } from '../pages/_api/api/feedback'
 
 const submitted: unknown[] = []
 vi.mock('vocs/config', () => ({
