@@ -1389,6 +1389,8 @@ export default defineConfig({
     },
   ],
   redirects: collapseRedirectChains([
+    { source: '/resources', destination: '/docs/resources/guides', status: 301 },
+    { source: '/docs/resources', destination: '/docs/resources/guides', status: 301 },
     ...blogMigrationRedirects.map((redirect) => ({ ...redirect, status: 301 as const })),
     {
       source: '/docs/resources/partners.md',

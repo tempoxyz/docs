@@ -87,6 +87,25 @@ function developersProxyDestination(destination: string) {
 }
 
 describe('docs routing redirects', () => {
+  it.each([
+    '/resources',
+    '/docs/resources',
+  ])('redirects the retired resources index %s to the guides index', (source) => {
+    expect(vocsRedirects).toContainEqual(
+      expect.objectContaining({
+        source,
+        destination: docsRouteDestination('/docs/resources/guides'),
+        status: 301,
+      }),
+    )
+    for (const prefix of ['', '/developers']) {
+      expect(findRedirect(`${prefix}${source}`)).toMatchObject({
+        destination: `${canonicalDevelopersOrigin}/docs/resources/guides`,
+        permanent: true,
+      })
+    }
+  })
+
   describe('developer site entry points', () => {
     it.each(developerSurfaceRedirects)('redirects $source to $destination in both mounts', ({
       source,
