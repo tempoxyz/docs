@@ -9,7 +9,7 @@ import { useConfig, useConnection, useConnectionEffect, useTransaction } from 'w
 import { Actions, Hooks } from 'wagmi/tempo'
 import { Button, ExplorerLink, FAKE_RECIPIENT, FAKE_RECIPIENT_2, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { paymentToken, paymentTokenSymbol } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './SendParallelPayments.recipes'
 
@@ -25,7 +25,7 @@ type TransferParameters = {
   account: `0x${string}`
   amount: bigint
   to: `0x${string}`
-  token: typeof alphaUsd
+  token: typeof paymentToken
   nonceKey: bigint
   nonce: number
 }
@@ -143,7 +143,7 @@ export function SendParallelPayments(props: DemoStepProps) {
 
   const { data: balance, refetch: balanceRefetch } = Hooks.token.useGetBalance({
     account: address,
-    token: alphaUsd,
+    token: paymentToken,
   })
 
   useConnectionEffect({
@@ -179,7 +179,7 @@ export function SendParallelPayments(props: DemoStepProps) {
         account: address,
         amount: parseUnits('50', 6),
         to: FAKE_RECIPIENT,
-        token: alphaUsd,
+        token: paymentToken,
         nonceKey: 1n,
         nonce: Number(nonce1),
       },
@@ -191,7 +191,7 @@ export function SendParallelPayments(props: DemoStepProps) {
         account: address,
         amount: parseUnits('50', 6),
         to: FAKE_RECIPIENT_2,
-        token: alphaUsd,
+        token: paymentToken,
         nonceKey: 2n,
         nonce: Number(nonce2),
       },
@@ -210,6 +210,7 @@ export function SendParallelPayments(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={
         Boolean(address && balance && balance.amount >= parseUnits('100', 6)) &&
         (last ? true : !bothSucceeded)
@@ -244,7 +245,7 @@ export function SendParallelPayments(props: DemoStepProps) {
         )
       }
       number={stepNumber}
-      title="Send 50 AlphaUSD to two recipients in parallel."
+      title={`Send 50 ${paymentTokenSymbol} to two recipients in parallel.`}
     >
       {expanded && (
         <div {...form.stepBody()}>

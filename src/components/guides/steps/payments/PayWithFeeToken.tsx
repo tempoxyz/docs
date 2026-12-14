@@ -10,7 +10,7 @@ import { Hooks } from 'wagmi/tempo'
 import { TokenSelector } from '../../../TokenSelector'
 import { Button, ExplorerLink, FAKE_RECIPIENT, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd, betaUsd, ousd, thetaUsd } from '../../tokens'
+import { ousd, pathUsd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './PayWithFeeToken.recipes'
 
@@ -26,12 +26,12 @@ export function PayWithFeeToken(props: DemoStepProps & { feeToken?: Address }) {
   const [recipient, setRecipient] = React.useState<string>(FAKE_RECIPIENT)
   const [memo, setMemo] = React.useState<string>('')
   const [expanded, setExpanded] = React.useState(false)
-  const [feeToken, setFeeToken] = React.useState<Address>(props.feeToken || ousd)
+  const [feeToken, setFeeToken] = React.useState<Address>(props.feeToken || pathUsd)
 
-  // Balance for the payment token (AlphaUSD)
-  const { data: alphaBalance, refetch: alphaBalanceRefetch } = Hooks.token.useGetBalance({
+  // Balance for the payment token (OUSD)
+  const { data: ousdBalance, refetch: ousdBalanceRefetch } = Hooks.token.useGetBalance({
     account: address,
-    token: alphaUsd,
+    token: ousd,
   })
 
   // Balance for the fee token (dynamic based on selection)
@@ -69,7 +69,7 @@ export function PayWithFeeToken(props: DemoStepProps & { feeToken?: Address }) {
   const sendPayment = Hooks.token.useTransferSync({
     mutation: {
       onSettled() {
-        alphaBalanceRefetch()
+        ousdBalanceRefetch()
         feeTokenBalanceRefetch()
       },
     },
@@ -89,7 +89,7 @@ export function PayWithFeeToken(props: DemoStepProps & { feeToken?: Address }) {
     sendPayment.mutate({
       amount: parseUnits('100', 6),
       to: recipient as `0x${string}`,
-      token: alphaUsd,
+      token: ousd,
       memo: memo ? toHex(memo, { size: 32 }) : undefined,
       feeToken,
     })
@@ -98,16 +98,17 @@ export function PayWithFeeToken(props: DemoStepProps & { feeToken?: Address }) {
   const active = React.useMemo(() => {
     return Boolean(
       address &&
-        alphaBalance &&
-        alphaBalance.amount > 0n &&
+        ousdBalance &&
+        ousdBalance.amount > 0n &&
         feeTokenBalance &&
         feeTokenBalance.amount > 0n &&
         feeLiquidity.data === true,
     )
-  }, [address, alphaBalance, feeTokenBalance, feeLiquidity.data])
+  }, [address, ousdBalance, feeTokenBalance, feeLiquidity.data])
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !sendPayment.isSuccess)}
       completed={sendPayment.isSuccess}
       actions={
@@ -134,7 +135,7 @@ export function PayWithFeeToken(props: DemoStepProps & { feeToken?: Address }) {
       }
       error={sendPayment.error ?? feeLiquidity.error}
       number={stepNumber}
-      title={`Send 100 AlphaUSD and pay fees in ${feeTokenMetadata ? feeTokenMetadata.name : 'another token'}.`}
+      title={`Send 100 OUSD and pay fees in ${feeTokenMetadata ? feeTokenMetadata.name : 'another token'}.`}
     >
       {expanded && (
         <div {...form.stepBody()}>
@@ -143,16 +144,16 @@ export function PayWithFeeToken(props: DemoStepProps & { feeToken?: Address }) {
             <div {...ui.payWithFeeTokenLayout3()}>
               <div {...ui.payWithFeeTokenLayout4()}>
                 <div {...ui.payWithFeeTokenLayout5()}>
-                  <span {...ui.payWithFeeTokenText()}>Payment Token: AlphaUSD</span>
+                  <span {...ui.payWithFeeTokenText()}>Payment Token: OUSD</span>
                   <span {...ui.payWithFeeTokenText2()}>
-                    balance: {alphaBalance?.formatted ?? '0'}
+                    balance: {ousdBalance?.formatted ?? '0'}
                   </span>
                 </div>
                 <div {...ui.payWithFeeTokenLayout5()}>
                   <span {...ui.payWithFeeTokenText()}>Fee Token</span>
                   <TokenSelector
                     aria-label="Fee token"
-                    tokens={[alphaUsd, betaUsd, thetaUsd, ousd]}
+                    tokens={[pathUsd, ousd]}
                     value={feeToken}
                     onChange={setFeeToken}
                     name="feeToken"

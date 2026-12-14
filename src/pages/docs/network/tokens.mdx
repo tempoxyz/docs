@@ -45,10 +45,10 @@ DEMO_TOKEN=$(cast call "$FACTORY" 'getTokenAddress(address,bytes32)(address)' \
 
 ```python [Python]
 import os
-from network_config import ALPHA_USD, Call, account, factory, make_transaction, submit
+from network_config import OUSD, Call, account, factory, make_transaction, submit
 
 salt = os.urandom(32)
-args = ["Demo USD", "DEMO", "USD", ALPHA_USD, account.address, salt]
+args = ["Demo USD", "DEMO", "USD", OUSD, account.address, salt]
 data = factory.encode_abi("createToken", args=args)
 submit(make_transaction((Call.create(to=factory.address, data=data),)))
 token_address = factory.functions.getTokenAddress(account.address, salt).call()

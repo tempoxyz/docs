@@ -2,13 +2,13 @@ import { type Address, formatUnits } from 'viem'
 import { Addresses, Actions as ViemActions } from 'viem/tempo'
 import { estimateGas, getGasPrice, waitForTransactionReceipt } from 'wagmi/actions'
 import { Actions } from 'wagmi/tempo'
-import { alphaUsd, betaUsd, config } from './network.wagmi.config'
+import { config, ousd, pathUsd } from './network.wagmi.config'
 
 // Call these examples from an event handler after connecting the wallet.
 export async function networkExamples(recipient: Address, accountAddress: Address) {
   // [!region send]
   const hash = await Actions.token.transfer(config, {
-    token: alphaUsd,
+    token: ousd,
     to: recipient,
     amount: 1_000_000n,
   })
@@ -21,12 +21,12 @@ export async function networkExamples(recipient: Address, accountAddress: Addres
   // [!endregion receipt]
 
   // [!region fee-token]
-  await Actions.fee.setUserTokenSync(config, { token: alphaUsd })
+  await Actions.fee.setUserTokenSync(config, { token: ousd })
   // [!endregion fee-token]
 
   // [!region sponsor]
   await Actions.token.transferSync(config, {
-    token: alphaUsd,
+    token: ousd,
     to: recipient,
     amount: 1_000_000n,
     feePayer: true,
@@ -35,7 +35,7 @@ export async function networkExamples(recipient: Address, accountAddress: Addres
 
   // [!region estimate]
   const transfer = ViemActions.token.transfer.call({
-    token: alphaUsd,
+    token: ousd,
     to: recipient,
     amount: 1_000_000n,
   })
@@ -75,15 +75,15 @@ export async function networkExamples(recipient: Address, accountAddress: Addres
 
   // [!region quote]
   const quote = await Actions.dex.getSellQuote(config, {
-    tokenIn: alphaUsd,
-    tokenOut: betaUsd,
+    tokenIn: ousd,
+    tokenOut: pathUsd,
     amountIn: 1_000_000n,
   })
   // [!endregion quote]
 
   // [!region approve]
   await Actions.token.approveSync(config, {
-    token: alphaUsd,
+    token: ousd,
     spender: Addresses.stablecoinDex,
     amount: 1_000_000n,
   })
@@ -91,8 +91,8 @@ export async function networkExamples(recipient: Address, accountAddress: Addres
 
   // [!region swap]
   const result = await Actions.dex.sellSync(config, {
-    tokenIn: alphaUsd,
-    tokenOut: betaUsd,
+    tokenIn: ousd,
+    tokenOut: pathUsd,
     amountIn: 1_000_000n,
     minAmountOut: (quote * 995n) / 1000n,
   })

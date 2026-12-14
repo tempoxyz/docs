@@ -46,8 +46,8 @@ import { parseUnits } from 'viem'
 import { Account } from 'viem/tempo'
 import { client } from './client'
 
-// A test stablecoin on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 // Keep the fee payer's private key on your server.
 const feePayer = Account.fromSecp256k1(process.env.FEE_PAYER_KEY as `0x${string}`) // [!code hl]
@@ -86,8 +86,8 @@ const relay = Relay.create({
   plugins: [
     Relay.feePayer({ // [!code hl]
       account: Account.fromSecp256k1(process.env.FEE_PAYER_KEY as `0x${string}`), // [!code hl]
-      // pays every fee in a test stablecoin on testnet // [!code hl]
-      feeToken: '0x20c0000000000000000000000000000000000001', // [!code hl]
+      // pays every fee in OUSD // [!code hl]
+      feeToken: '0x20c0000000000000000000006a37DA5C996874BE', // [!code hl]
       validate: async (request) => request.from !== undefined && (await isCustomer(request.from)), // [!code hl]
     }), // [!code hl]
   ],
@@ -109,8 +109,8 @@ import { http, parseUnits } from 'viem'
 import { tempoModerato } from 'viem/chains'
 import { createClient, withRelay } from 'viem/tempo'
 
-// A test stablecoin on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 const client = createClient({
   chain: tempoModerato,

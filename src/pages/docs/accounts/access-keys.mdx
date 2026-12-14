@@ -117,8 +117,8 @@ import { account } from './account'
 import { client } from './client'
 
 export { account }
-// A test stablecoin on testnet
-export const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+export const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 export const recipient = process.env.TEMPO_RECIPIENT as `0x${string}`
 
 export const accessKey = Account.fromP256(P256.randomPrivateKey(), { access: account }) // [!code hl]

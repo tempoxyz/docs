@@ -150,7 +150,7 @@ export const queries: SearchQueryFixture[] = [
     relevant: ['/docs/quickstart/faucet'],
   },
   {
-    q: 'alphausd token address',
+    q: 'pathusd testnet address',
     label: 'agent',
     relevant: ['/docs/quickstart/faucet', '/docs/quickstart/tokenlist'],
   },

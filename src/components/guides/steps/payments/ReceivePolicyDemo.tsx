@@ -14,7 +14,7 @@ import { Abis, Account, Actions, Addresses, createClient, http } from 'viem/temp
 import LucideCheck from '~icons/lucide/check'
 import LucideCopy from '~icons/lucide/copy'
 import { Button, Step, StringFormatter, useCopyToClipboard, useHydrated } from '../../Demo'
-import { alphaUsd, betaUsd } from '../../tokens'
+import { ousd, pathUsd } from '../../tokens'
 import * as ui from './ReceivePolicyDemo.recipes'
 
 const amount = 1_000_000n
@@ -24,7 +24,7 @@ async function newClient() {
   return createClient({
     account: Account.fromSecp256k1(generatePrivateKey()),
     chain: tempoModerato,
-    feeToken: alphaUsd,
+    feeToken: ousd,
     transport: http(testnetRpcUrl),
   })
 }
@@ -43,10 +43,10 @@ export function findBlockedReceipt(receipt: Pick<TransactionReceipt, 'logs'>, re
   const event = events.find(
     ({ args }) =>
       args.receiver.toLowerCase() === receiver.toLowerCase() &&
-      args.token.toLowerCase() === betaUsd &&
+      args.token.toLowerCase() === pathUsd &&
       args.amount === amount,
   )
-  if (!event) throw new Error('The receipt does not confirm 1 BetaUSD held for this account.')
+  if (!event) throw new Error('The receipt does not confirm 1 pathUSD held for this account.')
   return event.args.receipt
 }
 
@@ -66,7 +66,7 @@ export function ReceivePolicyDemo() {
   const [claimed, setClaimed] = React.useState(false)
   const [hashes, setHashes] = React.useState<Record<string, Hash>>({})
   const [balanceError, setBalanceError] = React.useState(false)
-  const [balances, setBalances] = React.useState<{ alpha: bigint; beta: bigint }>()
+  const [balances, setBalances] = React.useState<{ ousd: bigint; pathUsd: bigint }>()
 
   function getClient() {
     if (!clientRef.current) throw new Error('Create a test account first.')
@@ -92,11 +92,11 @@ export function ReceivePolicyDemo() {
 
   async function refreshBalances() {
     const client = getClient()
-    const [alpha, beta] = await Promise.all([
-      client.token.getBalance({ token: alphaUsd, account: client.account.address }),
-      client.token.getBalance({ token: betaUsd, account: client.account.address }),
+    const [ousdBalance, pathUsdBalance] = await Promise.all([
+      client.token.getBalance({ token: ousd, account: client.account.address }),
+      client.token.getBalance({ token: pathUsd, account: client.account.address }),
     ])
-    setBalances({ alpha: alpha.amount, beta: beta.amount })
+    setBalances({ ousd: ousdBalance.amount, pathUsd: pathUsdBalance.amount })
   }
 
   async function run(task: Task, action: () => Promise<void>) {
@@ -141,7 +141,7 @@ export function ReceivePolicyDemo() {
       const client = getClient()
       if (policyId.current === undefined) {
         const receipt = await confirm('filter', () =>
-          client.policy.create({ type: 'whitelist', addresses: [alphaUsd] }),
+          client.policy.create({ type: 'whitelist', addresses: [ousd] }),
         )
         policyId.current = Actions.policy.create.extractEvent(receipt.logs).args.policyId
       }
@@ -157,7 +157,7 @@ export function ReceivePolicyDemo() {
   const send = (blocked: boolean) =>
     run(blocked ? 'blocked' : 'allowed', async () => {
       const client = getClient()
-      const token = blocked ? betaUsd : alphaUsd
+      const token = blocked ? pathUsd : ousd
       const receipt = await confirm(blocked ? 'blocked' : 'allowed', () =>
         client.token.transfer({
           token,
@@ -173,7 +173,7 @@ export function ReceivePolicyDemo() {
           abi: Abis.tip20,
           eventName: 'Transfer',
           strict: true,
-          logs: receipt.logs.filter((log) => log.address.toLowerCase() === alphaUsd),
+          logs: receipt.logs.filter((log) => log.address.toLowerCase() === ousd),
         })
         if (
           !transfers.some(
@@ -212,8 +212,8 @@ export function ReceivePolicyDemo() {
     <div {...ui.receivePolicyDemoLayout()} data-testid="receive-policy-demo">
       <p {...ui.receivePolicyDemoDescription()}>
         Tempo testnet · temporary account · 1 token per payment. Both payments go to this account;
-        AlphaUSD stays available, while BetaUSD moves into the guard until recovered. Reloading
-        discards this test account's signing key.
+        OUSD stays available, while pathUSD moves into the guard until recovered. Reloading discards
+        this test account's signing key.
       </p>
       <Step
         number={1}
@@ -236,7 +236,7 @@ export function ReceivePolicyDemo() {
       </Step>
       <Step
         number={2}
-        title="Accept only AlphaUSD"
+        title="Accept only OUSD"
         active={funded && !configured}
         completed={configured}
         error={stepError('configure')}
@@ -270,11 +270,11 @@ export function ReceivePolicyDemo() {
               disabled={!!busy || !configured || allowed}
               onClick={() => send(false)}
             >
-              {actionLabel('allowed', 'Send 1 AlphaUSD')}
+              {actionLabel('allowed', 'Send 1 OUSD')}
             </Button>
             {allowed && (
               <p role="status" {...ui.receivePolicyDemoDescription3()}>
-                AlphaUSD delivered to the test account.
+                OUSD delivered to the test account.
               </p>
             )}
             {hashes.allowed && <TxHash hash={hashes.allowed} />}
@@ -286,11 +286,11 @@ export function ReceivePolicyDemo() {
               disabled={!!busy || !configured || !!blockedReceipt}
               onClick={() => send(true)}
             >
-              {actionLabel('blocked', 'Send 1 BetaUSD')}
+              {actionLabel('blocked', 'Send 1 pathUSD')}
             </Button>
             {blockedReceipt && (
               <p role="status" {...ui.receivePolicyDemoDescription3()}>
-                Transaction succeeded. 1 BetaUSD held by ReceivePolicyGuard
+                Transaction succeeded. 1 pathUSD held by ReceivePolicyGuard
                 {claimed ? ' — now recovered' : ''}.
               </p>
             )}
@@ -305,7 +305,7 @@ export function ReceivePolicyDemo() {
       </Step>
       <Step
         number={4}
-        title="Recover the held BetaUSD"
+        title="Recover the held pathUSD"
         active={!!blockedReceipt && !claimed}
         completed={claimed}
         error={stepError('claim')}
@@ -316,13 +316,13 @@ export function ReceivePolicyDemo() {
             disabled={!!busy || !blockedReceipt || claimed}
             onClick={claim}
           >
-            {actionLabel('claim', 'Recover 1 BetaUSD')}
+            {actionLabel('claim', 'Recover 1 pathUSD')}
           </Button>
         }
       >
         {claimed && (
           <p role="status" {...ui.receivePolicyDemoDescription3()}>
-            1 BetaUSD returned to the test account. The blocked receipt is consumed.
+            1 pathUSD returned to the test account. The blocked receipt is consumed.
           </p>
         )}
         {hashes.claim && <TxHash hash={hashes.claim} />}
@@ -340,8 +340,8 @@ export function ReceivePolicyDemo() {
       )}
       {balances && (
         <p {...ui.receivePolicyDemoDescription()} aria-live="polite">
-          Available: {formatUnits(balances.alpha, 6)} AlphaUSD · {formatUnits(balances.beta, 6)}{' '}
-          BetaUSD
+          Available: {formatUnits(balances.ousd, 6)} OUSD · {formatUnits(balances.pathUsd, 6)}{' '}
+          pathUSD
         </p>
       )}
     </div>

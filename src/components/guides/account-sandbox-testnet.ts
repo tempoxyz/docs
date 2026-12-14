@@ -625,9 +625,9 @@ export type TestnetAdapter = Omit<AccountSandboxAdapter, 'submit'> & {
    */
   prepareAccessKey(key: AccessKey, options?: TestnetCallOptions): Promise<PreparedKey>
   /**
-   * Get test funds from the testnet faucet (`tempo_fundAddress`): test pathUSD, AlphaUSD, BetaUSD, and
-   * ThetaUSD. Accounts start with none, and transactions need fees. Creates the testnet account first
-   * if needed. Never throws.
+   * Get test funds from the testnet faucet (`tempo_fundAddress`): test pathUSD and OUSD. Accounts
+   * start with none, and transactions need fees. Creates the testnet account first if needed. Never
+   * throws.
    */
   fund(
     account: SandboxAccount,

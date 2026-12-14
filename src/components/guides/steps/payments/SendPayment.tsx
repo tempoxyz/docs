@@ -7,7 +7,7 @@ import { Hooks } from 'wagmi/tempo'
 import { cx as composeStyles } from 'zyzz'
 import { Button, ExplorerLink, FAKE_RECIPIENT, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { paymentToken, paymentTokenSymbol } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function SendPayment(props: DemoStepProps) {
@@ -19,7 +19,7 @@ export function SendPayment(props: DemoStepProps) {
   const [expanded, setExpanded] = React.useState(false)
   const { data: balance, refetch: balanceRefetch } = Hooks.token.useGetBalance({
     account: address,
-    token: alphaUsd,
+    token: paymentToken,
   })
   const sendPayment = Hooks.token.useTransferSync({
     mutation: {
@@ -57,13 +57,14 @@ export function SendPayment(props: DemoStepProps) {
     sendPayment.mutate({
       amount: parseUnits('100', 6),
       to: recipient as `0x${string}`,
-      token: alphaUsd,
+      token: paymentToken,
       memo: memo ? toHex(memo, { size: 32 }) : undefined,
     })
   }
 
   return (
     <Step
+      testnetOnly
       active={
         Boolean(address && balance && balance.amount > 0n) && (last ? true : !sendPayment.isSuccess)
       }
@@ -97,7 +98,7 @@ export function SendPayment(props: DemoStepProps) {
         )
       }
       number={stepNumber}
-      title="Send 100 AlphaUSD to a recipient."
+      title={`Send 100 ${paymentTokenSymbol} to a recipient.`}
     >
       {expanded && (
         <div {...form.stepBody()}>

@@ -301,7 +301,7 @@ Use one term for one concept. Adapted from the [Design System word list](https:/
 | authorize (an access key) | grant, issue, add | Signers authorize an access key. |
 | revoke (an access key or API key) | delete, disable | Remove or replace a signer; revoke a key. |
 | stablecoin | token, coin, crypto (for payment assets) | Use "TIP-20 token" in technical and spec contexts. |
-| OUSD | AlphaUSD, BetaUSD (in prose) | The example stablecoin in prose. Code keeps its own token names. |
+| OUSD | other test stablecoins (in prose) | The example stablecoin in prose. Use pathUSD when an example needs a second stablecoin. |
 | base units | wei, atomic units | Integer token amounts. |
 | network fee | gas (in prose) | `gas` stays in RPC fields and code. |
 | fee token | gas token | Tempo has no native gas token. |

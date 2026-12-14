@@ -64,8 +64,8 @@ import { parseUnits } from 'viem'
 import { Account, Expiry, WebCryptoP256 } from 'viem/tempo'
 import { client } from './client'
 
-// A test stablecoin on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 // Non-extractable. Save keyPair in IndexedDB so it survives a reload.
 const keyPair = await WebCryptoP256.createKeyPair() // [!code hl]

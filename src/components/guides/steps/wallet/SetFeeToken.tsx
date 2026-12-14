@@ -7,22 +7,21 @@ import { Hooks } from 'wagmi/tempo'
 import { isBrowserWalletConnectorId } from '../../../lib/wallets'
 import { Button, ExplorerLink, Step, StringFormatter } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd, betaUsd, thetaUsd } from '../../tokens'
+import { ousd, pathUsd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './SetFeeToken.recipes'
 
 type FeeTokenOption =
   | {
-      value: 'alpha' | 'beta' | 'theta'
+      value: 'ousd' | 'pathUsd'
       label: string
       address: Address
     }
   | { value: 'other'; label: string }
 
 const FEE_TOKEN_OPTIONS = [
-  { value: 'alpha', label: 'AlphaUSD', address: alphaUsd },
-  { value: 'beta', label: 'BetaUSD', address: betaUsd },
-  { value: 'theta', label: 'ThetaUSD', address: thetaUsd },
+  { value: 'ousd', label: 'OUSD', address: ousd },
+  { value: 'pathUsd', label: 'pathUSD', address: pathUsd },
   { value: 'other', label: 'Other (custom)' },
 ] as const satisfies readonly FeeTokenOption[]
 
@@ -37,13 +36,13 @@ export function SetFeeToken(props: DemoStepProps) {
   const chainId = useChainId()
   const config = useConfig()
 
-  const [selectedFeeToken, setSelectedFeeToken] = React.useState<FeeTokenOption['value']>('alpha')
+  const [selectedFeeToken, setSelectedFeeToken] = React.useState<FeeTokenOption['value']>('ousd')
   const [customFeeToken, setCustomFeeToken] = React.useState('')
   const [txHash, setTxHash] = React.useState<string | undefined>(undefined)
 
   const { data: balance } = Hooks.token.useGetBalance({
     account: address,
-    token: alphaUsd,
+    token: ousd,
   })
 
   const userToken = Hooks.fee.useUserToken({
@@ -175,6 +174,7 @@ export function SetFeeToken(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active}
       completed={completed}
       actions={actions}

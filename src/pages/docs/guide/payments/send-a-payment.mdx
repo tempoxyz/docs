@@ -13,7 +13,7 @@ import { OpenApi } from 'vocs'
 
 Send stablecoin payments and payouts between Tempo accounts and verify delivery. Use a payment reference when you need to match a transfer to an invoice or order.
 
-The examples use AlphaUSD on Moderato testnet. [Create and fund a test account](/get-started/quickstart), then choose a recipient you control.
+The examples use OUSD on Moderato testnet. [Create and fund a test account](/get-started/quickstart), then choose a recipient you control.
 
 For complete files and more languages, see [single transfers](/docs/guide/payments/send-a-payment/examples#send-a-payment), [payment references](/docs/guide/payments/send-a-payment/examples#add-a-payment-reference), or [batches](/docs/guide/payments/send-a-payment/examples#batch-payments).
 
@@ -22,19 +22,19 @@ For complete files and more languages, see [single transfers](/docs/guide/paymen
 
 ## Send a payment
 
-Use the [CLI, Viem, and Wagmi setup](/docs/guide/payments/send-a-payment/examples#choose-your-tools) with a funded test account. It defines the signer, `client`, `recipient`, and `alphaUsd`; the Python setup supplies `w3` and `transaction_options()`. All amounts use base units: `10_000_000` is ten AlphaUSD. Wagmi hooks belong inside a React component; call the named handlers from buttons and show their pending and error states.
+Use the [CLI, Viem, and Wagmi setup](/docs/guide/payments/send-a-payment/examples#choose-your-tools) with a funded test account. It defines the signer, `client`, `recipient`, and `ousd`; the Python setup supplies `w3` and `transaction_options()`. All amounts use base units: `10_000_000` is ten OUSD. Wagmi hooks belong inside a React component; call the named handlers from buttons and show their pending and error states.
 ::::code-group
 
 ```ts [Viem]
 const { receipt } = await client.token.transferSync({
-  token: alphaUsd, to: recipient, amount: 10_000_000n,
+  token: ousd, to: recipient, amount: 10_000_000n,
 })
 console.log(receipt.transactionHash)
 ```
 
 ```bash [CLI]
-cast erc20 transfer "$ALPHA_USD" "$TEMPO_RECIPIENT" 10000000 \
-  --tempo.fee-token "$ALPHA_USD" \
+cast erc20 transfer "$OUSD" "$TEMPO_RECIPIENT" 10000000 \
+  --tempo.fee-token "$OUSD" \
   --rpc-url "$TEMPO_RPC_URL" --private-key "$TEMPO_PRIVATE_KEY"
 ```
 
@@ -42,14 +42,14 @@ cast erc20 transfer "$ALPHA_USD" "$TEMPO_RECIPIENT" 10000000 \
 import { Hooks } from 'wagmi/tempo'
 const { mutate: transfer, data, isPending, error } = Hooks.token.useTransferSync()
 const sendPayment = () => transfer({
-  token: alphaUsd, to: recipient, amount: 10_000_000n,
+  token: ousd, to: recipient, amount: 10_000_000n,
 })
 ```
 
 ```python [Python]
 tx = TempoTransaction.create(
     **transaction_options(),
-    calls=(TIP20(alpha_usd).transfer(to=recipient, amount=10_000_000),),
+    calls=(TIP20(ousd).transfer(to=recipient, amount=10_000_000),),
 )
 signed_tx = tx.sign(private_key)
 tx_hash = w3.eth.send_raw_transaction(signed_tx.encode())
@@ -86,15 +86,15 @@ Use a memo to carry an invoice or order identifier. Encode it as a 32-byte value
 
 ```ts [Viem]
 const { receipt } = await client.token.transferSync({
-  token: alphaUsd, to: recipient, amount: 10_000_000n,
+  token: ousd, to: recipient, amount: 10_000_000n,
   memo: toHex('invoice-001', { size: 32 }),
 })
 ```
 
 ```bash [CLI]
-cast send "$ALPHA_USD" 'transferWithMemo(address,uint256,bytes32)' \
+cast send "$OUSD" 'transferWithMemo(address,uint256,bytes32)' \
   "$TEMPO_RECIPIENT" 10000000 "$(cast format-bytes32-string invoice-001)" \
-  --tempo.fee-token "$ALPHA_USD" \
+  --tempo.fee-token "$OUSD" \
   --rpc-url "$TEMPO_RPC_URL" --private-key "$TEMPO_PRIVATE_KEY"
 ```
 
@@ -103,14 +103,14 @@ import { Hooks } from 'wagmi/tempo'
 import { toHex } from 'viem'
 const { mutate: transfer, data, isPending, error } = Hooks.token.useTransferSync()
 const sendPayment = () => transfer({
-  token: alphaUsd, to: recipient, amount: 10_000_000n,
+  token: ousd, to: recipient, amount: 10_000_000n,
   memo: toHex('invoice-001', { size: 32 }),
 })
 ```
 
 ```python [Python]
 memo = b"invoice-001".ljust(32, b"\0")
-call = TIP20(alpha_usd).transfer_with_memo(
+call = TIP20(ousd).transfer_with_memo(
     to=recipient, amount=10_000_000, memo=memo,
 )
 tx = TempoTransaction.create(**transaction_options(), calls=(call,))
@@ -132,7 +132,7 @@ Send several payments as calls in one transaction. If a call reverts, the whole 
 
 ```ts [Viem]
 const calls = [10_000_000n, 20_000_000n].map((amount) =>
-  Actions.token.transfer.call({ token: alphaUsd, to: recipient, amount }),
+  Actions.token.transfer.call({ token: ousd, to: recipient, amount }),
 )
 const hash = await client.sendTransaction({ calls })
 const receipt = await client.waitForTransactionReceipt({ hash })
@@ -140,9 +140,9 @@ const receipt = await client.waitForTransactionReceipt({ hash })
 
 ```bash [CLI]
 cast batch-send \
-  --call "$ALPHA_USD::transfer(address,uint256):$TEMPO_RECIPIENT,10000000" \
-  --call "$ALPHA_USD::transfer(address,uint256):$TEMPO_RECIPIENT,20000000" \
-  --tempo.fee-token "$ALPHA_USD" \
+  --call "$OUSD::transfer(address,uint256):$TEMPO_RECIPIENT,10000000" \
+  --call "$OUSD::transfer(address,uint256):$TEMPO_RECIPIENT,20000000" \
+  --tempo.fee-token "$OUSD" \
   --rpc-url "$TEMPO_RPC_URL" --private-key "$TEMPO_PRIVATE_KEY"
 ```
 
@@ -151,12 +151,12 @@ import { useSendTransactionSync } from 'wagmi'
 import { Actions } from 'viem/tempo'
 const { mutate: send, data: receipt, isPending, error } = useSendTransactionSync()
 const sendBatch = () => send({ calls: [10_000_000n, 20_000_000n].map((amount) =>
-  Actions.token.transfer.call({ token: alphaUsd, to: recipient, amount }),
+  Actions.token.transfer.call({ token: ousd, to: recipient, amount }),
 ) })
 ```
 
 ```python [Python]
-calls = tuple(TIP20(alpha_usd).transfer(to=recipient, amount=amount)
+calls = tuple(TIP20(ousd).transfer(to=recipient, amount=amount)
               for amount in (10_000_000, 20_000_000))
 tx = TempoTransaction.create(**transaction_options(), calls=calls)
 signed_tx = tx.sign(private_key)
@@ -169,7 +169,7 @@ Use your own list of recipients and amounts. Confirm every expected transfer in 
 
 ## Pay fees
 
-The Viem and CLI examples select AlphaUSD for transaction fees. Wallet-connected Wagmi requests use the wallet's fee settings. Keep enough of the fee token in addition to the payment amount.
+The Viem and CLI examples select OUSD for transaction fees. Wallet-connected Wagmi requests use the wallet's fee settings. Keep enough of the fee token in addition to the payment amount.
 
 - [Choose a fee token](/docs/guide/payments/pay-fees-in-any-stablecoin) when the sender pays.
 - [Sponsor fees](/docs/api/fee-payer) when your application pays for its customers.

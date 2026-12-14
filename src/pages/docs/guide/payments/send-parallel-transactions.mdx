@@ -29,7 +29,7 @@ Submit independent payment transactions concurrently when each payment needs its
 
 Connect a test account and send two independent transactions on Moderato testnet. The wallet demo uses separate nonce keys; the backend example below uses expiring nonces. The wallet demo shows each submitted hash and confirms the expected token transfer before marking it complete. The backend example waits for each transaction’s receipt.
 
-<Demo.Container name="Send Parallel Payments" footerVariant="balances" tokens={[Token.alphaUsd]}>
+<Demo.Container name="Send Parallel Payments" footerVariant="balances" tokens={[Token.ousd]}>
   <Connect stepNumber={1} />
   <AddFunds stepNumber={2} />
   <SendParallelPayments stepNumber={3} />
@@ -51,7 +51,7 @@ const payments = [
 const results = await Promise.allSettled(
   payments.map(({ to, amount }) =>
     client.token.transferSync({
-      token: '0x20c0000000000000000000000000000000000001',
+      token: '0x20c0000000000000000000006a37DA5C996874BE',
       to,
       amount: parseUnits(amount, 6),
       nonceKey: 'expiring',

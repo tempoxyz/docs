@@ -115,7 +115,7 @@ export function P256KeyDemo() {
       to: FAKE_RECIPIENT,
       token,
     })
-    return { hash: receipt.transactionHash, message: 'Paid 1 AlphaUSD. No prompt.' }
+    return { hash: receipt.transactionHash, message: 'Paid 1 OUSD. No prompt.' }
   }
 
   async function forget() {
@@ -178,12 +178,12 @@ export function P256KeyDemo() {
             </Button>
           }
         >
-          {keyPair && balance !== null && <p {...ui.accountDemoNote()}>{balance} AlphaUSD</p>}
+          {keyPair && balance !== null && <p {...ui.accountDemoNote()}>{balance} OUSD</p>}
         </Step>
 
         <Step
           number={3}
-          title="Pay 1 AlphaUSD with the key"
+          title="Pay 1 OUSD with the key"
           active={funded}
           completed={Boolean(results.pay)}
           actions={

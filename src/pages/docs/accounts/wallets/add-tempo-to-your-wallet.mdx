@@ -40,7 +40,7 @@ import { client } from './client'
 
 const balance = await client.token.getBalance({
   account: '0x742d35cc6634c0532925a3b844bc9e7595f0bebb',
-  token: '0x20c0000000000000000000000000000000000001', // a Moderato test stablecoin
+  token: '0x20c0000000000000000000006a37DA5C996874BE', // OUSD on Moderato
 })
 // { amount: bigint; decimals: number; formatted: string }
 ```
@@ -64,17 +64,17 @@ Each transaction pays its fee in a USD stablecoin, its [fee token](/docs/account
 ```ts [fee-token.ts]
 import { client } from './client'
 
-// Pay this transaction's fee in a different stablecoin
+// Send OUSD and pay this transaction's fee in pathUSD
 await client.token.transferSync({
   amount: { formatted: '100' },
-  feeToken: '0x20c0000000000000000000000000000000000002', // [!code hl]
+  feeToken: '0x20c0000000000000000000000000000000000000', // [!code hl]
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 
 // Or set the account's default fee token
 await client.fee.setUserTokenSync({
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 ```
 

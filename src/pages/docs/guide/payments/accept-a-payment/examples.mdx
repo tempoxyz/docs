@@ -9,7 +9,7 @@ import { Tabs, Tab } from 'vocs'
 
 # Payment verification examples
 
-Read incoming transfers and verify delivery before crediting a customer. These full examples use AlphaUSD on Moderato testnet. Use [Receive payments](/docs/guide/payments/accept-a-payment) for the integration flow and short API examples.
+Read incoming transfers and verify delivery before crediting a customer. These full examples use OUSD on Moderato testnet. Use [Receive payments](/docs/guide/payments/accept-a-payment) for the integration flow and short API examples.
 
 Set `RPC_URL` or `TEMPO_RPC_URL` to `https://rpc.moderato.tempo.xyz`. Use the [SDK setup](/docs/sdk) for your language. The Rust watcher also requires `cargo add futures`.
 
@@ -30,7 +30,7 @@ Set `TEMPO_RECIPIENT` to your receiving account. Viem and Cast watch incoming tr
     if (!recipient) throw new Error('Set TEMPO_RECIPIENT')
 
     const unwatch = client.token.watchTransfer({
-      token: '0x20c0000000000000000000000000000000000001',
+      token: '0x20c0000000000000000000006a37DA5C996874BE',
       args: { to: getAddress(recipient) },
       onTransfer: (transfer, log) => {
         console.log('Incoming transfer:', {
@@ -68,7 +68,7 @@ Set `TEMPO_RECIPIENT` to your receiving account. Viem and Cast watch incoming tr
 
         // Watch for incoming transfers // [!code focus]
         let mut transfers = ITIP20::new( // [!code focus]
-            address!("0x20c0000000000000000000000000000000000001"), // [!code focus]
+            address!("0x20c0000000000000000000006a37DA5C996874BE"), // [!code focus]
             &provider, // [!code focus]
         ) // [!code focus]
         .Transfer_filter() // [!code focus]
@@ -101,7 +101,7 @@ Set `TEMPO_RECIPIENT` to your receiving account. Viem and Cast watch incoming tr
     from web3 import Web3
     from provider import w3
 
-    token_address = "0x20c0000000000000000000000000000000000001"  # AlphaUSD
+    token_address = "0x20c0000000000000000000006a37DA5C996874BE"  # OUSD
 
     transfer_event_abi = { # [!code focus]
         "anonymous": False, # [!code focus]
@@ -157,7 +157,7 @@ Set `TEMPO_RECIPIENT` to your receiving account. Viem and Cast watch incoming tr
         c := newClient()
         ctx := context.Background()
 
-        token := "0x20c0000000000000000000000000000000000001"
+        token := "0x20c0000000000000000000006a37DA5C996874BE"
         recipient := os.Getenv("TEMPO_RECIPIENT")
         if !common.IsHexAddress(recipient) { log.Fatal("Set TEMPO_RECIPIENT") }
         latest, err := c.GetBlockNumber(ctx)
@@ -202,7 +202,7 @@ Set `TEMPO_RECIPIENT` to your receiving account. Viem and Cast watch incoming tr
     ```bash
     cast logs 'Transfer(address indexed from,address indexed to,uint256 amount)' \
       '' "$TEMPO_RECIPIENT" \
-      --address 0x20c0000000000000000000000000000000000001 \
+      --address 0x20c0000000000000000000006a37DA5C996874BE \
       --subscribe --rpc-url wss://rpc.moderato.tempo.xyz
     ```
 
@@ -233,7 +233,7 @@ Store the network, transaction hash, and transfer log index as a unique event ke
 
 :::::
 
-This example verifies one payment of 10 AlphaUSD to a regular account on Moderato testnet. Replace the expected values with your invoice details and set `PAYMENT_TX_HASH` to the payment transaction hash. It prints an event key for your database to record.
+This example verifies one payment of 10 OUSD to a regular account on Moderato testnet. Replace the expected values with your invoice details and set `PAYMENT_TX_HASH` to the payment transaction hash. It prints an event key for your database to record.
 
 ```ts [verify-payment.ts]
 import {
@@ -246,7 +246,7 @@ import { Abis, createClient } from 'viem/tempo'
 
 const client = createClient({ chain: tempoModerato })
 const expected = {
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37da5c996874be',
   recipient: '0x742d35cc6634c0532925a3b844bc9e7595f0bebb',
   amount: parseUnits('10', 6),
   memo: toHex('invoice-001', { size: 32 }),

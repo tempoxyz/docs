@@ -68,7 +68,7 @@ test('use stablecoin for fees', async ({ page }) => {
   await expectDemoSuccess(page, page.getByRole('link', { name: 'View receipt' }).nth(3))
 
   // Step 7: Send payment using token as fee
-  const payStep = getDemoStep(page, 'Send 100 AlphaUSD and pay fees in FeeTestUSD.')
+  const payStep = getDemoStep(page, 'Send 100 OUSD and pay fees in FeeTestUSD.')
   const payEnterDetails = payStep.getByRole('button', { name: 'Enter details' })
   await expect(payEnterDetails).toBeVisible()
   await payEnterDetails.click()

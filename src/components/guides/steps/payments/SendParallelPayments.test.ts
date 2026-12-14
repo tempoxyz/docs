@@ -22,7 +22,7 @@ const hash = `0x${'ab'.repeat(32)}` as Hash
 const payment = {
   account: '0x0000000000000000000000000000000000000001',
   to: '0x0000000000000000000000000000000000000002',
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37da5c996874be',
   amount: 50_000_000n,
   nonceKey: 1n,
   nonce: 0,
@@ -99,7 +99,7 @@ describe('parallel payment confirmation', () => {
   it.each([
     { to: '0x0000000000000000000000000000000000000003' as `0x${string}` },
     { amount: payment.amount - 1n },
-    { token: '0x20c0000000000000000000000000000000000002' },
+    { token: '0x20c0000000000000000000000000000000000000' },
   ])('requires the expected recipient, amount, and token (case %#)', async (changes) => {
     actions.transfer.mockResolvedValue(hash)
     actions.waitForReceipt.mockResolvedValue(receipt(changes))

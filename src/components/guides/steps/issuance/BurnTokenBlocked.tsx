@@ -8,7 +8,7 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, FAKE_RECIPIENT, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { paymentToken } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function BurnTokenBlocked(props: DemoStepProps) {
@@ -56,7 +56,7 @@ export function BurnTokenBlocked(props: DemoStepProps) {
       amount: parseUnits('100', metadata.decimals),
       from: FAKE_RECIPIENT,
       token: tokenAddress,
-      feeToken: alphaUsd,
+      feeToken: paymentToken,
     })
   }
 
@@ -75,6 +75,7 @@ export function BurnTokenBlocked(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !burnBlocked.isSuccess)}
       completed={burnBlocked.isSuccess}
       actions={

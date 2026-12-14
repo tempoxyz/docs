@@ -145,7 +145,7 @@ export function AccessKeyDemo() {
       to: FAKE_RECIPIENT,
       token,
     })
-    return { hash: receipt.transactionHash, message: 'Paid 2 AlphaUSD. No prompt.', ok: true }
+    return { hash: receipt.transactionHash, message: 'Paid 2 OUSD. No prompt.', ok: true }
   }
 
   async function tryOverspend() {
@@ -199,14 +199,14 @@ export function AccessKeyDemo() {
         >
           <p {...ui.accountDemoNote()}>
             {client
-              ? `${StringFormatter.truncate(client.account.address)} · ${balance ?? '…'} AlphaUSD`
+              ? `${StringFormatter.truncate(client.account.address)} · ${balance ?? '…'} OUSD`
               : (environment ?? 'A device key in this browser is the account’s signer.')}
           </p>
         </Step>
 
         <Step
           number={2}
-          title="Authorize a key: 10 AlphaUSD a day, 1 hour, payments only"
+          title="Authorize a key: 10 OUSD a day, 1 hour, payments only"
           active={Boolean(client && funded)}
           completed={Boolean(results.authorize)}
           actions={
@@ -225,7 +225,7 @@ export function AccessKeyDemo() {
 
         <Step
           number={3}
-          title="Pay 2 AlphaUSD with the key"
+          title="Pay 2 OUSD with the key"
           active={authorized}
           completed={Boolean(results.pay)}
           actions={
@@ -241,14 +241,14 @@ export function AccessKeyDemo() {
           <ResultLine result={results.pay} />
           {authorized && remaining !== null && (
             <p {...ui.accountDemoNoteTight()}>
-              {(Number(remaining) / 1e6).toFixed(2)} AlphaUSD left today
+              {(Number(remaining) / 1e6).toFixed(2)} OUSD left today
             </p>
           )}
         </Step>
 
         <Step
           number={4}
-          title="Try to spend 20 AlphaUSD"
+          title="Try to spend 20 OUSD"
           active={Boolean(results.pay) && authorized}
           completed={Boolean(results.overspend)}
           actions={

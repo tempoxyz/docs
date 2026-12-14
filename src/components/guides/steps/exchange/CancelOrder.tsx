@@ -36,6 +36,7 @@ export function CancelOrder(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !cancelOrder.isSuccess)}
       completed={cancelOrder.isSuccess}
       actions={

@@ -1,7 +1,7 @@
 ---
 title: Quickstart
 seoTitle: Send Your First Tempo Payment | Tempo Docs
-description: Create a test account, fund it with AlphaUSD, and verify a stablecoin payment on Moderato testnet.
+description: Create a test account, fund it with OUSD, and verify a stablecoin payment on Moderato testnet.
 interactive: true
 ogImage: /og/2026-q4/og_2026-q4_developers_get-started-quickstart_title-f5_v02.png
 ---
@@ -17,7 +17,7 @@ Create an account, get test stablecoins, and send your first payment on Moderato
 
 ## Try a payment
 
-Connect Tempo Wallet or create an account when prompted. Add test funds, enter a recipient you control, and send 100 AlphaUSD. The demo links to the transaction receipt when the payment completes.
+Connect Tempo Wallet or create an account when prompted. Add test funds, enter a recipient you control, and send 100 OUSD. The demo links to the transaction receipt when the payment completes.
 
 <Demo.Container name="Your first payment" footerVariant="source" src="tempoxyz/examples/tree/main/examples/payments">
   <Connect stepNumber={1} />
@@ -29,7 +29,7 @@ Connect Tempo Wallet or create an account when prompted. Add test funds, enter a
 
 ## Build the payment
 
-Choose the [CLI, Viem, and Wagmi setup](/docs/guide/payments/send-a-payment/examples#choose-your-tools). It defines the Moderato network, AlphaUSD, signer, and recipient. The [complete first-payment script](/docs/guide/payments/send-a-payment/examples#first-payment-script) runs the Viem path end to end. Wagmi hooks belong inside a React component; call the named handlers from buttons and show their pending and error states.
+Choose the [CLI, Viem, and Wagmi setup](/docs/guide/payments/send-a-payment/examples#choose-your-tools). It defines the Moderato network, OUSD, signer, and recipient. The [complete first-payment script](/docs/guide/payments/send-a-payment/examples#first-payment-script) runs the Viem path end to end. Wagmi hooks belong inside a React component; call the named handlers from buttons and show their pending and error states.
 
 :::::steps
 
@@ -107,19 +107,19 @@ curl --fail-with-body https://rpc.moderato.tempo.xyz \
 
 ### Send a payment
 
-Send one AlphaUSD. Every example uses `1_000_000` base units for this six-decimal token. Viem and Wagmi wait for a receipt. Python builds and signs the same transfer with the [typed SDK](/docs/guide/payments/send-a-payment/examples#python-client).
+Send one OUSD. Every example uses `1_000_000` base units for this six-decimal token. Viem and Wagmi wait for a receipt. Python builds and signs the same transfer with the [typed SDK](/docs/guide/payments/send-a-payment/examples#python-client).
 
 ::::code-group
 
 ```ts [Viem]
 const { receipt } = await client.token.transferSync({
-  token: alphaUsd, to: recipient, amount: 1_000_000n,
+  token: ousd, to: recipient, amount: 1_000_000n,
 })
 ```
 
 ```bash [CLI]
-cast erc20 transfer "$ALPHA_USD" "$TEMPO_RECIPIENT" 1000000 \
-  --tempo.fee-token "$ALPHA_USD" \
+cast erc20 transfer "$OUSD" "$TEMPO_RECIPIENT" 1000000 \
+  --tempo.fee-token "$OUSD" \
   --rpc-url "$TEMPO_RPC_URL" --private-key "$TEMPO_PRIVATE_KEY"
 ```
 
@@ -127,14 +127,14 @@ cast erc20 transfer "$ALPHA_USD" "$TEMPO_RECIPIENT" 1000000 \
 import { Hooks } from 'wagmi/tempo'
 const { mutate: transfer, data, isPending, error } = Hooks.token.useTransferSync()
 const sendPayment = () => transfer({
-  token: alphaUsd, to: recipient, amount: 1_000_000n,
+  token: ousd, to: recipient, amount: 1_000_000n,
 })
 ```
 
 ```python [Python]
 tx = TempoTransaction.create(
     **transaction_options(),
-    calls=(TIP20(alpha_usd).transfer(to=recipient, amount=1_000_000),),
+    calls=(TIP20(ousd).transfer(to=recipient, amount=1_000_000),),
 )
 signed_tx = tx.sign(private_key)
 tx_hash = w3.eth.send_raw_transaction(signed_tx.encode())

@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { Actions } from './zone-sandbox-sdk'
 
 const recipient = '0x1111111111111111111111111111111111111111'
-const token = '0x20c0000000000000000000000000000000000001'
+const token = '0x20c0000000000000000000006a37da5c996874be'
 
 describe('legacy Zone sandbox compatibility', () => {
   test('encodes the deployed four-argument deposit and approves its portal', () => {

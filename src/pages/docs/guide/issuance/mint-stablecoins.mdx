@@ -72,7 +72,7 @@ export function GrantIssuerRole() {
       token: tokenAddress, // [!code hl]
       roles: ['issuer'], // [!code hl]
       to: issuerAddress, // [!code hl]
-      feeToken: '0x20c0000000000000000000000000000000000001', // [!code hl]
+      feeToken: '0x20c0000000000000000000006a37DA5C996874BE', // [!code hl]
     }) // [!code hl]
   } // [!code hl]
 
@@ -143,7 +143,7 @@ export function MintToken() {
       to: recipient as `0x${string}`, // [!code hl]
       token: tokenAddress, // [!code hl]
       memo: memo ? toHex(memo, { size: 32 }) : undefined, // [!code hl]
-      feeToken: '0x20c0000000000000000000000000000000000001', // [!code hl]
+      feeToken: '0x20c0000000000000000000006a37DA5C996874BE', // [!code hl]
     }) // [!code hl]
   } // [!code hl]
 
@@ -299,7 +299,7 @@ export function BurnToken() {
       amount: parseUnits('100', metadata.decimals), // [!code hl]
       token: tokenAddress, // [!code hl]
       memo: memo ? toHex(memo, { size: 32 }) : undefined, // [!code hl]
-      feeToken: '0x20c0000000000000000000000000000000000001', // [!code hl]
+      feeToken: '0x20c0000000000000000000006a37DA5C996874BE', // [!code hl]
     }) // [!code hl]
   } // [!code hl]
 
