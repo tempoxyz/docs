@@ -35,7 +35,7 @@ Fixed conversion rates avoid price movement caused by trade size. Rebalancing is
 The Fee AMM implements two distinct swap mechanisms:
 
 1. **Fee Swaps**: Fixed-rate swaps at a price of `0.9970` (validator token per user token) from `userToken` to `validatorToken`
-2. **Rebalancing Swaps**: Fixed-rate swaps at a price of `1.0015` (user token per validator token) from `validatorToken` to `userToken`
+2. **Rebalancing Swaps**: Exact-output swaps from `validatorToken` to `userToken`. Swappers pay `floor(amountOut * 9985 / 10000) + 1` validator-token base units.
 
 ### Core Components
 
@@ -90,7 +90,7 @@ function rebalanceSwap(
 ) external returns (uint256 amountIn)
 ```
 
-Executes rebalancing swaps from `validatorToken` to `userToken` at fixed rate of 1.0015 (user token per validator token). Can be executed by anyone. Calculates `amountIn = floor(amountOut * N / SCALE) + 1` (adds one base unit even when the division is exact). Updates reserves immediately. Emits `RebalanceSwap` event.
+Executes exact-output rebalancing swaps from `validatorToken` to `userToken`. Can be executed by anyone. Calculates `amountIn = floor(amountOut * N / SCALE) + 1` (adds one base unit even when the division is exact). A zero `amountOut` reverts with `InvalidAmount`. Arithmetic overflow reverts. If the calculation succeeds, both amounts MUST fit in `uint128`; otherwise the swap reverts with `InvalidAmount`. Updates reserves immediately. Emits `RebalanceSwap` event.
 
 ```solidity
 function mint(
@@ -185,7 +185,7 @@ Returns the amount of accumulated fees for a validator and specific token. Distr
 - **Routing**: If the direct `userToken → validatorToken` pool has insufficient liquidity, the Fee AMM tries one two-hop route through `userToken.quoteToken()`. Both hops must have sufficient liquidity. The validator receives `floor(floor(actualSpending × 9970 / 10000) × 9970 / 10000)` on the two-hop path.
 
 #### Rebalancing Swaps
-- **Rate**: Fixed at n=0.9985 (swapper receives 1 of the user token for every 0.9985 that they put in of the validator's preferred token)
+- **Pricing**: `N / SCALE = 0.9985` validator token per user token before integer rounding and the extra base unit
 - **Direction**: Validator token to user token
 - **Purpose**: Refill reserves of validator token in the pool
 - **Settlement**: Immediate
