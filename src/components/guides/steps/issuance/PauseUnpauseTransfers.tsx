@@ -74,6 +74,7 @@ export function PauseUnpauseTransfers(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !pause.isSuccess && !unpause.isSuccess)}
       completed={pause.isSuccess || unpause.isSuccess}
       actions={

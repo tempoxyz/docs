@@ -363,12 +363,12 @@ export namespace Container {
 }
 
 const mainnetGuideMessage =
-  'This demo runs on testnet. Switch your Tempo ID connection back to testnet to continue.'
+  'This step sends on testnet. Switch your wallet connection back to testnet to continue.'
 
 /**
  * The guides' config lists testnet first, and pages that move real funds list Tempo Mainnet first.
- * Tempo ID can switch a guide's connection to Tempo Mainnet, where OUSD and pathUSD hold real value,
- * so a guide step stays inactive there.
+ * A guide's connection can switch to Tempo Mainnet, where OUSD and pathUSD hold real value, so a
+ * `testnetOnly` step, one that signs with the connection, stays inactive there.
  */
 function useOnMainnetInTestnetGuide() {
   const config = useConfig()
@@ -384,10 +384,12 @@ export function Step(
     error?: BaseError | Error | null | undefined
     number: number
     title: React.ReactNode
+    /** The step signs testnet transactions with the wagmi connection. */
+    testnetOnly?: boolean | undefined
   }>,
 ) {
-  const { actions, children, completed, number, title } = props
-  const onMainnet = useOnMainnetInTestnetGuide()
+  const { actions, children, completed, number, testnetOnly = false, title } = props
+  const onMainnet = useOnMainnetInTestnetGuide() && testnetOnly
   const active = props.active && !onMainnet
   const errorMessage = onMainnet
     ? mainnetGuideMessage
@@ -412,7 +414,7 @@ export function Step(
           {actions}
         </div>
       </header>
-      {children}
+      {onMainnet ? <div inert>{children}</div> : children}
       {errorMessage && (
         <>
           <div {...ui.stepLayout7()} />

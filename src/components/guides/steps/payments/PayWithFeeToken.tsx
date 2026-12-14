@@ -108,6 +108,7 @@ export function PayWithFeeToken(props: DemoStepProps & { feeToken?: Address }) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !sendPayment.isSuccess)}
       completed={sendPayment.isSuccess}
       actions={

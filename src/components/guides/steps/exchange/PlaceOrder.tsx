@@ -63,6 +63,7 @@ export function PlaceOrder(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !sendTransaction.isSuccess)}
       completed={sendTransaction.isSuccess || !!orderId}
       actions={

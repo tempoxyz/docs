@@ -68,6 +68,7 @@ export function BurnToken(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={Boolean(canBurn && (last ? true : !burn.isSuccess))}
       completed={burn.isSuccess}
       actions={

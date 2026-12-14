@@ -64,6 +64,7 @@ export function CreateToken(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active}
       completed={create.isSuccess}
       number={stepNumber}

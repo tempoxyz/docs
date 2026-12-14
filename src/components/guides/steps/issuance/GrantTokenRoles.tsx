@@ -70,6 +70,7 @@ export function GrantTokenRoles(
 
   return (
     <Step
+      testnetOnly
       active={!!tokenAddress && !hasAllRoles && (last ? true : !grant.isSuccess)}
       completed={grant.isSuccess || hasAllRoles}
       actions={

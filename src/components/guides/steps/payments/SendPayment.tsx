@@ -64,6 +64,7 @@ export function SendPayment(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={
         Boolean(address && balance && balance.amount > 0n) && (last ? true : !sendPayment.isSuccess)
       }

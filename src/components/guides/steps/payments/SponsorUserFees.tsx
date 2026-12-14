@@ -56,6 +56,7 @@ export function SendRelayerSponsoredPayment(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !sendPayment.isSuccess)}
       completed={sendPayment.isSuccess}
       actions={

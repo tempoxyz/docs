@@ -51,6 +51,7 @@ export function MakeSwaps({ stepNumber, last = false }: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !completed)}
       completed={completed}
       number={stepNumber}

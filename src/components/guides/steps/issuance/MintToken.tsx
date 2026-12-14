@@ -68,6 +68,7 @@ export function MintToken(props: DemoStepProps & { recipient?: Address }) {
 
   return (
     <Step
+      testnetOnly
       active={Boolean(
         !!tokenAddress && !!hasRole && !hasSufficientBalance && (last ? true : !mint.isSuccess),
       )}

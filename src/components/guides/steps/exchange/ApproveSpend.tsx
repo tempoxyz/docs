@@ -30,6 +30,7 @@ export function ApproveSpend(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !approve.isSuccess)}
       completed={approve.isSuccess}
       actions={

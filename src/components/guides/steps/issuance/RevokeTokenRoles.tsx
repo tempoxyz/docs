@@ -70,6 +70,7 @@ export function RevokeTokenRoles(
 
   return (
     <Step
+      testnetOnly
       active={!!tokenAddress && hasAnyRole && (last ? true : !revoke.isSuccess)}
       completed={revoke.isSuccess}
       actions={

@@ -52,6 +52,7 @@ export function LinkTokenPolicy(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={!!tokenAddress && !!policyId && !isComplete}
       completed={isComplete}
       actions={

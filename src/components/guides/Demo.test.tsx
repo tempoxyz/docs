@@ -122,16 +122,24 @@ test('Step reports errors through the alert role that live E2E tests detect', ()
   expect(html).toMatch(/<div role="alert"[^>]*>Request exceeds defined limit\.<\/div><\/div>$/)
 })
 
-test('Step stays inactive when a testnet guide connection is on Tempo Mainnet', () => {
+test('a testnetOnly Step stays inactive when a testnet guide connection is on Tempo Mainnet', () => {
   state.chainId = tempo.id
   try {
     const html = renderToStaticMarkup(
-      <Step active completed={false} number={3} title="Send 100 OUSD to a recipient." />,
+      <Step active completed={false} number={3} testnetOnly title="Send 100 OUSD to a recipient.">
+        <button type="button">Send</button>
+      </Step>,
     )
 
     expect(html).toContain('data-active="false"')
-    expect(html).toContain('inert=""')
-    expect(html).toContain('This demo runs on testnet.')
+    expect(html).toMatch(/<div inert="">\s*<button type="button">Send<\/button><\/div>/)
+    expect(html).toContain('This step sends on testnet.')
+
+    const readOnly = renderToStaticMarkup(
+      <Step active completed={false} number={1} title="Read a vault." />,
+    )
+    expect(readOnly).toContain('data-active="true"')
+    expect(readOnly).not.toContain('inert')
   } finally {
     state.chainId = undefined
   }

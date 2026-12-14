@@ -174,6 +174,7 @@ export function SetFeeToken(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active}
       completed={completed}
       actions={actions}

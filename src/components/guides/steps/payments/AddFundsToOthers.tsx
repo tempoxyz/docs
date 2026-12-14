@@ -117,6 +117,7 @@ export function AddFundsToOthers(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active}
       completed={fundAccount.isSuccess}
       actions={actions}

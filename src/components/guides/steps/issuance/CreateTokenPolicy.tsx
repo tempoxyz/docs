@@ -50,6 +50,7 @@ export function CreateTokenPolicy(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active}
       completed={isComplete}
       actions={

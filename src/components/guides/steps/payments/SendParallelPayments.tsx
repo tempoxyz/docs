@@ -210,6 +210,7 @@ export function SendParallelPayments(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={
         Boolean(address && balance && balance.amount >= parseUnits('100', 6)) &&
         (last ? true : !bothSucceeded)

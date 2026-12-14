@@ -75,6 +75,7 @@ export function BurnTokenBlocked(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !burnBlocked.isSuccess)}
       completed={burnBlocked.isSuccess}
       actions={

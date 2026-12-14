@@ -111,6 +111,7 @@ export function MintFeeAmmLiquidity(props: DemoStepProps & { waitForBalance?: bo
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !allMinted)}
       completed={allMinted}
       actions={

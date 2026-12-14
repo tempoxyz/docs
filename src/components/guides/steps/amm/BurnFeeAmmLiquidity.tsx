@@ -57,6 +57,7 @@ export function BurnFeeAmmLiquidity(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !burnLiquidity.isSuccess)}
       completed={burnLiquidity.isSuccess}
       actions={

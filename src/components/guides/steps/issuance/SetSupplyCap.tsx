@@ -55,6 +55,7 @@ export function SetSupplyCap(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !setSupplyCap.isSuccess)}
       completed={setSupplyCap.isSuccess || hasSupplyCap}
       actions={
