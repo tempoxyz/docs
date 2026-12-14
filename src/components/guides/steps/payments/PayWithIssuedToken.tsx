@@ -7,12 +7,13 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, FAKE_RECIPIENT, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { ousd } from '../../tokens'
+import { paymentToken, paymentTokenSymbol } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './PayWithIssuedToken.recipes'
 
-// The Mint Fee AMM liquidity step adds OUSD validator liquidity for the new token.
-const validatorToken = ousd
+// The Mint Fee AMM liquidity step adds payment-token validator liquidity for the new token:
+// OUSD on testnet, pathUSD on devnet and localnet.
+const validatorToken = paymentToken
 
 export function PayWithIssuedToken(props: DemoStepProps) {
   const { stepNumber, last = false } = props
@@ -23,10 +24,10 @@ export function PayWithIssuedToken(props: DemoStepProps) {
   const { getData } = useDemoContext()
   const feeToken = getData('tokenAddress')
 
-  // Balance for the payment token (OUSD)
-  const { data: ousdBalance, refetch: ousdBalanceRefetch } = Hooks.token.useGetBalance({
+  // Balance for the payment token: OUSD on testnet, pathUSD on devnet and localnet
+  const { data: paymentBalance, refetch: paymentBalanceRefetch } = Hooks.token.useGetBalance({
     account: address,
-    token: ousd,
+    token: paymentToken,
   })
 
   // Balance for the fee token (dynamic based on selection)
@@ -49,7 +50,7 @@ export function PayWithIssuedToken(props: DemoStepProps) {
   const sendPayment = Hooks.token.useTransferSync({
     mutation: {
       onSettled() {
-        ousdBalanceRefetch()
+        paymentBalanceRefetch()
         feeTokenBalanceRefetch()
       },
     },
@@ -69,7 +70,7 @@ export function PayWithIssuedToken(props: DemoStepProps) {
     sendPayment.mutate({
       amount: parseUnits('100', 6),
       to: recipient as `0x${string}`,
-      token: ousd,
+      token: paymentToken,
       memo: memo ? toHex(memo, { size: 32 }) : undefined,
       feeToken,
     })
@@ -78,14 +79,14 @@ export function PayWithIssuedToken(props: DemoStepProps) {
   const active = React.useMemo(() => {
     return Boolean(
       address &&
-        ousdBalance &&
-        ousdBalance.amount > 0n &&
+        paymentBalance &&
+        paymentBalance.amount > 0n &&
         feeTokenBalance &&
         feeTokenBalance.amount > 0n &&
         pool &&
         pool.reserveValidatorToken > 0n,
     )
-  }, [address, ousdBalance, feeTokenBalance, pool])
+  }, [address, paymentBalance, feeTokenBalance, pool])
 
   return (
     <Step
@@ -114,7 +115,7 @@ export function PayWithIssuedToken(props: DemoStepProps) {
         )
       }
       number={stepNumber}
-      title={`Send 100 OUSD and pay fees in ${feeTokenMetadata ? feeTokenMetadata.name : 'your token'}.`}
+      title={`Send 100 ${paymentTokenSymbol} and pay fees in ${feeTokenMetadata ? feeTokenMetadata.name : 'your token'}.`}
     >
       {expanded && (
         <div {...form.stepBody()}>
@@ -123,9 +124,9 @@ export function PayWithIssuedToken(props: DemoStepProps) {
             <div {...ui.payWithIssuedTokenLayout3()}>
               <div {...ui.payWithIssuedTokenLayout4()}>
                 <div {...ui.payWithIssuedTokenLayout5()}>
-                  <span {...ui.payWithIssuedTokenText()}>Payment Token: OUSD</span>
+                  <span {...ui.payWithIssuedTokenText()}>Payment Token: {paymentTokenSymbol}</span>
                   <span {...ui.payWithIssuedTokenText2()}>
-                    balance: {ousdBalance?.formatted ?? '0'}
+                    balance: {paymentBalance?.formatted ?? '0'}
                   </span>
                 </div>
                 <div {...ui.payWithIssuedTokenLayout5()}>
