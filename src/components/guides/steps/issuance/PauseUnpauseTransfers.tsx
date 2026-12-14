@@ -5,7 +5,7 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { ousd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function PauseUnpauseTransfers(props: DemoStepProps) {
@@ -62,9 +62,9 @@ export function PauseUnpauseTransfers(props: DemoStepProps) {
     if (!tokenAddress) return
 
     if (paused) {
-      unpause.mutate({ token: tokenAddress, feeToken: alphaUsd })
+      unpause.mutate({ token: tokenAddress, feeToken: ousd })
     } else {
-      pause.mutate({ token: tokenAddress, feeToken: alphaUsd })
+      pause.mutate({ token: tokenAddress, feeToken: ousd })
     }
   }
 

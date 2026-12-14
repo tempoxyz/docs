@@ -40,15 +40,15 @@ Replace `0xYOUR_TEST_ACCOUNT_ADDRESS` with the deployer's address. Use a root ke
 
 ### Deploy on testnet
 
-The constructor takes the AlphaUSD address used in the testnet example. `--interactive` prompts for the deployer's key.
+The constructor takes the OUSD address used in the testnet example. `--interactive` prompts for the deployer's key.
 
 ```bash [CLI]
 forge create src/Mail.sol:Mail \
   --rpc-url "$TEMPO_RPC_URL" \
-  --tempo.fee-token 0x20c0000000000000000000000000000000000001 \
+  --tempo.fee-token 0x20c0000000000000000000006a37DA5C996874BE \
   --interactive \
   --broadcast \
-  --constructor-args 0x20c0000000000000000000000000000000000001
+  --constructor-args 0x20c0000000000000000000006a37DA5C996874BE
 ```
 
 Save the deployed contract address and transaction hash from the command output.

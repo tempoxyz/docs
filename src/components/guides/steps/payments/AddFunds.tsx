@@ -10,7 +10,7 @@ import { useBlockNumber, useClient, useConnection } from 'wagmi'
 import { Hooks } from 'wagmi/tempo'
 import { Button, Login, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { ousd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function AddFunds(props: DemoStepProps) {
@@ -19,7 +19,7 @@ export function AddFunds(props: DemoStepProps) {
   const queryClient = useQueryClient()
   const { data: balance, refetch: balanceRefetch } = Hooks.token.useGetBalance({
     account: address,
-    token: alphaUsd,
+    token: ousd,
   })
   const { data: blockNumber } = useBlockNumber({
     query: {
@@ -45,7 +45,7 @@ export function AddFunds(props: DemoStepProps) {
           account: mnemonicToAccount('test test test test test test test test test test test junk'),
           amount: parseUnits('10000', 6),
           to: address,
-          token: alphaUsd,
+          token: ousd,
         })
       }
       await new Promise((resolve) => setTimeout(resolve, 400))

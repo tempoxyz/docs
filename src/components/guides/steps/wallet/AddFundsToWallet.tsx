@@ -11,7 +11,7 @@ import { Hooks } from 'wagmi/tempo'
 import { isFundableWalletConnector } from '../../../lib/wallets'
 import { Button, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { ousd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function AddFundsToWallet(props: DemoStepProps) {
@@ -24,7 +24,7 @@ export function AddFundsToWallet(props: DemoStepProps) {
 
   const { data: balance, refetch: balanceRefetch } = Hooks.token.useGetBalance({
     account: address,
-    token: alphaUsd,
+    token: ousd,
     query: {
       enabled: hasNonWebAuthnWallet,
     },
@@ -53,7 +53,7 @@ export function AddFundsToWallet(props: DemoStepProps) {
           account: mnemonicToAccount('test test test test test test test test test test test junk'),
           amount: parseUnits('10000', 6),
           to: address,
-          token: alphaUsd,
+          token: ousd,
         })
       }
       await new Promise((resolve) => setTimeout(resolve, 400))

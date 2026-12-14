@@ -10,7 +10,7 @@ import LucideCircle from '~icons/lucide/circle'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd, pathUsd } from '../../tokens'
+import { ousd, pathUsd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './MintFeeAmmLiquidity.recipes'
 
@@ -31,9 +31,9 @@ export function MintFeeAmmLiquidity(props: DemoStepProps & { waitForBalance?: bo
   })
 
   const [pathUsdMinted, setPathUsdMinted] = React.useState(false)
-  const [alphaUsdMinted, setAlphaUsdMinted] = React.useState(false)
+  const [ousdMinted, setOusdMinted] = React.useState(false)
   const [pathUsdTxHash, setPathUsdTxHash] = React.useState<string>()
-  const [alphaUsdTxHash, setAlphaUsdTxHash] = React.useState<string>()
+  const [ousdTxHash, setOusdTxHash] = React.useState<string>()
 
   const mintFeeLiquidity = Hooks.amm.useMintSync({
     mutation: {
@@ -48,9 +48,9 @@ export function MintFeeAmmLiquidity(props: DemoStepProps & { waitForBalance?: bo
     onDisconnect() {
       mintFeeLiquidity.reset()
       setPathUsdMinted(false)
-      setAlphaUsdMinted(false)
+      setOusdMinted(false)
       setPathUsdTxHash(undefined)
-      setAlphaUsdTxHash(undefined)
+      setOusdTxHash(undefined)
     },
   })
 
@@ -65,7 +65,7 @@ export function MintFeeAmmLiquidity(props: DemoStepProps & { waitForBalance?: bo
             validatorTokenAddress: pathUsd,
             validatorTokenAmount: parseUnits('100', 6),
             to: address,
-            feeToken: alphaUsd,
+            feeToken: ousd,
           },
           {
             onSuccess(data) {
@@ -81,32 +81,32 @@ export function MintFeeAmmLiquidity(props: DemoStepProps & { waitForBalance?: bo
       })
     }
 
-    if (!alphaUsdMinted) {
+    if (!ousdMinted) {
       mintFeeLiquidity.mutate(
         {
           userTokenAddress: tokenAddress,
-          validatorTokenAddress: alphaUsd,
+          validatorTokenAddress: ousd,
           validatorTokenAmount: parseUnits('100', 6),
           to: address,
-          feeToken: alphaUsd,
+          feeToken: ousd,
         },
         {
           onSuccess(data) {
-            setAlphaUsdMinted(true)
-            setAlphaUsdTxHash(data.receipt.transactionHash)
+            setOusdMinted(true)
+            setOusdTxHash(data.receipt.transactionHash)
           },
         },
       )
     }
-  }, [address, tokenAddress, pathUsdMinted, alphaUsdMinted, mintFeeLiquidity])
+  }, [address, tokenAddress, pathUsdMinted, ousdMinted, mintFeeLiquidity])
 
   const active = React.useMemo(() => {
     const balanceCheck = waitForBalance ? Boolean(tokenBalance && tokenBalance.amount > 0n) : true
     return Boolean(address && tokenAddress && balanceCheck)
   }, [address, tokenAddress, tokenBalance, waitForBalance])
 
-  const allMinted = pathUsdMinted && alphaUsdMinted
-  const someMinted = pathUsdMinted || alphaUsdMinted
+  const allMinted = pathUsdMinted && ousdMinted
+  const someMinted = pathUsdMinted || ousdMinted
 
   return (
     <Step
@@ -151,15 +151,15 @@ export function MintFeeAmmLiquidity(props: DemoStepProps & { waitForBalance?: bo
                 )}
               </div>
               <div {...ui.mintFeeAmmLiquidityLayout4()}>
-                {alphaUsdMinted ? (
+                {ousdMinted ? (
                   <LucideCheck className={ui.lucideCheck().className} />
                 ) : (
                   <LucideCircle className={ui.lucideCircle().className} />
                 )}
-                <span {...ui.mintFeeAmmLiquidityText()}>AlphaUSD</span>
-                {alphaUsdTxHash && (
+                <span {...ui.mintFeeAmmLiquidityText()}>OUSD</span>
+                {ousdTxHash && (
                   <span {...ui.mintFeeAmmLiquidityText2()}>
-                    <ExplorerLink hash={alphaUsdTxHash} />
+                    <ExplorerLink hash={ousdTxHash} />
                   </span>
                 )}
               </div>

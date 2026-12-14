@@ -93,11 +93,11 @@ export function QueryOrder(props: DemoStepProps) {
               <div {...ui.queryOrderLayout4()}>
                 <div>
                   <div {...ui.queryOrderLayout5()}>Original Amount</div>
-                  <div {...ui.queryOrderLayout7()}>{formatUnits(order.amount, 6)} AlphaUSD</div>
+                  <div {...ui.queryOrderLayout7()}>{formatUnits(order.amount, 6)} OUSD</div>
                 </div>
                 <div>
                   <div {...ui.queryOrderLayout5()}>Remaining</div>
-                  <div {...ui.queryOrderLayout7()}>{formatUnits(order.remaining, 6)} AlphaUSD</div>
+                  <div {...ui.queryOrderLayout7()}>{formatUnits(order.remaining, 6)} OUSD</div>
                 </div>
               </div>
 

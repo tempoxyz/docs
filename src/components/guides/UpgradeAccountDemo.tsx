@@ -182,7 +182,7 @@ export function UpgradeAccountDemo() {
     })
     return {
       hash: await pay(account),
-      message: 'Paid 1 AlphaUSD, approved by both signers.',
+      message: 'Paid 1 OUSD, approved by both signers.',
       ok: true,
     }
   }
@@ -241,12 +241,12 @@ export function UpgradeAccountDemo() {
               </Button>
             }
           >
-            {balance !== null && <p {...ui.accountDemoNote()}>{balance} AlphaUSD</p>}
+            {balance !== null && <p {...ui.accountDemoNote()}>{balance} OUSD</p>}
           </Step>
 
           <Step
             number={3}
-            title="Pay 1 AlphaUSD with the private key"
+            title="Pay 1 OUSD with the private key"
             active={funded}
             completed={Boolean(results.pay)}
             actions={

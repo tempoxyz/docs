@@ -22,11 +22,11 @@ user's preferred fee token and the validator's preferred token.
     // @noErrors
     import { client } from './viem.config'
 
-    const alphaUsd = '0x20c0000000000000000000000000000000000001'
+    const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
 
     const receipt = await client.sendTransactionSync({
       data: '0xdeadbeef',
-      feeToken: alphaUsd, // [!code hl]
+      feeToken: ousd, // [!code hl]
       to: '0xcafebabecafebabecafebabecafebabecafebabe',
     })
     ```
@@ -49,11 +49,11 @@ user's preferred fee token and the validator's preferred token.
 
     const { sendTransactionSync } = useSendTransactionSync()
 
-    const alphaUsd = '0x20c0000000000000000000000000000000000001'
+    const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
 
     sendTransactionSync({
       data: '0xdeadbeef',
-      feeToken: alphaUsd, // [!code hl]
+      feeToken: ousd, // [!code hl]
       to: '0xcafebabecafebabecafebabecafebabecafebabe',
     })
     ```
@@ -82,12 +82,12 @@ user's preferred fee token and the validator's preferred token.
     async fn main() -> Result<(), Box<dyn std::error::Error>> {
         let provider = provider::get_provider().await?;
 
-        let alpha_usd = address!("0x20c0000000000000000000000000000000000001");
+        let ousd = address!("0x20c0000000000000000000006a37DA5C996874BE");
 
         let pending = provider
             .send_transaction(
                 TempoTransactionRequest::default()
-                    .with_fee_token(alpha_usd) // [!code hl]
+                    .with_fee_token(ousd) // [!code hl]
                     .with_to(address!("0xcafebabecafebabecafebabecafebabecafebabe"))
                     .with_input(bytes!("deadbeef")),
             )
@@ -113,7 +113,7 @@ user's preferred fee token and the validator's preferred token.
     from pytempo import Call, TempoTransaction
     from provider import w3, account
 
-    alpha_usd = "0x20c0000000000000000000000000000000000001"
+    ousd = "0x20c0000000000000000000006a37DA5C996874BE"
 
     tx = TempoTransaction.create(
         chain_id=w3.eth.chain_id,
@@ -121,7 +121,7 @@ user's preferred fee token and the validator's preferred token.
         max_fee_per_gas=w3.eth.gas_price * 2,
         max_priority_fee_per_gas=w3.eth.gas_price,
         nonce=w3.eth.get_transaction_count(account.address),
-        fee_token=alpha_usd, # [!code hl]
+        fee_token=ousd, # [!code hl]
         calls=(
             Call.create(
                 to="0xcafebabecafebabecafebabecafebabecafebabe",
@@ -167,6 +167,7 @@ user's preferred fee token and the validator's preferred token.
     	sgn, _ := signer.NewSigner("0x...")
     	c := newClient()
     	ctx := context.Background()
+    	ousd := common.HexToAddress("0x20c0000000000000000000006a37DA5C996874BE")
 
     	nonce, _ := c.GetTransactionCount(ctx, sgn.Address().Hex())
 
@@ -175,7 +176,7 @@ user's preferred fee token and the validator's preferred token.
     		SetGas(300_000).
     		SetMaxFeePerGas(big.NewInt(25_000_000_000)).
     		SetMaxPriorityFeePerGas(big.NewInt(1_000_000_000)).
-    		SetFeeToken(transaction.AlphaUSDAddress). // [!code hl]
+    		SetFeeToken(ousd). // [!code hl]
     		AddCall(
     			common.HexToAddress("0xcafebabecafebabecafebabecafebabecafebabe"),
     			big.NewInt(0),
@@ -206,7 +207,7 @@ user's preferred fee token and the validator's preferred token.
       --data 0xdeadbeef \
       --rpc-url $TEMPO_RPC_URL \
       --private-key $PRIVATE_KEY \
-      --tempo.fee-token 0x20c0000000000000000000000000000000000001 # [!code hl]
+      --tempo.fee-token 0x20c0000000000000000000006a37DA5C996874BE # [!code hl]
     ```
 
   </Tab>
@@ -423,6 +424,7 @@ over the transaction with a special "fee payer envelope" to commit to paying fee
     	sponsorSgn, _ := signer.NewSigner("0x...")
     	c := newClient()
     	ctx := context.Background()
+    	ousd := common.HexToAddress("0x20c0000000000000000000006a37DA5C996874BE")
 
     	nonce, _ := c.GetTransactionCount(ctx, senderSgn.Address().Hex())
 
@@ -443,7 +445,7 @@ over the transaction with a special "fee payer envelope" to commit to paying fee
     	_ = transaction.SignTransaction(tx, senderSgn)
 
     	// Fee payer co-signs the transaction // [!code hl]
-    	tx.FeeToken = transaction.AlphaUSDAddress // [!code hl]
+    	tx.FeeToken = ousd // [!code hl]
     	tx.AwaitingFeePayer = false // [!code hl]
     	_ = transaction.AddFeePayerSignature(tx, sponsorSgn) // [!code hl]
 
@@ -858,7 +860,7 @@ transactions thereafter can be signed by the access key.
     import { client } from './viem.config'
 
     const account = Account.fromSecp256k1('0x...')
-    const alphaUsd = '0x20c0000000000000000000000000000000000001'
+    const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
     const treasury = '0xcafebabecafebabecafebabecafebabecafebabe'
 
     const accessKey = Account.fromP256(P256.randomPrivateKey(), {
@@ -870,14 +872,14 @@ transactions thereafter can be signed by the access key.
       expiry: Math.floor(Date.now() / 1000) + 3600,
       limits: [
         {
-          token: alphaUsd,
+          token: ousd,
           limit: parseUnits('1000', 6),
           period: 60 * 60 * 24 * 30,
         },
       ],
       scopes: [
         {
-          address: alphaUsd,
+          address: ousd,
           selector: 'transfer(address,uint256)',
           recipients: [treasury],
         },
@@ -889,7 +891,7 @@ transactions thereafter can be signed by the access key.
       account: accessKey, // [!code hl]
       data: '0xa9059cbb000000000000000000000000cafebabecafebabecafebabecafebabecafebabe00000000000000000000000000000000000000000000000000000000000f4240',
       keyAuthorization, // [!code hl]
-      to: alphaUsd,
+      to: ousd,
     })
     ```
 
@@ -916,7 +918,7 @@ transactions thereafter can be signed by the access key.
         if (!connectorClient) return
 
         const client = connectorClient.extend(tempoActions())
-        const alphaUsd = '0x20c0000000000000000000000000000000000001'
+        const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
         const accessKey = Account.fromP256(P256.randomPrivateKey(), {
           access: connectorClient.account,
         })
@@ -926,14 +928,14 @@ transactions thereafter can be signed by the access key.
           expiry: Expiry.hours(1),
           limits: [
             {
-              token: alphaUsd,
+              token: ousd,
               limit: parseUnits('1000', 6),
               period: Period.months(1),
             },
           ],
           scopes: [
             {
-              address: alphaUsd,
+              address: ousd,
               selector: 'transfer(address,uint256)',
             },
           ],
@@ -974,7 +976,7 @@ transactions thereafter can be signed by the access key.
 
         let root: PrivateKeySigner = std::env::var("PRIVATE_KEY")?.parse()?;
         let access_key = PrivateKeySigner::random();
-        let alpha_usd = address!("0x20c0000000000000000000000000000000000001");
+        let ousd = address!("0x20c0000000000000000000006a37DA5C996874BE");
         let treasury = address!("0xcafebabecafebabecafebabecafebabecafebabe");
 
         let authorization = KeyAuthorization::unrestricted( // [!code hl]
@@ -984,12 +986,12 @@ transactions thereafter can be signed by the access key.
         ) // [!code hl]
         .with_expiry(1_893_456_000) // [!code hl]
         .with_limits(vec![TokenLimit { // [!code hl]
-            token: alpha_usd, // [!code hl]
+            token: ousd, // [!code hl]
             limit: U256::from(1_000_000u64), // [!code hl]
             period: 86_400, // [!code hl]
         }]) // [!code hl]
         .with_allowed_calls(vec![CallScope { // [!code hl]
-            target: alpha_usd, // [!code hl]
+            target: ousd, // [!code hl]
             selector_rules: vec![SelectorRule { // [!code hl]
                 selector: [0xa9, 0x05, 0x9c, 0xbb], // transfer(address,uint256) // [!code hl]
                 recipients: vec![treasury], // [!code hl]
@@ -1005,7 +1007,7 @@ transactions thereafter can be signed by the access key.
                     key_authorization: Some(key_authorization), // [!code hl]
                     ..Default::default()
                 }
-                .with_to(alpha_usd)
+                .with_to(ousd)
                 .with_input(bytes!("a9059cbb000000000000000000000000cafebabecafebabecafebabecafebabecafebabe00000000000000000000000000000000000000000000000000000000000f4240")),
             )
             .await?
@@ -1013,7 +1015,7 @@ transactions thereafter can be signed by the access key.
             .await?;
 
         let tx = TempoTransactionRequest::default()
-            .with_to(alpha_usd)
+            .with_to(ousd)
             .with_input(bytes!("a9059cbb000000000000000000000000cafebabecafebabecafebabecafebabecafebabe00000000000000000000000000000000000000000000000000000000000f4240"));
 
         let filled = provider.fill(tx).await?;
@@ -1061,7 +1063,7 @@ transactions thereafter can be signed by the access key.
     from provider import w3, account
 
     access_key = EthAccount.create()
-    alpha_usd = "0x20c0000000000000000000000000000000000001"
+    ousd = "0x20c0000000000000000000006a37DA5C996874BE"
     treasury = "0xcafebabecafebabecafebabecafebabecafebabe"
     auth_nonce = w3.eth.get_transaction_count(account.address)
 
@@ -1070,8 +1072,8 @@ transactions thereafter can be signed by the access key.
         signature_type=SignatureType.SECP256K1, # [!code hl]
         restrictions=KeyRestrictions( # [!code hl]
             expiry=int(time.time()) + 3600, # [!code hl]
-            limits=[TokenLimit(token=alpha_usd, limit=1_000_000, period=86_400)], # [!code hl]
-            allowed_calls=[CallScope.transfer(target=alpha_usd, recipients=[treasury])], # [!code hl]
+            limits=[TokenLimit(token=ousd, limit=1_000_000, period=86_400)], # [!code hl]
+            allowed_calls=[CallScope.transfer(target=ousd, recipients=[treasury])], # [!code hl]
         ), # [!code hl]
     ) # [!code hl]
 
@@ -1095,7 +1097,7 @@ transactions thereafter can be signed by the access key.
         nonce=auth_nonce + 1,
         calls=(
             Call.create(
-                to=alpha_usd,
+                to=ousd,
                 data="0xa9059cbb000000000000000000000000cafebabecafebabecafebabecafebabecafebabe00000000000000000000000000000000000000000000000000000000000f4240",
             ),
         ),
@@ -1147,18 +1149,18 @@ transactions thereafter can be signed by the access key.
 
     	chainID := big.NewInt(transaction.ChainIdMainnet)
     	gasPrice := big.NewInt(25_000_000_000)
-    	alphaUSD := common.HexToAddress("0x20c0000000000000000000000000000000000001")
+    	ousd := common.HexToAddress("0x20c0000000000000000000006a37DA5C996874BE")
     	treasury := common.HexToAddress("0xcafebabecafebabecafebabecafebabecafebabe")
 
     	// Authorize the access key with T3 restrictions. // [!code hl]
     	restrictions := keychain.NewKeyRestrictions(uint64(time.Now().Add(1 * time.Hour).Unix())). // [!code hl]
 		WithLimits([]keychain.TokenLimit{{ // [!code hl]
-			Token: alphaUSD, // [!code hl]
+			Token: ousd, // [!code hl]
 			Amount: big.NewInt(1_000_000), // [!code hl]
 			Period: 86_400, // [!code hl]
 		}}). // [!code hl]
     		WithAllowedCalls([]keychain.CallScope{ // [!code hl]
-			keychain.NewCallScopeBuilder(alphaUSD).Transfer([]common.Address{treasury}).Build(), // [!code hl]
+			keychain.NewCallScopeBuilder(ousd).Transfer([]common.Address{treasury}).Build(), // [!code hl]
     		}) // [!code hl]
 	authorizeCall, _ := keychain.AuthorizeKey( // [!code hl]
 		accessKey.Address(), // [!code hl]
@@ -1188,7 +1190,7 @@ transactions thereafter can be signed by the access key.
     		SetMaxFeePerGas(gasPrice). // [!code hl]
     		SetMaxPriorityFeePerGas(gasPrice). // [!code hl]
     		AddCall( // [!code hl]
-			alphaUSD, // [!code hl]
+			ousd, // [!code hl]
 			big.NewInt(0), // [!code hl]
 			common.Hex2Bytes("a9059cbb000000000000000000000000cafebabecafebabecafebabecafebabecafebabe00000000000000000000000000000000000000000000000000000000000f4240"), // [!code hl]
     		). // [!code hl]
@@ -1216,13 +1218,13 @@ transactions thereafter can be signed by the access key.
     ```bash
     # 1. Authorize the access key with a recurring limit and transfer scope
     $ cast keychain authorize $ACCESS_KEY_ADDR secp256k1 $(($(date +%s) + 3600)) \
-      --limit 0x20c0000000000000000000000000000000000001:1000000:86400 \
-      --scope 0x20c0000000000000000000000000000000000001:transfer@0xcafebabecafebabecafebabecafebabecafebabe \
+      --limit 0x20c0000000000000000000006a37DA5C996874BE:1000000:86400 \
+      --scope 0x20c0000000000000000000006a37DA5C996874BE:transfer@0xcafebabecafebabecafebabecafebabecafebabe \
       --rpc-url $TEMPO_RPC_URL \
       --private-key $ROOT_PRIVATE_KEY # [!code hl]
 
     # 2. Send using the access key
-    $ cast send 0x20c0000000000000000000000000000000000001 \
+    $ cast send 0x20c0000000000000000000006a37DA5C996874BE \
       --data 0xa9059cbb000000000000000000000000cafebabecafebabecafebabecafebabecafebabe00000000000000000000000000000000000000000000000000000000000f4240 \
       --rpc-url $TEMPO_RPC_URL \
       --tempo.root-account $ROOT_ADDRESS \

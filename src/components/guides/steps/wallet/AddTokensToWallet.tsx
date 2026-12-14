@@ -5,7 +5,7 @@ import { useConnections, useWatchAsset } from 'wagmi'
 import { isBrowserWalletConnectorId } from '../../../lib/wallets'
 import { Button, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd, betaUsd, ousd, thetaUsd } from '../../tokens'
+import { ousd, pathUsd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './AddTokensToWallet.recipes'
 
@@ -17,10 +17,9 @@ type Token = {
 }
 
 const TOKENS: Token[] = [
-  { address: alphaUsd, symbol: 'AlphaUSD', decimals: 6 },
-  { address: betaUsd, symbol: 'BetaUSD', decimals: 6 },
-  { address: thetaUsd, symbol: 'ThetaUSD', decimals: 6 },
   { address: ousd, symbol: 'OUSD', decimals: 6 },
+  // Wallets check this against the onchain symbol, which is PathUSD.
+  { address: pathUsd, symbol: 'PathUSD', decimals: 6 },
 ]
 
 function AddTokenButton(props: {

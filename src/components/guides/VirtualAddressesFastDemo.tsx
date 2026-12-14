@@ -21,7 +21,7 @@ import { mnemonicToAccount } from 'viem/accounts'
 import { tempoDevnet, tempoLocalnet, tempoModerato } from 'viem/chains'
 import { Abis, Actions, tempoActions, withFeePayer } from 'viem/tempo'
 import { Button, ExplorerAccountLink, ExplorerLink, Step, StringFormatter } from './Demo'
-import { alphaUsd, ousd, pathUsd } from './tokens'
+import { ousd, pathUsd } from './tokens'
 import * as ui from './VirtualAddressesFastDemo.recipes'
 
 const TEST_MNEMONIC = 'test test test test test test test test test test test junk'
@@ -214,13 +214,13 @@ export function VirtualAddressesFastDemo() {
           })
           .catch(() => {})
 
-        if (requiredTokens.includes(alphaUsd)) {
+        if (requiredTokens.includes(pathUsd)) {
           await Actions.token.transferSync(adminClient, {
             account: demoAdmin,
             amount: parseUnits('1000', 6),
             chain: tempoLocalnet,
             to: target,
-            token: alphaUsd,
+            token: pathUsd,
           })
         }
         return
@@ -255,7 +255,7 @@ export function VirtualAddressesFastDemo() {
       if (!isSupported) throw new Error('This live demo is available on Tempo testnet or localnet.')
       if (!publicClient || !demoMasterWalletClient) throw new Error('Runtime clients unavailable.')
 
-      await ensureAccountFunded(demoMaster.address, isPublicTestnet ? [] : [alphaUsd])
+      await ensureAccountFunded(demoMaster.address, isPublicTestnet ? [] : [pathUsd])
 
       const registeredMaster = (await publicClient.readContract({
         address: VIRTUAL_REGISTRY_ADDRESS,
@@ -309,7 +309,7 @@ export function VirtualAddressesFastDemo() {
       )
       const amount = parseUnits('100', decimals)
 
-      await ensureAccountFunded(demoSender.address, isLocalnet ? [alphaUsd] : [paymentToken])
+      await ensureAccountFunded(demoSender.address, [paymentToken])
 
       if (isLocalnet) {
         if (!demoAdminClient) throw new Error('Localnet admin client unavailable.')

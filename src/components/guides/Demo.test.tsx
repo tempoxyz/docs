@@ -4,7 +4,7 @@ import { type Address, getAddress } from 'viem'
 import { tempoModerato } from 'viem/chains'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { Container, Step } from './Demo'
-import { alphaUsd, betaUsd, ousd, pathUsd, thetaUsd } from './tokens'
+import { ousd, pathUsd } from './tokens'
 
 const state = vi.hoisted(() => ({
   invalidateQueries: vi.fn(),
@@ -21,7 +21,7 @@ vi.mock('wagmi', () => ({
   useConnect: () => ({ connect: vi.fn(), isPending: false }),
   useConnections: () => [],
   useDisconnect: () => ({ disconnect: vi.fn() }),
-  useReadContract: () => ({ data: 'AlphaUSD', isPending: false }),
+  useReadContract: () => ({ data: 'OUSD', isPending: false }),
   useWatchContractEvent: (parameters: (typeof state.watches)[number]) => {
     state.watches.push(parameters)
   },
@@ -63,7 +63,7 @@ vi.mock('../Badge', () => ({ Badge: () => null }))
 vi.mock('../Container', () => ({ Container: () => null }))
 
 const account = '0x2d0517b4567A426e92B5AB5c508D0171B7825506'
-const tokens: Address[] = [ousd, pathUsd, alphaUsd, betaUsd, thetaUsd]
+const tokens: Address[] = [ousd, pathUsd]
 
 beforeEach(() => {
   state.invalidateQueries.mockReset()
@@ -90,12 +90,12 @@ describe('Container.BalancesFooter', () => {
     renderToStaticMarkup(<Container.BalancesFooter address={account} tokens={tokens} />)
 
     // RPC logs carry addresses in any case.
-    state.watches[0]?.onLogs([{ address: getAddress(betaUsd) }])
+    state.watches[0]?.onLogs([{ address: getAddress(pathUsd) }])
 
     expect(state.invalidateQueries).toHaveBeenCalledTimes(1)
     const [{ queryKey }] = state.invalidateQueries.mock.calls[0] ?? []
-    expect(partialMatchKey(balanceKey(betaUsd), queryKey)).toBe(true)
-    expect(partialMatchKey(balanceKey(alphaUsd), queryKey)).toBe(false)
+    expect(partialMatchKey(balanceKey(pathUsd), queryKey)).toBe(true)
+    expect(partialMatchKey(balanceKey(ousd), queryKey)).toBe(false)
   })
 
   test('does not watch transfers before an account connects', () => {

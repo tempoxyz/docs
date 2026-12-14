@@ -50,8 +50,8 @@ import { parseUnits } from 'viem'
 import { Expiry } from 'viem/tempo'
 import { client } from '../client'
 
-// A test stablecoin on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 await client.accessKey.authorizeSync({
   accessKey: { accessKeyAddress: payoutKeyAddress, keyType: 'secp256k1' },
@@ -104,8 +104,8 @@ import { parseUnits, stringToHex } from 'viem'
 import { client } from '../client'
 import { payoutKey } from './payout-key'
 
-// A test stablecoin on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 await client.token.transferSync({ // [!code hl]
   // the key signs for the customer's account

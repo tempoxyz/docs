@@ -151,7 +151,7 @@ forge create src/Mail.sol:Mail \
   --interactive \
   --broadcast \
   --verify \
-  --constructor-args 0x20c0000000000000000000000000000000000001
+  --constructor-args 0x20c0000000000000000000006a37DA5C996874BE
 
 # Deploy a simple contract with custom fee token
 forge create src/Mail.sol:Mail \
@@ -160,7 +160,7 @@ forge create src/Mail.sol:Mail \
   --interactive \
   --broadcast \
   --verify \
-  --constructor-args 0x20c0000000000000000000000000000000000001
+  --constructor-args 0x20c0000000000000000000006a37DA5C996874BE
 
 # Set a salt for deterministic contract address derivation
 # The salt is passed to TIP20_FACTORY.createToken() which uses it with the sender
@@ -344,7 +344,7 @@ The following flags are available for `cast` and `forge script` for Tempo-specif
 
 | Flag | Description | Example |
 |------|-------------|---------|
-| `--tempo.fee-token <ADDRESS>` | Specify the TIP-20 token to pay transaction fees | `--tempo.fee-token 0x20c0...0001` |
+| `--tempo.fee-token <ADDRESS>` | Specify the TIP-20 token to pay transaction fees | `--tempo.fee-token 0x20c0000000000000000000006a37DA5C996874BE` |
 | `--tempo.nonce-key <KEY>` | 2D nonce key for parallel transaction submission | `--tempo.nonce-key 1` |
 | `--tempo.expiring-nonce` | Enable expiring nonce for time-bounded transactions | `--tempo.expiring-nonce` |
 | `--tempo.valid-before <TIMESTAMP>` | Unix timestamp before which the transaction must execute; expiring-nonce windows depend on the network hardfork | `--tempo.valid-before 1704067200` |

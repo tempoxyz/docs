@@ -13,7 +13,7 @@ Pay transaction fees with a supported USD-denominated TIP-20 token. Tempo has no
 Try [Sponsor fees](/docs/api/fee-payer#fee-sponsorship-demo) in Accounts: send a test payment with a fee payer, then follow the wallet implementation.
 :::
 
-Use the [Network example setup](/docs/network/examples) for these Moderato examples. The sender needs test AlphaUSD and a recipient address.
+Use the [Network example setup](/docs/network/examples) for these Moderato examples. The sender needs test OUSD and a recipient address.
 
 ## Choose a fee token
 
@@ -39,9 +39,9 @@ cast send 0xfeec000000000000000000000000000000000000 \
 
 ```python [Python]
 from pytempo.contracts import FeeManager
-from network_config import ALPHA_USD, make_transaction, submit
+from network_config import OUSD, make_transaction, submit
 
-call = FeeManager.set_user_token(token=ALPHA_USD)
+call = FeeManager.set_user_token(token=OUSD)
 submit(make_transaction((call,)))
 ```
 
@@ -83,7 +83,7 @@ Use the [Fee Payer API](/docs/api/fee-payer) to try the sponsorship demo and to 
 
 Estimate the actual call with its sender and fee configuration. A transfer to a new recipient can require more gas than a transfer to an existing token holder, so avoid hard-coding one gas limit for every payment.
 
-Estimate a one-AlphaUSD transfer. The HTTP tab uses `SENDER`, `TOKEN`, and `CALL_DATA` from the [RPC setup](/docs/network/examples#http-requests).
+Estimate a one-OUSD transfer. The HTTP tab uses `SENDER`, `TOKEN`, and `CALL_DATA` from the [RPC setup](/docs/network/examples#http-requests).
 
 ::::code-group
 
@@ -102,11 +102,11 @@ GAS=$(cast estimate "$TOKEN" 'transfer(address,uint256)' \
 ```
 
 ```python [Python]
-from network_config import ALPHA_USD, TIP20, account, recipient, w3
+from network_config import OUSD, TIP20, account, recipient, w3
 
-call = TIP20(ALPHA_USD).transfer(to=recipient, amount=1_000_000)
-request = {"type": "0x76", "from": account.address, "feeToken": ALPHA_USD,
-           "calls": [{"to": ALPHA_USD, "data": "0x" + call.data.hex()}]}
+call = TIP20(OUSD).transfer(to=recipient, amount=1_000_000)
+request = {"type": "0x76", "from": account.address, "feeToken": OUSD,
+           "calls": [{"to": OUSD, "data": "0x" + call.data.hex()}]}
 gas = int(w3.manager.request_blocking("eth_estimateGas", [request]), 16)
 ```
 

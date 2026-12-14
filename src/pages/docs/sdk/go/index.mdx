@@ -155,6 +155,7 @@ import (
 
 erc20ABI, _ := abi.JSON(strings.NewReader(`[{"name":"transfer","type":"function","inputs":[{"name":"to","type":"address"},{"name":"amount","type":"uint256"}]}]`))
 
+ousd := common.HexToAddress("0x20c0000000000000000000006a37DA5C996874BE")
 recipient := common.HexToAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
 amount := big.NewInt(100_000_000) // 100 tokens (6 decimals)
 
@@ -165,7 +166,7 @@ tx := transaction.NewBuilder(big.NewInt(42431)).
     SetGas(100000).
     SetMaxFeePerGas(big.NewInt(10000000000)).
     SetMaxPriorityFeePerGas(big.NewInt(1000000000)).
-    AddCall(transaction.AlphaUSDAddress, big.NewInt(0), transferData).
+    AddCall(ousd, big.NewInt(0), transferData).
     Build()
 ```
 
@@ -176,6 +177,7 @@ Include a memo for payment reconciliation:
 ```go [memo.go]
 tip20ABI, _ := abi.JSON(strings.NewReader(`[{"name":"transferWithMemo","type":"function","inputs":[{"name":"to","type":"address"},{"name":"amount","type":"uint256"},{"name":"memo","type":"bytes32"}]}]`))
 
+ousd := common.HexToAddress("0x20c0000000000000000000006a37DA5C996874BE")
 recipient := common.HexToAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
 amount := big.NewInt(100_000_000)
 memo := [32]byte{}
@@ -188,7 +190,7 @@ tx := transaction.NewBuilder(big.NewInt(42431)).
     SetGas(100000).
     SetMaxFeePerGas(big.NewInt(10000000000)).
     SetMaxPriorityFeePerGas(big.NewInt(1000000000)).
-    AddCall(transaction.AlphaUSDAddress, big.NewInt(0), memoData).
+    AddCall(ousd, big.NewInt(0), memoData).
     Build()
 ```
 

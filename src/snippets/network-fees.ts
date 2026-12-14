@@ -1,23 +1,23 @@
 import { formatUnits } from 'viem'
 import { createClient, http, withRelay } from 'viem/tempo'
-import { alphaUsd, client, recipient } from './network.config'
+import { client, ousd, recipient } from './network.config'
 
 // [!region choose]
-await client.fee.setUserTokenSync({ token: alphaUsd })
+await client.fee.setUserTokenSync({ token: ousd })
 // [!endregion choose]
 
 // [!region sponsor-config]
 const sponsored = createClient({
   account: client.account,
   testnet: true,
-  feeToken: alphaUsd,
+  feeToken: ousd,
   transport: withRelay(http(), http('https://sponsor.moderato.tempo.xyz')),
 })
 // [!endregion sponsor-config]
 
 // [!region sponsor]
 await sponsored.token.transferSync({
-  token: alphaUsd,
+  token: ousd,
   to: recipient,
   amount: 1_000_000n,
   feePayer: true,
@@ -28,7 +28,7 @@ await sponsored.token.transferSync({
 const gas = await client.token.transfer.estimateGas({
   account: client.account,
   chain: client.chain,
-  token: alphaUsd,
+  token: ousd,
   to: recipient,
   amount: 1_000_000n,
 })

@@ -16,7 +16,7 @@ import { MakeSwaps } from '../../../../components/guides/steps/exchange/MakeSwap
 
 # Swap stablecoins
 
-Swap stablecoins against existing orders in the Stablecoin DEX orderbook. Get a quote and set a slippage limit before submitting the transaction. The examples use AlphaUSD and BetaUSD on Moderato testnet.
+Swap stablecoins against existing orders in the Stablecoin DEX orderbook. Get a quote and set a slippage limit before submitting the transaction. The examples use OUSD and pathUSD on Moderato testnet.
 
 <Demo.Container name="Execute a Swap" footerVariant="source" src="tempoxyz/examples/tree/main/examples/exchange">
   <Connect stepNumber={1} />
@@ -47,16 +47,16 @@ Before executing a swap, get a quote to see the expected price.
 import { Hooks } from 'wagmi/tempo'
 import { formatUnits, parseUnits } from 'viem'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
-const betaUsd = '0x20c0000000000000000000000000000000000002'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
+const pathUsd = '0x20c0000000000000000000000000000000000000'
 
 function Buy() {
   const amount = parseUnits('10', 6)
 
-  // How much AlphaUSD do I need to spend to receive 10 BetaUSD? // [!code hl]
+  // How much OUSD do I need to spend to receive 10 pathUSD? // [!code hl]
   const { data: quote, error } = Hooks.dex.useBuyQuote({ // [!code hl]
-    tokenIn: alphaUsd, // [!code hl]
-    tokenOut: betaUsd, // [!code hl]
+    tokenIn: ousd, // [!code hl]
+    tokenOut: pathUsd, // [!code hl]
     amountOut: amount, // [!code hl]
   }) // [!code hl]
 
@@ -72,16 +72,16 @@ function Buy() {
 import { Hooks } from 'wagmi/tempo'
 import { formatUnits, parseUnits } from 'viem'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
-const betaUsd = '0x20c0000000000000000000000000000000000002'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
+const pathUsd = '0x20c0000000000000000000000000000000000000'
 
 function Sell() {
   const amount = parseUnits('10', 6)
 
-  // How much BetaUSD will I receive for 10 AlphaUSD? // [!code hl]
+  // How much pathUSD will I receive for 10 OUSD? // [!code hl]
   const { data: quote, error } = Hooks.dex.useSellQuote({ // [!code hl]
-    tokenIn: alphaUsd, // [!code hl]
-    tokenOut: betaUsd, // [!code hl]
+    tokenIn: ousd, // [!code hl]
+    tokenOut: pathUsd, // [!code hl]
     amountIn: amount, // [!code hl]
   }) // [!code hl]
 
@@ -107,16 +107,16 @@ Set appropriate slippage based on your quote to protect against unfavorable pric
 import { Hooks } from 'wagmi/tempo'
 import { formatUnits, parseUnits } from 'viem'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
-const betaUsd = '0x20c0000000000000000000000000000000000002'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
+const pathUsd = '0x20c0000000000000000000000000000000000000'
 
 function Buy() {
   const amount = parseUnits('10', 6)
 
-  // How much AlphaUSD do I need to spend to receive 10 BetaUSD?
+  // How much OUSD do I need to spend to receive 10 pathUSD?
   const { data: quote, error } = Hooks.dex.useBuyQuote({
-    tokenIn: alphaUsd,
-    tokenOut: betaUsd,
+    tokenIn: ousd,
+    tokenOut: pathUsd,
     amountOut: amount,
   })
 
@@ -143,16 +143,16 @@ function Buy() {
 import { Hooks } from 'wagmi/tempo'
 import { formatUnits, parseUnits } from 'viem'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
-const betaUsd = '0x20c0000000000000000000000000000000000002'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
+const pathUsd = '0x20c0000000000000000000000000000000000000'
 
 function Sell() {
   const amount = parseUnits('10', 6)
 
-  // How much BetaUSD will I receive for 10 AlphaUSD?
+  // How much pathUSD will I receive for 10 OUSD?
   const { data: quote, error } = Hooks.dex.useSellQuote({
-    tokenIn: alphaUsd,
-    tokenOut: betaUsd,
+    tokenIn: ousd,
+    tokenOut: pathUsd,
     amountIn: amount,
   })
 
@@ -193,16 +193,16 @@ import { Hooks } from 'wagmi/tempo'
 import { formatUnits, parseUnits } from 'viem'
 import { useSendCallsSync } from 'wagmi'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
-const betaUsd = '0x20c0000000000000000000000000000000000002'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
+const pathUsd = '0x20c0000000000000000000000000000000000000'
 
 function Buy() {
   const amount = parseUnits('10', 6)
 
-  // How much AlphaUSD do I need to spend to receive 10 BetaUSD?
+  // How much OUSD do I need to spend to receive 10 pathUSD?
   const { data: quote, error } = Hooks.dex.useBuyQuote({
-    tokenIn: alphaUsd,
-    tokenOut: betaUsd,
+    tokenIn: ousd,
+    tokenOut: pathUsd,
     amountOut: amount,
   })
 
@@ -226,8 +226,8 @@ function Buy() {
           Actions.dex.buy.call({ // [!code ++]
             amountOut: amount, // [!code ++]
             maxAmountIn, // [!code ++]
-            tokenIn: alphaUsd, // [!code ++]
-            tokenOut: betaUsd, // [!code ++]
+            tokenIn: ousd, // [!code ++]
+            tokenOut: pathUsd, // [!code ++]
           }), // [!code ++]
         ]
         sendCalls.sendCallsSync({ calls })
@@ -246,16 +246,16 @@ import { Hooks } from 'wagmi/tempo'
 import { formatUnits, parseUnits } from 'viem'
 import { useSendCallsSync } from 'wagmi'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
-const betaUsd = '0x20c0000000000000000000000000000000000002'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
+const pathUsd = '0x20c0000000000000000000000000000000000000'
 
 function Sell() {
   const amount = parseUnits('10', 6)
 
-  // How much BetaUSD will I receive for 10 AlphaUSD?
+  // How much pathUSD will I receive for 10 OUSD?
   const { data: quote, error } = Hooks.dex.useSellQuote({
-    tokenIn: alphaUsd,
-    tokenOut: betaUsd,
+    tokenIn: ousd,
+    tokenOut: pathUsd,
     amountIn: amount,
   })
 
@@ -279,8 +279,8 @@ function Sell() {
           Actions.dex.sell.call({ // [!code ++]
             amountIn: amount, // [!code ++]
             minAmountOut, // [!code ++]
-            tokenIn: alphaUsd, // [!code ++]
-            tokenOut: betaUsd, // [!code ++]
+            tokenIn: ousd, // [!code ++]
+            tokenOut: pathUsd, // [!code ++]
           }), // [!code ++]
         ]
         sendCalls.sendCallsSync({ calls })
@@ -308,15 +308,15 @@ Handle this error when fetching quotes:
 import { Hooks } from 'wagmi/tempo'
 import { parseUnits } from 'viem'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
-const betaUsd = '0x20c0000000000000000000000000000000000002'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
+const pathUsd = '0x20c0000000000000000000000000000000000000'
 
 function Swap() {
   const amount = parseUnits('10', 6)
 
   const { data: quote, error } = Hooks.dex.useSellQuote({
-    tokenIn: alphaUsd,
-    tokenOut: betaUsd,
+    tokenIn: ousd,
+    tokenOut: pathUsd,
     amountIn: amount,
   })
 

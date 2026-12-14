@@ -70,7 +70,7 @@ const recipient = process.env.TEMPO_RECIPIENT
 if (!recipient) throw new Error('Set TEMPO_RECIPIENT')
 
 const { receipt } = await client.token.transferSync({
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
   to: getAddress(recipient),
   amount: parseUnits('10', 6),
   memo: encodePaymentReference('INV-12345'),
@@ -108,7 +108,7 @@ if (!recipient || !fromBlock) {
 
 const client = createClient({ chain: tempoModerato })
 const logs = await client.getContractEvents({
-  address: '0x20c0000000000000000000000000000000000001',
+  address: '0x20c0000000000000000000006a37DA5C996874BE',
   abi: Abis.tip20,
   eventName: 'TransferWithMemo',
   args: {

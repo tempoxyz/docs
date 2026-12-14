@@ -56,7 +56,7 @@ import { client } from './viem.config'
 
 const token = process.env.TEMPO_TOKEN
 if (!token) throw new Error('Set TEMPO_TOKEN to your issued token address')
-const validatorToken = '0x20c0000000000000000000000000000000000001'
+const validatorToken = '0x20c0000000000000000000006a37DA5C996874BE'
 
 const { receipt } = await client.amm.mintSync({
   feeToken: validatorToken,
@@ -72,9 +72,9 @@ console.log(receipt.transactionHash)
 ```solidity [Solidity]
 IFeeAMM feeAmm = IFeeAMM(TIP_FEE_AMM_ADDRESS);
 address yourToken = 0x20c0000000000000000000000000000000000004; // Your issued token
-address validatorToken = 0x20c0000000000000000000000000000000000001; // AlphaUSD
+address validatorToken = 0x20c0000000000000000000006a37DA5C996874BE; // OUSD
 
-// Add 100 AlphaUSD of liquidity to the fee pool
+// Add 100 OUSD of liquidity to the fee pool
 feeAmm.mint(
   yourToken,
   validatorToken,
@@ -98,7 +98,7 @@ if (!token) throw new Error('Set TEMPO_TOKEN to your issued token address')
 
 const pool = await client.amm.getPool({
   userToken: getAddress(token),
-  validatorToken: '0x20c0000000000000000000000000000000000001',
+  validatorToken: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 
 console.log('Has validator-token liquidity:', pool.reserveValidatorToken > 0n)
@@ -107,7 +107,7 @@ console.log('Has validator-token liquidity:', pool.reserveValidatorToken > 0n)
 ```solidity [Solidity]
 IFeeAMM feeAmm = IFeeAMM(TIP_FEE_AMM_ADDRESS);
 address yourToken = 0x20c0000000000000000000000000000000000004; // Your issued token
-address validatorToken = 0x20c0000000000000000000000000000000000001; // AlphaUSD
+address validatorToken = 0x20c0000000000000000000006a37DA5C996874BE; // OUSD
 
 // Get pool reserves
 IFeeAMM.Pool memory pool = feeAmm.getPool(yourToken, validatorToken);
@@ -139,7 +139,7 @@ export function PayWithIssuedToken() {
   const [memo, setMemo] = React.useState<string>('')
 
   const feeToken = '0x...' // Your issued token address
-  const paymentToken = '0x20c0000000000000000000000000000000000001' // AlphaUSD
+  const paymentToken = '0x20c0000000000000000000006a37DA5C996874BE' // OUSD
 
   const { data: paymentBalance, refetch: paymentBalanceRefetch } = // [!code hl]
     Hooks.token.useGetBalance({ // [!code hl]

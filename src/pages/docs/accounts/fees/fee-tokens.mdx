@@ -43,8 +43,8 @@ In the code, `account` is a funded configurable account from [Create an account]
 ```ts [set-fee-token.ts]
 import { client } from './client'
 
-// A test stablecoin on testnet
-const otherStablecoin = '0x20c0000000000000000000000000000000000002'
+// pathUSD on testnet
+const otherStablecoin = '0x20c0000000000000000000000000000000000000'
 
 const { receipt } = await client.fee.setUserTokenSync({ // [!code hl]
   account, // [!code hl]
@@ -77,9 +77,9 @@ Pass `feeToken` to pay one transaction's fee in a different stablecoin. It outra
 import { parseUnits } from 'viem'
 import { client } from './client'
 
-// Two test stablecoins on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
-const otherStablecoin = '0x20c0000000000000000000000000000000000002'
+// OUSD and pathUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
+const otherStablecoin = '0x20c0000000000000000000000000000000000000'
 
 await client.token.transferSync({
   account,

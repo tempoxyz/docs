@@ -7,7 +7,7 @@ import { useConnection, useConnectionEffect } from 'wagmi'
 import { Hooks } from 'wagmi/tempo'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd, pathUsd } from '../../tokens'
+import { ousd, pathUsd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function ApproveSpend(props: DemoStepProps) {
@@ -41,7 +41,7 @@ export function ApproveSpend(props: DemoStepProps) {
               amount,
               spender: Addresses.stablecoinDex,
               token: pathUsd,
-              feeToken: alphaUsd,
+              feeToken: ousd,
             })
           }}
           type="button"

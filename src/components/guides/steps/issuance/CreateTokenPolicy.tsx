@@ -6,7 +6,7 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, FAKE_RECIPIENT, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { ousd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './CreateTokenPolicy.recipes'
 
@@ -38,7 +38,7 @@ export function CreateTokenPolicy(props: DemoStepProps) {
     await createPolicy.mutateAsync({
       addresses: [FAKE_RECIPIENT],
       type: 'blacklist',
-      feeToken: alphaUsd,
+      feeToken: ousd,
     })
   }
 

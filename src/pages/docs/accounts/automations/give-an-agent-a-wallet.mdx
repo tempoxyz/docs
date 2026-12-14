@@ -68,8 +68,8 @@ import { parseUnits } from 'viem'
 import { Expiry } from 'viem/tempo'
 import { client } from './client'
 
-// A test stablecoin on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 // the addresses the agent may pay
 const merchants = [merchant]
 
@@ -102,7 +102,7 @@ The agent signs with its key and pays from the account's balance. The signers do
 import { parseUnits, stringToHex } from 'viem'
 import { client } from './client'
 
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 await client.token.transferSync({ // [!code hl]
   account: agentKey, // [!code hl]
@@ -178,7 +178,7 @@ The agent reads each payment's receipt from the response. Your app reads how muc
 import { Receipt } from 'mppx'
 import { client } from './client'
 
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 const receipt = Receipt.fromResponse(response) // [!code hl]
 // receipt.reference is the payment's transaction hash

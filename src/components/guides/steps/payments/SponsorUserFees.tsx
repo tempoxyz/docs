@@ -6,7 +6,7 @@ import { useConnection, useConnectionEffect } from 'wagmi'
 import { Hooks } from 'wagmi/tempo'
 import { Button, ExplorerLink, FAKE_RECIPIENT, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { ousd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './SponsorUserFees.recipes'
 
@@ -19,7 +19,7 @@ export function SendRelayerSponsoredPayment(props: DemoStepProps) {
 
   const { data: userBalance, refetch: userBalanceRefetch } = Hooks.token.useGetBalance({
     account: address,
-    token: alphaUsd,
+    token: ousd,
   })
 
   const sendPayment = Hooks.token.useTransferSync({
@@ -45,7 +45,7 @@ export function SendRelayerSponsoredPayment(props: DemoStepProps) {
     sendPayment.mutate({
       amount: parseUnits('100', 6),
       to: recipient as `0x${string}`,
-      token: alphaUsd,
+      token: ousd,
       memo: memo ? toHex(memo, { size: 32 }) : undefined,
     })
   }
@@ -81,7 +81,7 @@ export function SendRelayerSponsoredPayment(props: DemoStepProps) {
         )
       }
       number={stepNumber}
-      title="Send 100 AlphaUSD with fees sponsored by the testnet fee payer."
+      title="Send 100 OUSD with fees sponsored by the testnet fee payer."
     >
       {expanded && (
         <div {...form.stepBody()}>
@@ -89,7 +89,7 @@ export function SendRelayerSponsoredPayment(props: DemoStepProps) {
             <div {...ui.sendRelayerSponsoredPaymentLayout3()}>
               <div {...ui.sendRelayerSponsoredPaymentLayout4()}>
                 <div {...ui.sendRelayerSponsoredPaymentLayout5()}>
-                  <span {...ui.sendRelayerSponsoredPaymentText()}>Payment Token: AlphaUSD</span>
+                  <span {...ui.sendRelayerSponsoredPaymentText()}>Payment Token: OUSD</span>
                   <span {...ui.sendRelayerSponsoredPaymentText2()}>
                     balance: {userBalance?.formatted ?? '0'}
                   </span>

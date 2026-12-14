@@ -28,9 +28,9 @@ import { Container as ParentContainer } from '../Container'
 import { CopyIconSwap } from '../CopyIconSwap'
 import { isFundableWalletConnector } from '../lib/wallets'
 import * as ui from './Demo.recipes'
-import { alphaUsd } from './tokens'
+import { ousd } from './tokens'
 
-export { alphaUsd, betaUsd, ousd, pathUsd, thetaUsd } from './tokens'
+export { ousd, pathUsd } from './tokens'
 
 export const FAKE_RECIPIENT = '0xbeefcafe54750903ac1c8909323af7beb21ea2cb'
 export const FAKE_RECIPIENT_2 = '0xdeadbeef54750903ac1c8909323af7beb21ea2cb'
@@ -189,9 +189,7 @@ export function Container(
 
   const footerElement = React.useMemo(() => {
     if (props.footerVariant === 'balances')
-      return (
-        <Container.BalancesFooter address={balanceAddress} tokens={props.tokens || [alphaUsd]} />
-      )
+      return <Container.BalancesFooter address={balanceAddress} tokens={props.tokens || [ousd]} />
     if (props.footerVariant === 'source') return <Container.SourceFooter src={props.src} />
     return null
   }, [props, balanceAddress, Container])

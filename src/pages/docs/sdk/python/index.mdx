@@ -40,7 +40,7 @@ print(f"Connected to Tempo at block {block_number}")
 
 ## Send a Tempo transaction with Python
 
-These examples use Moderato testnet (`42431`). The script below sends 1 AlphaUSD, a TIP-20 test stablecoin, to a newly generated address. It funds the sender from the testnet [faucet](/docs/quickstart/faucet) first, so any new key works. Create a test key and set `PRIVATE_KEY`:
+These examples use Moderato testnet (`42431`). The script below sends 1 OUSD, a TIP-20 stablecoin, to a newly generated address. It funds the sender from the testnet [faucet](/docs/quickstart/faucet) first, so any new key works. Create a test key and set `PRIVATE_KEY`:
 
 ```bash [Terminal]
 export PRIVATE_KEY=$(python -c "from eth_account import Account; print(Account.create().key.to_0x_hex())")
@@ -55,7 +55,9 @@ import os
 from eth_account import Account
 from web3 import Web3
 from pytempo import TempoTransaction # [!code hl]
-from pytempo.contracts import ALPHA_USD, TIP20
+from pytempo.contracts import TIP20
+
+OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
 
 w3 = Web3(Web3.HTTPProvider("https://rpc.moderato.tempo.xyz"))
 private_key = os.environ["PRIVATE_KEY"]
@@ -67,7 +69,7 @@ funding = w3.provider.make_request("tempo_fundAddress", [account.address])
 for funding_tx in funding.get("result", []):
     w3.eth.wait_for_transaction_receipt(funding_tx)
 
-transfer = TIP20(ALPHA_USD).transfer(to=recipient, amount=1_000_000)  # 1 AlphaUSD
+transfer = TIP20(OUSD).transfer(to=recipient, amount=1_000_000)  # 1 OUSD
 
 # Estimate gas for the calls the transaction makes.
 draft = TempoTransaction.create(calls=(transfer,))
@@ -86,9 +88,9 @@ tx = TempoTransaction.create(
 signed_tx = tx.sign(private_key) # [!code hl]
 tx_hash = w3.eth.send_raw_transaction(signed_tx.encode()) # [!code hl]
 receipt = w3.eth.wait_for_transaction_receipt(tx_hash)
-balance = TIP20(ALPHA_USD).balance_of(w3, account=recipient)
+balance = TIP20(OUSD).balance_of(w3, account=recipient)
 print(f"Transaction hash: {tx_hash.to_0x_hex()} (status {receipt.status})")
-print(f"Recipient balance: {balance / 10**6} AlphaUSD")
+print(f"Recipient balance: {balance / 10**6} OUSD")
 ```
 
 ::::
@@ -103,9 +105,11 @@ Send a TIP-20 token transfer using pytempo's typed contract helpers:
 
 ```python [transfer.py]
 from pytempo import TempoTransaction
-from pytempo.contracts import TIP20, ALPHA_USD
+from pytempo.contracts import TIP20
 
-transfer = TIP20(ALPHA_USD).transfer( # [!code hl]
+OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
+
+transfer = TIP20(OUSD).transfer( # [!code hl]
     to=recipient, # [!code hl]
     amount=100_000_000, # 100 tokens (6 decimals) # [!code hl]
 ) # [!code hl]
@@ -127,7 +131,8 @@ Choose a supported USD-denominated TIP-20 token for transaction fees. Tempo has 
 
 ```python [fee_token.py]
 from pytempo import TempoTransaction, Call
-from pytempo.contracts import ALPHA_USD
+
+OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
 
 call = Call.create(to=recipient)
 draft = TempoTransaction.create(calls=(call,))
@@ -138,7 +143,7 @@ tx = TempoTransaction.create(
     max_fee_per_gas=w3.eth.gas_price * 2,
     max_priority_fee_per_gas=w3.eth.gas_price,
     nonce=w3.eth.get_transaction_count(account.address),
-    fee_token=ALPHA_USD, # [!code hl]
+    fee_token=OUSD, # [!code hl]
     calls=(call,),
 )
 ```
@@ -151,9 +156,11 @@ Execute multiple operations atomically in a single transaction. `to_estimate_gas
 from eth_account import Account
 from web3 import Web3
 from pytempo import TempoTransaction
-from pytempo.contracts import TIP20, ALPHA_USD
+from pytempo.contracts import TIP20
 
-token = TIP20(ALPHA_USD)
+OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
+
+token = TIP20(OUSD)
 calls = (
     token.transfer(to=recipient, amount=100_000_000), # [!code hl]
     token.transfer(to=Account.create().address, amount=50_000_000), # [!code hl]
@@ -187,10 +194,12 @@ Send multiple transactions concurrently using different nonce keys:
 
 ```python [parallel.py]
 from pytempo import TempoTransaction
-from pytempo.contracts import TIP20, ALPHA_USD
+from pytempo.contracts import TIP20
 
-call1 = TIP20(ALPHA_USD).transfer(to=recipient, amount=1_000_000)
-call2 = TIP20(ALPHA_USD).transfer(to=recipient, amount=2_000_000)
+OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
+
+call1 = TIP20(OUSD).transfer(to=recipient, amount=1_000_000)
+call2 = TIP20(OUSD).transfer(to=recipient, amount=2_000_000)
 
 # The first transaction on a new nonce key pays to create it: include the key.
 def estimate_gas(call, nonce_key):
@@ -291,8 +300,10 @@ from pytempo import (
     TempoTransaction, Call,
     KeyRestrictions, SignatureType, TokenLimit, CallScope,
 )
-from pytempo.contracts import AccountKeychain, ALPHA_USD
+from pytempo.contracts import AccountKeychain
 from web3 import Web3
+
+OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
 
 w3 = Web3(Web3.HTTPProvider("https://rpc.moderato.tempo.xyz"))
 
@@ -318,7 +329,7 @@ call = AccountKeychain.authorize_key(
     signature_type=SignatureType.SECP256K1,
     restrictions=KeyRestrictions(
         expiry=None,
-        limits=[TokenLimit(token=ALPHA_USD, limit=1_000_000)],
+        limits=[TokenLimit(token=OUSD, limit=1_000_000)],
     ),
 )
 
@@ -329,8 +340,8 @@ call = AccountKeychain.authorize_key(
     restrictions=KeyRestrictions(
         expiry=None,
         allowed_calls=[
-            CallScope.transfer(target=ALPHA_USD),
-            CallScope.approve(target=ALPHA_USD),
+            CallScope.transfer(target=OUSD),
+            CallScope.approve(target=OUSD),
         ],
     ),
 )
@@ -343,8 +354,8 @@ call = AccountKeychain.authorize_key(
     signature_type=SignatureType.SECP256K1,
     restrictions=KeyRestrictions(
         expiry=expiry,
-        limits=[TokenLimit(token=ALPHA_USD, limit=1_000_000)],
-        allowed_calls=[CallScope.transfer(target=ALPHA_USD)],
+        limits=[TokenLimit(token=OUSD, limit=1_000_000)],
+        allowed_calls=[CallScope.transfer(target=OUSD)],
     ),
 )
 
@@ -354,7 +365,7 @@ call = AccountKeychain.revoke_key(key_id="<ACCESS_KEY_ADDRESS>")
 # Update spending limit for a key-token pair:
 call = AccountKeychain.update_spending_limit(
     key_id="<ACCESS_KEY_ADDRESS>",
-    token=str(ALPHA_USD),
+    token=str(OUSD),
     new_limit=2_000_000,
 )
 
@@ -362,7 +373,7 @@ call = AccountKeychain.update_spending_limit(
 call = AccountKeychain.set_allowed_calls(
     key_id="<ACCESS_KEY_ADDRESS>",
     scopes=[
-        CallScope.transfer(target=ALPHA_USD),
+        CallScope.transfer(target=OUSD),
         CallScope.unrestricted(target="<CONTRACT_ADDRESS>"),
     ],
 )
@@ -387,7 +398,7 @@ remaining = AccountKeychain.get_remaining_limit_with_period(
     w3,
     account_address="<ACCOUNT_ADDRESS>",
     key_id="<ACCESS_KEY_ADDRESS>",
-    token_address=str(ALPHA_USD),
+    token_address=str(OUSD),
 )
 print(f"Remaining: {remaining['remaining']}, period ends: {remaining['period_end']}")
 ```

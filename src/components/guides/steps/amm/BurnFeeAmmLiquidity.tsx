@@ -8,10 +8,10 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { ousd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
-const validatorToken = alphaUsd
+const validatorToken = ousd
 
 export function BurnFeeAmmLiquidity(props: DemoStepProps) {
   const { stepNumber, last = false } = props
@@ -70,7 +70,7 @@ export function BurnFeeAmmLiquidity(props: DemoStepProps) {
               validatorToken,
               liquidity: parseUnits('10', validatorMetadata?.decimals || 6),
               to: address,
-              feeToken: alphaUsd,
+              feeToken: ousd,
             })
           }}
           type="button"

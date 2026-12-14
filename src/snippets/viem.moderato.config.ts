@@ -10,6 +10,6 @@ if (!privateKey || !/^0x[0-9a-fA-F]{64}$/.test(privateKey)) {
 export const client = createClient({
   account: Account.fromSecp256k1(privateKey as `0x${string}`),
   chain: tempoModerato,
-  feeToken: '0x20c0000000000000000000000000000000000001',
+  feeToken: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 // [!endregion setup]

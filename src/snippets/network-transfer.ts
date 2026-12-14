@@ -1,8 +1,8 @@
 // [!region send]
-import { alphaUsd, client, recipient } from './network.config'
+import { client, ousd, recipient } from './network.config'
 
 const hash = await client.token.transfer({
-  token: alphaUsd,
+  token: ousd,
   to: recipient,
   amount: 1_000_000n,
 })

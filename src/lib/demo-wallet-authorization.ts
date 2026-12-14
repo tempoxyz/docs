@@ -1,9 +1,9 @@
 import type { Permissions } from 'accounts'
 import { parseUnits } from 'viem'
 import { Addresses } from 'viem/tempo'
-import { alphaUsd, betaUsd, ousd, pathUsd, thetaUsd } from '../components/guides/tokens'
+import { ousd, pathUsd } from '../components/guides/tokens'
 
-const tokens = [ousd, pathUsd, alphaUsd, betaUsd, thetaUsd] as const
+const tokens = [ousd, pathUsd] as const
 
 /** The protocol contracts the guides call, besides tokens. */
 const contracts = [

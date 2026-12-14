@@ -115,8 +115,8 @@ import { parseUnits } from 'viem'
 import { account } from './account'
 import { client } from './client'
 
-// A test stablecoin on testnet
-const token = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const token = '0x20c0000000000000000000006a37DA5C996874BE'
 
 await client.faucet.fundSync({ account: account.address }) // testnet test stablecoins
 await client.token.transferSync({ account, amount: parseUnits('1', 6), to: recipient, token }) // [!code hl]

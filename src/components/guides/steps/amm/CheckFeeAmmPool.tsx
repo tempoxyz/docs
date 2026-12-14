@@ -7,11 +7,11 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { ousd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './CheckFeeAmmPool.recipes'
 
-const validatorToken = alphaUsd
+const validatorToken = ousd
 
 export function CheckFeeAmmPool(props: DemoStepProps) {
   const { stepNumber } = props
@@ -63,8 +63,7 @@ export function CheckFeeAmmPool(props: DemoStepProps) {
                 <div {...ui.checkFeeAmmPoolLayout5()}>
                   <span {...ui.checkFeeAmmPoolText()}>Validator Token Reserves</span>
                   <span {...ui.checkFeeAmmPoolText2()}>
-                    {formatUnits(pool.reserveValidatorToken, validatorMetadata?.decimals || 6)}{' '}
-                    AlphaUSD
+                    {formatUnits(pool.reserveValidatorToken, validatorMetadata?.decimals || 6)} OUSD
                   </span>
                 </div>
                 <div {...ui.checkFeeAmmPoolLayout5()}>

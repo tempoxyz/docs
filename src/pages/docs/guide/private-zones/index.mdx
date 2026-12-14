@@ -32,7 +32,7 @@ A Zone keeps a private ledger of stablecoin balances and account activity. A por
 
 ## Sandbox Guides
 
-The guides use two example Zones on Tempo Testnet. Deposits and withdrawals start in Zone A. Zone B is the destination for cross-Zone transfers and swaps. The examples use the test tokens `OUSD` and `betaUSD`.
+The guides use two example Zones on Tempo Testnet. Deposits and withdrawals start in Zone A. Zone B is the destination for cross-Zone transfers and swaps. The examples use the test tokens `OUSD` and `pathUSD`.
 
 Each demo signs you in with a passkey and gets you test funds. It then signs an [authorization token](/docs/zones/connect#authorize-access) for your Zone account and handles the RPC connection. To call the sandbox from your own code, start with Connect to the Sandbox.
 
@@ -117,7 +117,7 @@ Before sending funds, check the router's `zoneFactory()` and `stablecoinDEX()` a
 
 A successful source Zone withdrawal receipt confirms submission only. Wait for the portal's `WithdrawalProcessed` event on Tempo and check `callbackSuccess`. Then confirm the destination balance. A rejected callback can still produce a successful processing receipt on Tempo. In that case, the principal returns to the source Zone's `fallbackRecipient`, so check that balance as well.
 
-Two sandbox transactions show the routed flow end to end. One is a [1 PathUSD transfer from Zone A to Zone B](https://explore.testnet.tempo.xyz/tx/0x8ab7e4fbbbd1e26a8400b111c5726fd05c04359be7a858d62e134a6d600807d9). The other is a [1 PathUSD swap into 0.994035 AlphaUSD, deposited back into Zone A](https://explore.testnet.tempo.xyz/tx/0x7d95a62c3e94e1f1382c287967d1d7bb13cfc3a3e3b54b5cd32dad240b8b7ec5). Both credited their destination balances. They use the sandbox's plaintext recipient flow.
+Two sandbox transactions show the routed flow end to end. One is a [1 pathUSD transfer from Zone A to Zone B](https://explore.testnet.tempo.xyz/tx/0x8ab7e4fbbbd1e26a8400b111c5726fd05c04359be7a858d62e134a6d600807d9). The other is a [1 pathUSD swap whose output was deposited back into Zone A](https://explore.testnet.tempo.xyz/tx/0x7d95a62c3e94e1f1382c287967d1d7bb13cfc3a3e3b54b5cd32dad240b8b7ec5). Both credited their destination balances. They use the sandbox's plaintext recipient flow.
 
 ## Related
 
