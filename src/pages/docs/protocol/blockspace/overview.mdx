@@ -50,6 +50,8 @@ pub struct TempoConsensusContext {
 
 Current non-genesis headers MUST contain `consensus_context`. It records the consensus epoch, view, parent view, and proposer public key. Validators MUST reject a proposal whose context doesn't exactly match the consensus round's epoch, view, parent view, and leader. RLP decoding MUST reject an invalid Ed25519 proposer key. The header RLP field order is `[general_gas_limit, shared_gas_limit, timestamp_millis_part, inner, consensus_context]`, with context encoded as `[epoch, view, parent_view, proposer]`. The context participates in the header hash. JSON-RPC exposes it as `consensusContext`, with `parentView` in camel case.
 
+The header beneficiary MUST equal the proposer's registered `ValidatorConfigV2` fee recipient, resolved from parent state. A proposer without a V2 entry makes the block invalid. A registered zero address is valid; fees credited to it are not distributable. See [TIP-1152](https://tips.sh/1152).
+
 ### Block body
 The block body in Tempo retains the canonical Ethereum block body structure. It MUST NOT contain system transactions. Its transactions are subject to `general_gas_limit` on non-payment transactions.
 

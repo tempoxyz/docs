@@ -388,7 +388,7 @@ This read switch is implemented in CL logic. V2 does not proxy reads to V1.
 **Validator addition and deactivation**: there is no warmup or cooldown in V2. Added validators are added to the DKG player set on the next epoch; deactivated validators leave on the next epoch.
 (both in the case of successful DKG rounds; on failure DKG still falls back to its previous state, which might include validators that are marked inactive as per the contract).
 
-**Fee recipients**: Block builders use the proposer's registered `feeRecipient` once ValidatorConfig V2 is initialized.
+**Fee recipients**: Block builders use the proposer's registered `feeRecipient`. Under [TIP-1152](https://tips.sh/1152), block execution resolves this entry from parent state and rejects a missing entry or a beneficiary that doesn't match it. Fees credited to a registered zero address are not distributable.
 
 #### DKG Player Selection
 
