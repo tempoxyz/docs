@@ -602,6 +602,8 @@ The enshrined `TIP20ChannelReserve` precompile at [`0x4D505000000000000000000000
 
 See [TIP-1095](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1095.md) for the operation-specific authorization rules and the [channel lifecycle](/docs/protocol/upgrades/t5#enshrined-tip-20-reserve-channel) for descriptors and vouchers.
 
+Under the active channel rules, the voucher signer is `authorizedSigner` if nonzero, or the payer otherwise. `open` and nonzero `topUp` revert with `RootKeyRetired(signer)` if that signer has a nonzero configuration commitment. A configurable payer can use a separate single-key voucher signer. Settlement and close still verify an original signer’s voucher without a retirement check for funds already deposited. A zero `topUp` doesn't check signer retirement. See [TIP-1113](https://tips.sh/1113).
+
 <span id="configurable-voucher-signers" />
 
 #### Configurable voucher signers (T15)
@@ -645,7 +647,7 @@ error SaltNotSignerCommitment(address signer, bytes32 commitment);
 
 A zero `topUp` still succeeds in each case and cancels a pending close request.
 
-**Close channels before migrating.** Close open channels before a payer becomes a configurable account, whether by [upgrading a single-key account](/docs/accounts/account-configuration/account-upgrade) or by registering a configuration for an address that had none. A channel opened before the migration has a zero opening commitment: its vouchers can still be signed only by the original key or the version-0 configuration that derives the address, never by a configuration the account registers or rotates to, and a nonzero `topUp` reverts with `RootKeyRetired`. In wallets, offer to close these channels as part of the migration and reopen them afterwards with the commitment as `salt`.
+**Close channels before migrating the voucher signer (T15).** Close open channels before their voucher signer becomes a configurable account, whether by [upgrading a single-key account](/docs/accounts/account-configuration/account-upgrade) or by registering a configuration for an address that had none. A channel opened before the migration has a zero opening commitment: its vouchers can still be signed only by the original key or the version-0 configuration that derives the address, never by a configuration the account registers or rotates to, and a nonzero `topUp` reverts with `RootKeyRetired`. In wallets, offer to close these channels as part of the migration and reopen them afterwards with the commitment as `salt`.
 
 
 ## TIP20Factory
