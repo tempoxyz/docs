@@ -84,7 +84,8 @@ interface IAccountKeychain {
     enum SignatureType {
         Secp256k1,
         P256,
-        WebAuthn
+        WebAuthn,
+        ConfigurableAccount
     }
 
     struct TokenLimit {
@@ -236,6 +237,7 @@ The packed key record retains the former `is_admin` byte, but it grants no autho
 - `keyId` MUST NOT already be authorized with `expiry > 0` (reverts with `KeyAlreadyExists`)
 - `keyId` MUST NOT have been previously revoked (reverts with `KeyAlreadyRevoked` - prevents replay attacks)
 - `signatureType` MUST be `0` (Secp256k1), `1` (P256), `2` (WebAuthn), or `3` (configurable account, since T14). Any value of `4` or more reverts with empty data.
+- A configurable grant uses the delegate's account address as `keyId`. It MUST NOT name the parent or an ineligible address and MUST have no code when unregistered or the configurable-account code marker when registered. A new primitive grant to a key with a nonzero commitment reverts with `InvalidSignatureType()`. See [TIP-1111](https://tips.sh/1111).
 - `config.expiry` MUST be strictly greater than the current block timestamp (reverts with `ExpiryInPast`)
 - To authorize a non-expiring key, omit `key_authorization.expiry` in the transaction RLP or pass `u64::MAX` when calling the precompile ABI directly. Do not pass `0`.
 - `enforceLimits` determines whether spending limits are enforced for this key
