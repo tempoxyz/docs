@@ -243,6 +243,19 @@ describe('docs routing redirects', () => {
     })
   })
 
+  it.each([
+    ['compose', '/docs/accounts/fees/fee-sponsorship'],
+    ['keyManager', '/docs/accounts/authentication/passkeys'],
+  ])('redirects retired TypeScript Handler.%s docs to %s', (handler, destination) => {
+    const legacySource = `/sdk/typescript/server/handler.${handler}`
+    for (const source of [legacySource, `/developers/docs${legacySource}`]) {
+      expect(findRedirect(source)).toMatchObject({
+        destination: developersProxyDestination(destination),
+        permanent: true,
+      })
+    }
+  })
+
   describe('proxied legacy documentation routes', () => {
     it.each(proxiedLegacyDocsRoutes)('mirrors $source at the /developers mount', ({
       source,

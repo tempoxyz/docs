@@ -82,6 +82,14 @@ export const proxiedLegacyDocsRoutes = [
     source: '/docs/sdk/typescript/server/handler.feePayer',
     destination: '/docs/api/fee-payer',
   },
+  {
+    source: '/docs/sdk/typescript/server/handler.compose',
+    destination: '/docs/accounts/fees/fee-sponsorship',
+  },
+  {
+    source: '/docs/sdk/typescript/server/handler.keyManager',
+    destination: '/docs/accounts/authentication/passkeys',
+  },
   { source: '/accounts/server', destination: '/docs/api/fee-payer' },
   {
     source: '/accounts/server/handler.feePayer',
@@ -224,6 +232,14 @@ export const legacyDocsHostRoutes = [
   {
     source: '/sdk/typescript/server/handler.feePayer',
     destination: `${canonicalDevelopersOrigin}/docs/api/fee-payer`,
+  },
+  {
+    source: '/sdk/typescript/server/handler.compose',
+    destination: `${canonicalDevelopersOrigin}/docs/accounts/fees/fee-sponsorship`,
+  },
+  {
+    source: '/sdk/typescript/server/handler.keyManager',
+    destination: `${canonicalDevelopersOrigin}/docs/accounts/authentication/passkeys`,
   },
   { source: '/accounts/server', destination: `${canonicalDevelopersOrigin}/docs/api/fee-payer` },
   {
