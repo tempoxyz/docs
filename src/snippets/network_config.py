@@ -2,7 +2,9 @@
 import os
 from web3 import Web3
 from pytempo import Call, TempoTransaction
-from pytempo.contracts import ALPHA_USD, BETA_USD, TIP20
+from pytempo.contracts import PATH_USD, TIP20
+
+OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
 
 w3 = Web3(Web3.HTTPProvider("https://rpc.moderato.tempo.xyz"))
 account = w3.eth.account.from_key(os.environ["TEMPO_PRIVATE_KEY"])
@@ -10,7 +12,7 @@ recipient = Web3.to_checksum_address(os.environ["TEMPO_RECIPIENT"])
 # // [!endregion setup]
 
 # // [!region transaction]
-def make_transaction(calls, fee_token=ALPHA_USD):
+def make_transaction(calls, fee_token=OUSD):
     rpc_calls = [{
         "to": Web3.to_checksum_address(bytes(call.to)),
         "data": "0x" + call.data.hex(),

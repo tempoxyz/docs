@@ -8,7 +8,7 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { paymentToken } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function GrantTokenRoles(
@@ -64,12 +64,13 @@ export function GrantTokenRoles(
       token: tokenAddress,
       roles: roles,
       to: address,
-      feeToken: alphaUsd,
+      feeToken: paymentToken,
     })
   }
 
   return (
     <Step
+      testnetOnly
       active={!!tokenAddress && !hasAllRoles && (last ? true : !grant.isSuccess)}
       completed={grant.isSuccess || hasAllRoles}
       actions={

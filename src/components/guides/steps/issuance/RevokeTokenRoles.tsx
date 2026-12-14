@@ -8,7 +8,7 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { paymentToken } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function RevokeTokenRoles(
@@ -64,12 +64,13 @@ export function RevokeTokenRoles(
       token: tokenAddress,
       roles: roles,
       from: address,
-      feeToken: alphaUsd,
+      feeToken: paymentToken,
     })
   }
 
   return (
     <Step
+      testnetOnly
       active={!!tokenAddress && hasAnyRole && (last ? true : !revoke.isSuccess)}
       completed={revoke.isSuccess}
       actions={

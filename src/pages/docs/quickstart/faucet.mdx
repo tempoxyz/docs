@@ -1,7 +1,7 @@
 ---
 title: "Tempo faucet: get testnet funds"
 seoTitle: "Get Testnet Faucet Funds | Tempo Docs"
-description: Get free test stablecoins on Tempo Testnet. Connect your wallet or enter any address to receive OUSD, pathUSD, AlphaUSD, BetaUSD, and ThetaUSD.
+description: Get free test stablecoins on Tempo Testnet. Connect your wallet or enter any address to receive OUSD and pathUSD.
 mipd: true
 interactive: true
 ogImage: /og/2026-q4/og_2026-q4_docs_quickstart-faucet_title-f5_v02.png
@@ -21,7 +21,7 @@ import { Tabs, Tab } from 'vocs'
 
 # Tempo faucet: get testnet funds
 
-Get test OUSD, pathUSD, and other stablecoins on Tempo testnet.
+Get test OUSD and pathUSD on Tempo testnet.
 
 <Tabs>
   <Tab title="Fund an address">
@@ -42,7 +42,7 @@ Send test stablecoins to any address.
 Connect your wallet to receive test stablecoins directly.
 
 <div className={ui.div2().className}/>
-<Demo.Container name="Connect and fund your wallet" footerVariant="balances" tokens={[Token.ousd, Token.pathUsd, Token.alphaUsd, Token.betaUsd, Token.thetaUsd]} balanceSource="wallet">
+<Demo.Container name="Connect and fund your wallet" footerVariant="balances" tokens={[Token.ousd, Token.pathUsd]} balanceSource="wallet">
   <ConnectWallet stepNumber={1} />
   <AddFundsToWallet stepNumber={2} />
   <AddTokensToWallet stepNumber={3} />
@@ -95,6 +95,3 @@ The faucet funds the following test assets. Check the resulting balances after f
 |-------|---------|
 | [OUSD](https://explore.testnet.tempo.xyz/address/0x20c0000000000000000000006a37da5c996874be) | `0x20c0000000000000000000006a37da5c996874be` |
 | [pathUSD](https://explore.testnet.tempo.xyz/address/0x20c0000000000000000000000000000000000000) | `0x20c0000000000000000000000000000000000000` |
-| [AlphaUSD](https://explore.testnet.tempo.xyz/address/0x20c0000000000000000000000000000000000001) | `0x20c0000000000000000000000000000000000001` |
-| [BetaUSD](https://explore.testnet.tempo.xyz/address/0x20c0000000000000000000000000000000000002) | `0x20c0000000000000000000000000000000000002` |
-| [ThetaUSD](https://explore.testnet.tempo.xyz/address/0x20c0000000000000000000000000000000000003)   | `0x20c0000000000000000000000000000000000003` |

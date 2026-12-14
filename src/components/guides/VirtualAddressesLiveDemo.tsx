@@ -22,7 +22,7 @@ import { useClient, useConnect, useConnection, useDisconnect, useWriteContract }
 import { Hooks } from 'wagmi/tempo'
 import { useTempoIdConnector } from '../../wagmi.config'
 import { Button, ExplorerAccountLink, ExplorerLink, Logout, Step, StringFormatter } from './Demo'
-import { alphaUsd, ousd, pathUsd } from './tokens'
+import { isModerato, pathUsd, paymentToken, paymentTokenSymbol } from './tokens'
 import * as ui from './VirtualAddressesLiveDemo.recipes'
 
 const TEST_MNEMONIC = 'test test test test test test test test test test test junk'
@@ -126,8 +126,6 @@ export function VirtualAddressesLiveDemo() {
   const tempoEnv = import.meta.env.VITE_TEMPO_ENV
   const isLocalnet = tempoEnv === 'localnet'
   const isDevnet = tempoEnv === 'devnet'
-  const isModerato = !isLocalnet && !isDevnet
-  const paymentToken = isModerato ? ousd : pathUsd
   const isPublicTestnet = isDevnet || isModerato
   const isSupported = isLocalnet || isPublicTestnet
   const hasExplorerLink = isModerato || Boolean(import.meta.env.VITE_EXPLORER_OVERRIDE)
@@ -186,7 +184,7 @@ export function VirtualAddressesLiveDemo() {
 
   const { data: feeBalance } = Hooks.token.useGetBalance({
     account: address,
-    token: alphaUsd,
+    token: pathUsd,
     query: {
       enabled: Boolean(address && isLocalnet),
     },
@@ -314,7 +312,7 @@ export function VirtualAddressesLiveDemo() {
           amount: parseUnits('1000', 6),
           chain: tempoLocalnet,
           to: target,
-          token: alphaUsd,
+          token: pathUsd,
         })
         return
       }
@@ -352,7 +350,7 @@ export function VirtualAddressesLiveDemo() {
       if (!publicClient) throw new Error('Runtime client unavailable.')
 
       const masterAddress = address as Address
-      await ensureAccountFunded(masterAddress, isPublicTestnet ? [] : [alphaUsd])
+      await ensureAccountFunded(masterAddress, isPublicTestnet ? [] : [pathUsd])
       const mined = await mineSalt(masterAddress)
 
       const txHash = await writeContractAsync({
@@ -395,7 +393,7 @@ export function VirtualAddressesLiveDemo() {
       )
       const amount = parseUnits('100', decimals)
 
-      await ensureAccountFunded(demoSender.address, isLocalnet ? [alphaUsd] : [paymentToken])
+      await ensureAccountFunded(demoSender.address, [paymentToken])
 
       if (isLocalnet) {
         if (!demoAdminClient) throw new Error('Localnet admin client unavailable.')
@@ -497,7 +495,7 @@ export function VirtualAddressesLiveDemo() {
     </Button>
   )
 
-  const tokenSymbol = isModerato ? 'OUSD' : 'pathUSD'
+  const tokenSymbol = paymentTokenSymbol
 
   return (
     <div {...ui.virtualAddressesLiveDemoLayout()}>

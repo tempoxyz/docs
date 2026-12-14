@@ -137,7 +137,7 @@ const receipt = await client.sendTransactionSync({
 import { Hooks } from 'wagmi/tempo'
 import { getAddress, parseUnits } from 'viem'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
 
 // @noErrors
 function SendSponsoredPayment() {
@@ -155,7 +155,7 @@ function SendSponsoredPayment() {
           amount: parseUnits('100', 6), // [!code hl]
           feePayer: true, // [!code focus]
           to: recipient, // [!code hl]
-          token: alphaUsd, // [!code hl]
+          token: ousd, // [!code hl]
         }) // [!code hl]
       }
     }>

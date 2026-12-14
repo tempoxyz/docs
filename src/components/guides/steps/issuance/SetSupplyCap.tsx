@@ -7,7 +7,7 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { paymentToken } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function SetSupplyCap(props: DemoStepProps) {
@@ -44,7 +44,7 @@ export function SetSupplyCap(props: DemoStepProps) {
     setSupplyCap.mutate({
       token: tokenAddress,
       supplyCap: parseUnits('1000', metadata?.decimals || 6),
-      feeToken: alphaUsd,
+      feeToken: paymentToken,
     })
   }
 
@@ -55,6 +55,7 @@ export function SetSupplyCap(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !setSupplyCap.isSuccess)}
       completed={setSupplyCap.isSuccess || hasSupplyCap}
       actions={

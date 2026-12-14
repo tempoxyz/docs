@@ -132,12 +132,12 @@ test('Zones demos complete using an isolated faucet-funded passkey', async ({ pa
         .click({ timeout: 45_000 })
       await completed(page, 'Confirm the credited OUSD balance in Zone B.')
     })
-    await test.step('Cross-zone swap credits betaUSD in Zone B', async () => {
+    await test.step('Cross-zone swap credits pathUSD in Zone B', async () => {
       await page.goto('/docs/guide/private-zones/swap-across-zones')
       await page
-        .getByRole('button', { name: 'Swap 25 OUSD into Zone B betaUSD', exact: true })
+        .getByRole('button', { name: 'Swap 25 OUSD into Zone B pathUSD', exact: true })
         .click({ timeout: 45_000 })
-      await completed(page, 'Confirm the credited betaUSD balance in Zone B.')
+      await completed(page, 'Confirm the credited pathUSD balance in Zone B.')
     })
     await test.step('Authenticated withdrawal settles to the public chain', async () => {
       await page.goto('/docs/guide/private-zones/withdraw-from-a-zone')

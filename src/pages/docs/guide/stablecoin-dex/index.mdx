@@ -23,15 +23,15 @@ Try the [swap walkthrough](/docs/guide/stablecoin-dex/executing-swaps) with a te
 
 ## Swap stablecoins
 
-Choose the input and output tokens, request a quote, and set the minimum output your application accepts. This example swaps one AlphaUSD for BetaUSD, two test stablecoins on Moderato testnet. The pair needs available liquidity.
+Choose the input and output tokens, request a quote, and set the minimum output your application accepts. This example swaps one OUSD for pathUSD on Moderato testnet. The pair needs available liquidity.
 
-The example reuses the clients and values from [Network examples](/docs/network/examples). Viem imports `client`, `alphaUsd`, and `betaUsd` from `network.config.ts`. The CLI uses the `DEX`, `TOKEN` (AlphaUSD), `BETA_TOKEN`, and `RPC_URL` shell variables. Python imports from `network_config.py`.
+The example reuses the clients and values from [Network examples](/docs/network/examples). Viem imports `client`, `ousd`, and `pathUsd` from `network.config.ts`. The CLI uses the `DEX`, `TOKEN` (OUSD), `PATH_TOKEN`, and `RPC_URL` shell variables. Python imports from `network_config.py`.
 
 :::::steps
 
 ### Get a quote
 
-Ask the DEX how much BetaUSD one AlphaUSD buys. The amounts are integers in base units, and these stablecoins have six decimals, so `1000000` is one AlphaUSD. `quoteSwapExactAmountIn` takes the input token, output token, and input amount.
+Ask the DEX how much pathUSD one OUSD buys. The amounts are integers in base units, and these stablecoins have six decimals, so `1000000` is one OUSD. `quoteSwapExactAmountIn` takes the input token, output token, and input amount.
 
 ::::code-group
 
@@ -42,7 +42,7 @@ Ask the DEX how much BetaUSD one AlphaUSD buys. The amounts are integers in base
 ```bash [CLI]
 QUOTE=$(cast call "$DEX" \
   'quoteSwapExactAmountIn(address,address,uint128)(uint128)' \
-  "$TOKEN" "$BETA_TOKEN" 1000000 --rpc-url "$RPC_URL" --json | jq -r '.[0]')
+  "$TOKEN" "$PATH_TOKEN" 1000000 --rpc-url "$RPC_URL" --json | jq -r '.[0]')
 ```
 
 ```ts [Wagmi]
@@ -50,10 +50,10 @@ QUOTE=$(cast call "$DEX" \
 ```
 
 ```python [Python]
-from network_config import ALPHA_USD, BETA_USD, dex
+from network_config import OUSD, PATH_USD, dex
 
 quote = dex.functions.quoteSwapExactAmountIn(
-    ALPHA_USD, BETA_USD, 1_000_000
+    OUSD, PATH_USD, 1_000_000
 ).call()
 ```
 
@@ -67,7 +67,7 @@ The DEX needs no separate `approve` before the swap. [Implicit approval](/docs/p
 
 Set `minAmountOut` to the lowest output you accept. It's `min_amount_out` in Python and the fourth argument in the CLI. This example accepts at most 0.5% less than the quote. A quote doesn't reserve liquidity, so the DEX reverts the swap if it can't meet `minAmountOut`.
 
-The CLI pays the network fee in AlphaUSD with `--tempo.fee-token`, and `--interactive` prompts for the signing key. The Python script continues from the quote step.
+The CLI pays the network fee in OUSD with `--tempo.fee-token`, and `--interactive` prompts for the signing key. The Python script continues from the quote step.
 
 ::::code-group
 
@@ -78,7 +78,7 @@ The CLI pays the network fee in AlphaUSD with `--tempo.fee-token`, and `--intera
 ```bash [CLI]
 MIN_OUT=$((QUOTE * 995 / 1000))
 cast send "$DEX" 'swapExactAmountIn(address,address,uint128,uint128)' \
-  "$TOKEN" "$BETA_TOKEN" 1000000 "$MIN_OUT" \
+  "$TOKEN" "$PATH_TOKEN" 1000000 "$MIN_OUT" \
   --rpc-url "$RPC_URL" --tempo.fee-token "$TOKEN" --interactive
 ```
 
@@ -91,7 +91,7 @@ from pytempo.contracts import StablecoinDEX
 from network_config import make_transaction, submit
 
 call = StablecoinDEX.swap_exact_amount_in(
-    token_in=ALPHA_USD, token_out=BETA_USD,
+    token_in=OUSD, token_out=PATH_USD,
     amount_in=1_000_000, min_amount_out=quote * 995 // 1000,
 )
 receipt = submit(make_transaction((call,)))

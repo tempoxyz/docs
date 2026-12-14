@@ -9,7 +9,7 @@ ogImage: /og/2026-q4/og_2026-q4_docs_network-examples_title-f5_v02.png
 
 Set up the clients used by the Network guides: [Send a transaction](/docs/network/transactions), [Pay fees](/docs/network/fees), [TIP-20 tokens](/docs/network/tokens), and [Deploy a contract](/docs/network/contracts).
 
-The examples run on Moderato, Tempo's testnet ([chain ID `42431`, RPC `https://rpc.moderato.tempo.xyz`](/docs/accounts/wallets/add-tempo-to-your-wallet)). They pay network fees in AlphaUSD, a test stablecoin at `0x20c0000000000000000000000000000000000001`. BetaUSD, at `0x20c0000000000000000000000000000000000002`, is a second test stablecoin for swap examples. Both are [TIP-20 tokens](/docs/protocol/tip20/overview), Tempo's stablecoin token standard, with 6 decimals: 1,000,000 base units is one AlphaUSD.
+The examples run on Moderato, Tempo's testnet ([chain ID `42431`, RPC `https://rpc.moderato.tempo.xyz`](/docs/accounts/wallets/add-tempo-to-your-wallet)). They pay network fees in OUSD, a test stablecoin at `0x20c0000000000000000000006a37DA5C996874BE`. pathUSD, at `0x20c0000000000000000000000000000000000000`, is the second stablecoin for swap examples. Both are [TIP-20 tokens](/docs/protocol/tip20/overview), Tempo's stablecoin token standard, with 6 decimals: 1,000,000 base units is one OUSD.
 
 Each setup reads the same three environment variables. Keep private keys on your server.
 
@@ -23,7 +23,7 @@ Fund the sender with the [faucet](/docs/quickstart/faucet).
 
 ## Viem setup
 
-Use an ESM project (`"type": "module"` in `package.json`). Install `viem` and a TypeScript runner with `pnpm add viem` and `pnpm add -D tsx`. Save this file as `network.config.ts` beside the example you run. It requires `TEMPO_PRIVATE_KEY` and `TEMPO_RECIPIENT`, and exports `alphaUsd`, `betaUsd`, `recipient`, and a Moderato `client` that signs with your key and pays fees in AlphaUSD:
+Use an ESM project (`"type": "module"` in `package.json`). Install `viem` and a TypeScript runner with `pnpm add viem` and `pnpm add -D tsx`. Save this file as `network.config.ts` beside the example you run. It requires `TEMPO_PRIVATE_KEY` and `TEMPO_RECIPIENT`, and exports `ousd`, `pathUsd`, `recipient`, and a Moderato `client` that signs with your key and pays fees in OUSD:
 
 ```ts [network.config.ts]
 // [!include ~/snippets/network.config.ts:setup]
@@ -35,7 +35,7 @@ This complete transaction example builds one call, fills transaction fields, sig
 // [!include ~/snippets/network-transactions.ts]
 ```
 
-Each guide's snippets import `client`, `alphaUsd`, `betaUsd`, and `recipient` from `./network.config` as needed. Fee snippets also import `formatUnits` from `viem`. Exchange snippets, which swap on the [Stablecoin DEX](/docs/guide/stablecoin-dex), import `Addresses` from `viem/tempo`.
+Each guide's snippets import `client`, `ousd`, `pathUsd`, and `recipient` from `./network.config` as needed. Fee snippets also import `formatUnits` from `viem`. Exchange snippets, which swap on the [Stablecoin DEX](/docs/guide/stablecoin-dex), import `Addresses` from `viem/tempo`.
 
 ### Sponsored transactions
 
@@ -45,11 +45,11 @@ A sponsor, or fee payer, pays a transaction's network fee for the sender. Modera
 // [!include ~/snippets/network-fees.ts:sponsor-config]
 ```
 
-The [fee examples](/docs/network/fees#sponsor-fees) use this `sponsored` client. The sponsor pays only the fee, so the sender still needs the AlphaUSD it transfers.
+The [fee examples](/docs/network/fees#sponsor-fees) use this `sponsored` client. The sponsor pays only the fee, so the sender still needs the OUSD it transfers.
 
 ## Wagmi setup
 
-Use Wagmi actions inside a browser application where the user connects Tempo Wallet, which signs for their account. Install `wagmi`, `viem`, and `@tanstack/react-query`. Save this configuration as `network.wagmi.config.ts`. It exports `alphaUsd`, `betaUsd`, and a `config` that selects Moderato with AlphaUSD fees. Its Tempo Wallet connector sends actions that pass `feePayer: true` to the test sponsor:
+Use Wagmi actions inside a browser application where the user connects Tempo Wallet, which signs for their account. Install `wagmi`, `viem`, and `@tanstack/react-query`. Save this configuration as `network.wagmi.config.ts`. It exports `ousd`, `pathUsd`, and a `config` that selects Moderato with OUSD fees. Its Tempo Wallet connector sends actions that pass `feePayer: true` to the test sponsor:
 
 ```ts [network.wagmi.config.ts]
 // [!include ~/snippets/network.wagmi.config.ts:setup]
@@ -65,7 +65,7 @@ import { Actions as ViemActions, Addresses } from 'viem/tempo'
 import { estimateGas, getGasPrice } from 'wagmi/actions'
 import { waitForTransactionReceipt } from 'wagmi/actions'
 import { Actions } from 'wagmi/tempo'
-import { alphaUsd, betaUsd, config } from './network.wagmi.config'
+import { config, ousd, pathUsd } from './network.wagmi.config'
 ```
 
 `Actions` sends through the connected wallet. `ViemActions.token.transfer.call` only encodes a transfer call, which fee estimation passes to `estimateGas`. The [wallet payment demo](/docs/guide/payments/send-a-payment#send-payment-demo) shows React hooks for pending state and confirmation.
@@ -86,13 +86,13 @@ Use `mppConfig` for that app's `WagmiProvider` and connect flow. Mainnet service
 
 Install the latest [Foundry](/docs/sdk/foundry#get-started-with-foundry) with Tempo support. The snippets use `cast` for contract calls and transactions. `--interactive` prompts for the test account's signing key. The Exchange quote command also uses `jq` to read the JSON result.
 
-Export the shared values. `TOKEN` is AlphaUSD and `BETA_TOKEN` is BetaUSD. `FACTORY` is the TIP-20 factory that creates tokens, and `DEX` is the Stablecoin DEX:
+Export the shared values. `TOKEN` is OUSD and `PATH_TOKEN` is pathUSD. `FACTORY` is the TIP-20 factory that creates tokens, and `DEX` is the Stablecoin DEX:
 
 ```bash
 export RPC_URL=https://rpc.moderato.tempo.xyz
 export SENDER="$TEMPO_SENDER_ADDRESS"
-export TOKEN=0x20c0000000000000000000000000000000000001
-export BETA_TOKEN=0x20c0000000000000000000000000000000000002
+export TOKEN=0x20c0000000000000000000006a37DA5C996874BE
+export PATH_TOKEN=0x20c0000000000000000000000000000000000000
 export FACTORY=0x20fc000000000000000000000000000000000000
 export DEX=0xdec0000000000000000000000000000000000000
 ```
@@ -103,13 +103,13 @@ The [token creation example](/docs/network/tokens) stores its new token's addres
 
 Install `pytempo` with `pip install pytempo`. Save these blocks, in order, as `network_config.py` beside your script. The examples use pytempo 0.7.0 with web3.py 7 or 8.
 
-The first block connects web3.py to Moderato. It creates `account` from `TEMPO_PRIVATE_KEY` and `recipient` from `TEMPO_RECIPIENT`, and imports `ALPHA_USD`, `BETA_USD`, and `TIP20` from pytempo:
+The first block connects web3.py to Moderato. It creates `account` from `TEMPO_PRIVATE_KEY` and `recipient` from `TEMPO_RECIPIENT`, imports `PATH_USD` and `TIP20` from pytempo, and sets `OUSD` to the OUSD address:
 
 ```python [network_config.py]
 // [!include ~/snippets/network_config.py:setup]
 ```
 
-The second block defines two helpers. `make_transaction(calls, fee_token=ALPHA_USD)` returns an unsigned [Tempo Transaction](/docs/guide/tempo-transaction), Tempo's transaction type that runs a batch of calls,, with chain ID, nonce, fee token, and gas limit filled. It estimates the complete batch, adds a 20% gas buffer, and sets a maximum gas price at twice the current suggestion. Review those choices for your application. `submit(tx)` signs, broadcasts, waits for the receipt, and raises if the transaction reverted.
+The second block defines two helpers. `make_transaction(calls, fee_token=OUSD)` returns an unsigned [Tempo Transaction](/docs/guide/tempo-transaction), Tempo's transaction type that runs a batch of calls, with chain ID, nonce, fee token, and gas limit filled. It estimates the complete batch, adds a 20% gas buffer, and sets a maximum gas price at twice the current suggestion. Review those choices for your application. `submit(tx)` signs, broadcasts, waits for the receipt, and raises if the transaction reverted.
 
 ```python [network_config.py]
 // [!include ~/snippets/network_config.py:transaction]
@@ -127,12 +127,12 @@ Use each guide's Python imports, or import the shared names you need from `netwo
 
 JSON-RPC reads use the Moderato RPC endpoint, `https://rpc.moderato.tempo.xyz`, without an API key.
 
-Gas estimation (`eth_estimateGas`) needs the sender address and calldata. Run this block. It reads `TEMPO_SENDER_ADDRESS` and `TEMPO_RECIPIENT` and uses [Cast](/docs/sdk/foundry) to encode a one-AlphaUSD transfer as `CALL_DATA`:
+Gas estimation (`eth_estimateGas`) needs the sender address and calldata. Run this block. It reads `TEMPO_SENDER_ADDRESS` and `TEMPO_RECIPIENT` and uses [Cast](/docs/sdk/foundry) to encode a one-OUSD transfer as `CALL_DATA`:
 
 ```bash
 export RPC_URL=https://rpc.moderato.tempo.xyz
 export SENDER="$TEMPO_SENDER_ADDRESS"
-export TOKEN=0x20c0000000000000000000000000000000000001
+export TOKEN=0x20c0000000000000000000006a37DA5C996874BE
 export CALL_DATA=$(cast calldata 'transfer(address,uint256)' "$TEMPO_RECIPIENT" 1000000)
 ```
 

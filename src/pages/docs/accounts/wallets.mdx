@@ -105,7 +105,7 @@ To keep the address instead, [upgrade the account in place](/docs/accounts/accou
 
 If a user already has a Tempo Account, sign them in with Tempo through the [Accounts SDK](https://accounts.tempo.com). Tempo holds the account's keys, and your app receives the user's address and an access key that signs within the limits the user approves. Tempo sends transactions through its own RPC endpoint, not your own client. The demo and code run on testnet, whose stablecoins have no value.
 
-<Demo.Container name="Connect Tempo Wallet" footerVariant="balances" tokens={[Demo.alphaUsd]} showRestart={false}>
+<Demo.Container name="Connect Tempo Wallet" footerVariant="balances" tokens={[Demo.ousd]} showRestart={false}>
   <SignInWithTempo stepNumber={1} />
 </Demo.Container>
 
@@ -120,8 +120,8 @@ import { Accounts } from 'accounts'
 import { viem } from 'accounts/plugins'
 
 export const accounts = Accounts.create({
-  // Each sign-in requests an access key that sends up to 100 AlphaUSD for a day.
-  accessKey: () => ({ expiry: '1d', limits: [{ limit: '100', token: 'alphaUSD' }] }),
+  // Each sign-in requests an access key that sends up to 100 OUSD for a day.
+  accessKey: () => ({ expiry: '1d', limits: [{ limit: '100', token: 'ousd' }] }),
   chain: 'testnet',
   plugins: [viem()],
 })

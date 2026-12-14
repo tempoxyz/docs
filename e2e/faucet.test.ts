@@ -55,7 +55,7 @@ test('fund a connected passkey wallet via faucet', async ({ page }) => {
   // Request funds once the demo's initial balance reads finish, as a reader would, so the
   // faucet call doesn't compete with them for the public RPC's per-client rate limit.
   const balances = page.getByText('Personal balances', { exact: true }).locator('..')
-  for (const symbol of ['OUSD', 'PathUSD', 'AlphaUSD', 'BetaUSD', 'ThetaUSD'])
+  for (const symbol of ['OUSD', 'PathUSD'])
     await expect(balances).toContainText(symbol, { timeout: 30000 })
 
   const addFundsStep = getDemoStep(page, 'Add testnet funds to your wallet.')

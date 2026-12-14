@@ -6,24 +6,24 @@ import { useConnection, useConnectionEffect, useSendTransactionSync } from 'wagm
 import { Hooks } from 'wagmi/tempo'
 import { Button, ExplorerLink } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd, betaUsd } from '../../tokens'
+import { ousd, pathUsd } from '../../tokens'
 import * as ui from './BuySwap.recipes'
 
 export function BuySwap({ onSuccess }: { onSuccess?: () => void }) {
   const { address } = useConnection()
 
   const { data: tokenInMetadata } = Hooks.token.useGetMetadata({
-    token: betaUsd,
+    token: pathUsd,
   })
   const { data: tokenOutMetadata } = Hooks.token.useGetMetadata({
-    token: alphaUsd,
+    token: ousd,
   })
 
   const amount = parseUnits('10', tokenInMetadata?.decimals || 6)
 
   const { data: quote } = Hooks.dex.useBuyQuote({
-    tokenIn: betaUsd,
-    tokenOut: alphaUsd,
+    tokenIn: pathUsd,
+    tokenOut: ousd,
     amountOut: amount,
     query: {
       enabled: !!address,
@@ -52,15 +52,15 @@ export function BuySwap({ onSuccess }: { onSuccess?: () => void }) {
     Actions.dex.buy.call({
       amountOut: amount,
       maxAmountIn,
-      tokenIn: betaUsd,
-      tokenOut: alphaUsd,
+      tokenIn: pathUsd,
+      tokenOut: ousd,
     }),
   ]
 
   return (
     <div {...ui.buySwapLayout()}>
       <div {...ui.buySwapLayout2()}>
-        <h3 {...ui.buySwapHeading()}>Buy 10 AlphaUSD with BetaUSD</h3>
+        <h3 {...ui.buySwapHeading()}>Buy 10 OUSD with pathUSD</h3>
         <Button
           variant={sendTransaction.isSuccess ? 'default' : 'accent'}
           disabled={!address || !quote || sendTransaction.isPending}

@@ -28,9 +28,9 @@ Share an account address you control with the sender. For customer-specific addr
 
 Show the network and token alongside the receiving address, then read incoming transfer events to confirm delivery. To accept only specific tokens or senders, [configure an address-level receive policy](/docs/accounts/policies/receive-policies) before sharing the address.
 
-This demo funds a test account and displays its token balances. The examples below use AlphaUSD on Moderato testnet. Configure your client or `RPC_URL` / `TEMPO_RPC_URL` for `https://rpc.moderato.tempo.xyz`; use an account you control as the recipient.
+This demo funds a test account and displays its token balances. The examples below use OUSD on Moderato testnet. Configure your client or `RPC_URL` / `TEMPO_RPC_URL` for `https://rpc.moderato.tempo.xyz`; use an account you control as the recipient.
 
-<Demo.Container name="Receive a Payment" footerVariant="balances" tokens={[Token.alphaUsd, Token.betaUsd, Token.thetaUsd]} src="tempoxyz/examples/tree/main/examples/payments">
+<Demo.Container name="Receive a Payment" footerVariant="balances" tokens={[Token.ousd, Token.pathUsd]} src="tempoxyz/examples/tree/main/examples/payments">
   <Connect stepNumber={1} />
   <AddFunds stepNumber={2} last />
 </Demo.Container>
@@ -56,7 +56,7 @@ Enter the receiving account as both `address` and `recipient`; the example uses 
 
 <OpenApi.Playground operationId="getAddressActivities" query="chainId=42431&type=transfer&recipient=0xbe058e1c4df8a4366a387bf595b284246a93039e" anchors={false} />
 
-For direct transfer subscriptions, use the [CLI, Viem, or Wagmi setup](/docs/guide/payments/send-a-payment/examples#choose-your-tools). Set `account` to the recipient and `token` to AlphaUSD. Wagmi hooks run inside a React component and clean up on unmount:
+For direct transfer subscriptions, use the [CLI, Viem, or Wagmi setup](/docs/guide/payments/send-a-payment/examples#choose-your-tools). Set `account` to the recipient and `token` to OUSD. Wagmi hooks run inside a React component and clean up on unmount:
 
 ::::code-group
 
@@ -70,7 +70,7 @@ const unwatch = client.token.watchTransfer({
 
 ```bash [CLI]
 cast logs 'Transfer(address indexed from,address indexed to,uint256 value)' \
-  '' "$TEMPO_ACCOUNT_ADDRESS" --address "$ALPHA_USD" \
+  '' "$TEMPO_ACCOUNT_ADDRESS" --address "$OUSD" \
   --subscribe --rpc-url wss://rpc.moderato.tempo.xyz
 ```
 
@@ -102,18 +102,18 @@ For a direct read, use the [client setup](/docs/guide/payments/send-a-payment/ex
 ::::code-group
 
 ```ts [Viem]
-const token = '0x20c0000000000000000000000000000000000001'
+const token = '0x20c0000000000000000000006a37DA5C996874BE'
 const balance = await client.token.getBalance({ account, token })
 console.log(balance.formatted)
 ```
 
 ```bash [CLI]
-cast erc20 balance "$ALPHA_USD" "$TEMPO_ACCOUNT_ADDRESS" --rpc-url "$TEMPO_RPC_URL"
+cast erc20 balance "$OUSD" "$TEMPO_ACCOUNT_ADDRESS" --rpc-url "$TEMPO_RPC_URL"
 ```
 
 ```tsx [Wagmi]
 import { Hooks } from 'wagmi/tempo'
-const token = '0x20c0000000000000000000000000000000000001'
+const token = '0x20c0000000000000000000006a37DA5C996874BE'
 const { data: balance, isPending, error } = Hooks.token.useGetBalance({ account, token })
 ```
 
@@ -121,7 +121,7 @@ const { data: balance, isPending, error } = Hooks.token.useGetBalance({ account,
 from web3 import Web3
 from pytempo.contracts import TIP20
 w3 = Web3(Web3.HTTPProvider("https://rpc.moderato.tempo.xyz"))
-token = Web3.to_checksum_address("0x20c0000000000000000000000000000000000001")
+token = Web3.to_checksum_address("0x20c0000000000000000000006a37DA5C996874BE")
 balance = TIP20(token).balance_of(w3, account=account_address)
 print(balance)
 ```

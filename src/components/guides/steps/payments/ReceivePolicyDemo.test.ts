@@ -1,7 +1,7 @@
 import { encodeAbiParameters, encodeEventTopics, type Hex, type TransactionReceipt } from 'viem'
 import { Abis, Addresses } from 'viem/tempo'
 import { describe, expect, it, vi } from 'vitest'
-import { betaUsd } from '../../tokens'
+import { pathUsd } from '../../tokens'
 import { findBlockedReceipt } from './ReceivePolicyDemo'
 
 vi.mock('../../Demo', () => ({
@@ -15,7 +15,7 @@ const receiver = '0x0000000000000000000000000000000000000001'
 const witness = '0x1234'
 function receipt({
   emitter = Addresses.receivePolicyGuard,
-  token = betaUsd as Hex,
+  token = pathUsd as Hex,
   to = receiver as Hex,
   amount = 1_000_000n,
 } = {}) {

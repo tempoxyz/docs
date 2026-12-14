@@ -20,7 +20,7 @@ import { useZoneAuthorization, type ZoneAuthClientLike } from '../../../lib/useZ
 import { Actions, createClient, Zone, http as zoneHttp } from '../../../lib/zone-sandbox-sdk'
 import { Button, ExplorerLink, Logout, ReceiptHash, Step } from '../Demo'
 import { SignInButtons } from '../EmbedPasskeys'
-import { betaUsd, ousd } from '../tokens'
+import { ousd, pathUsd } from '../tokens'
 import * as ui from './SwapAcrossZones.recipes'
 import { useStickyStepCompletion } from './useStickyStepCompletion.ts'
 
@@ -168,7 +168,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
     [address],
   )
   const targetFooterQueryKey = React.useMemo(
-    () => ['demo-zone-balance', address, ZONE_B.id, betaUsd],
+    () => ['demo-zone-balance', address, ZONE_B.id, pathUsd],
     [address],
   )
 
@@ -235,7 +235,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
         Actions.dex.getSellQuote(publicClient as never, {
           amountIn: SWAP_AMOUNT,
           tokenIn: ousd,
-          tokenOut: betaUsd,
+          tokenOut: pathUsd,
         }),
         publicClient.readContract({
           address: ZONE_B.portalAddress,
@@ -246,7 +246,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
           address: ZONE_B.portalAddress,
           abi: portalAbi,
           functionName: 'isTokenEnabled',
-          args: [betaUsd],
+          args: [pathUsd],
         }),
         publicClient.readContract({
           address: swapAndDepositRouter,
@@ -270,13 +270,13 @@ function ConnectedZoneFlow(props: { address: Hex }) {
         )
       }
       if (!targetTokenEnabled) {
-        throw new Error(`${ZONE_B.label} is not ready for betaUSD deposits yet.`)
+        throw new Error(`${ZONE_B.label} is not ready for pathUSD deposits yet.`)
       }
 
       const minimumOutput = applyOnePercentSlippageBuffer(quotedOutput)
       if (minimumOutput <= targetDepositFee) {
         throw new Error(
-          `The current OUSD -> betaUSD quote is too small to cover the ${ZONE_B.label} deposit fee.`,
+          `The current OUSD -> pathUSD quote is too small to cover the ${ZONE_B.label} deposit fee.`,
         )
       }
 
@@ -364,7 +364,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
         throw new Error('Authorize Zone B reads before submitting')
       const { amount: startingTargetBalance } = await targetZoneClient.token.getBalance({
         account: address,
-        token: betaUsd,
+        token: pathUsd,
       })
 
       const memo = toHex(crypto.getRandomValues(new Uint8Array(32)))
@@ -441,7 +441,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
           typeof recipient === 'string' &&
           typeof netAmount === 'bigint' &&
           sender.toLowerCase() === swapAndDepositRouter.toLowerCase() &&
-          token.toLowerCase() === betaUsd.toLowerCase() &&
+          token.toLowerCase() === pathUsd.toLowerCase() &&
           recipient.toLowerCase() === address.toLowerCase() &&
           log.args.memo === swapMutation.data.memo &&
           netAmount >= swapMutation.data.minimumTargetIncrease
@@ -477,7 +477,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
 
       const { amount } = await targetZoneClient.token.getBalance({
         account: address,
-        token: betaUsd,
+        token: pathUsd,
       })
       return (
         amount >= swapMutation.data.startingTargetBalance + swapMutation.data.minimumTargetIncrease
@@ -609,7 +609,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
           ? 'Submitting routed swap'
           : swapMutation.isSuccess
             ? 'Swap submitted'
-            : 'Swap 25 OUSD into Zone B betaUSD'}
+            : 'Swap 25 OUSD into Zone B pathUSD'}
       </Button>
     )
   }
@@ -650,7 +650,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
         type="button"
         variant="default"
       >
-        Reading Zone B betaUSD
+        Reading Zone B pathUSD
       </Button>
     )
   }
@@ -697,7 +697,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
         actions={stepFourAction}
         error={swapMutation.error ?? swapPrereqsQuery.error}
         number={4}
-        title={`Withdraw 25 OUSD from ${ZONE_A.label}, swap it, and route betaUSD into ${ZONE_B.label}.`}
+        title={`Withdraw 25 OUSD from ${ZONE_A.label}, swap it, and route pathUSD into ${ZONE_B.label}.`}
       >
         {routedSwapReceipt && (
           <StepBody>
@@ -713,7 +713,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
         actions={undefined}
         error={swapMutation.isSuccess ? settlementQuery.error : undefined}
         number={5}
-        title={`Wait for the routed betaUSD deposit to land in ${ZONE_B.label}.`}
+        title={`Wait for the routed pathUSD deposit to land in ${ZONE_B.label}.`}
       >
         {settlementTxHash && (
           <StepBody>{settlementTxHash && <ExplorerLink hash={settlementTxHash} />}</StepBody>
@@ -729,7 +729,7 @@ function ConnectedZoneFlow(props: { address: Hex }) {
           (settlementQuery.data ? targetZoneBalanceQuery.error : undefined)
         }
         number={6}
-        title={`Confirm the credited betaUSD balance in ${ZONE_B.label}.`}
+        title={`Confirm the credited pathUSD balance in ${ZONE_B.label}.`}
       />
     </>
   )
@@ -760,7 +760,7 @@ function DisconnectedZoneFlow() {
         actions={undefined}
         error={undefined}
         number={4}
-        title={`Withdraw 25 OUSD from ${ZONE_A.label}, swap it, and route betaUSD into ${ZONE_B.label}.`}
+        title={`Withdraw 25 OUSD from ${ZONE_A.label}, swap it, and route pathUSD into ${ZONE_B.label}.`}
       />
       <Step
         active={false}
@@ -768,7 +768,7 @@ function DisconnectedZoneFlow() {
         actions={undefined}
         error={undefined}
         number={5}
-        title={`Wait for the routed betaUSD deposit to land in ${ZONE_B.label}.`}
+        title={`Wait for the routed pathUSD deposit to land in ${ZONE_B.label}.`}
       />
       <Step
         active={false}
@@ -776,7 +776,7 @@ function DisconnectedZoneFlow() {
         actions={undefined}
         error={undefined}
         number={6}
-        title={`Confirm the credited betaUSD balance in ${ZONE_B.label}.`}
+        title={`Confirm the credited pathUSD balance in ${ZONE_B.label}.`}
       />
     </>
   )
@@ -794,7 +794,7 @@ function encodeRouterCallback(parameters: { memo: Hex; minimumOutput: bigint; re
       { type: 'bytes32' },
       { type: 'uint128' },
     ],
-    [false, betaUsd, ZONE_B.portalAddress, recipient, memo, minimumOutput],
+    [false, pathUsd, ZONE_B.portalAddress, recipient, memo, minimumOutput],
   )
 }
 

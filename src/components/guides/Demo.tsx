@@ -2,11 +2,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import * as React from 'react'
 import { type Address, type BaseError, isAddressEqual } from 'viem'
-import { tempoModerato } from 'viem/chains'
+import { tempo, tempoModerato } from 'viem/chains'
 import { Abis } from 'viem/tempo'
 import {
   useAccount,
+  useConfig,
   useConnect,
+  useConnection,
   useConnections,
   useDisconnect,
   useReadContract,
@@ -28,9 +30,9 @@ import { Container as ParentContainer } from '../Container'
 import { CopyIconSwap } from '../CopyIconSwap'
 import { isFundableWalletConnector } from '../lib/wallets'
 import * as ui from './Demo.recipes'
-import { alphaUsd } from './tokens'
+import { paymentToken } from './tokens'
 
-export { alphaUsd, betaUsd, ousd, pathUsd, thetaUsd } from './tokens'
+export { ousd, pathUsd, paymentToken } from './tokens'
 
 export const FAKE_RECIPIENT = '0xbeefcafe54750903ac1c8909323af7beb21ea2cb'
 export const FAKE_RECIPIENT_2 = '0xdeadbeef54750903ac1c8909323af7beb21ea2cb'
@@ -190,7 +192,10 @@ export function Container(
   const footerElement = React.useMemo(() => {
     if (props.footerVariant === 'balances')
       return (
-        <Container.BalancesFooter address={balanceAddress} tokens={props.tokens || [alphaUsd]} />
+        <Container.BalancesFooter
+          address={balanceAddress}
+          tokens={props.tokens || [paymentToken]}
+        />
       )
     if (props.footerVariant === 'source') return <Container.SourceFooter src={props.src} />
     return null
@@ -357,6 +362,20 @@ export namespace Container {
   }
 }
 
+const mainnetGuideMessage =
+  'This step sends on testnet. Switch your wallet connection back to testnet to continue.'
+
+/**
+ * The guides' config lists testnet first, and pages that move real funds list Tempo Mainnet first.
+ * A guide's connection can switch to Tempo Mainnet, where OUSD and pathUSD hold real value, so a
+ * `testnetOnly` step, one that signs with the connection, stays inactive there.
+ */
+function useOnMainnetInTestnetGuide() {
+  const config = useConfig()
+  const { chainId } = useConnection()
+  return config.chains[0]?.id !== tempo.id && chainId === tempo.id
+}
+
 export function Step(
   props: React.PropsWithChildren<{
     actions?: React.ReactNode | undefined
@@ -365,9 +384,17 @@ export function Step(
     error?: BaseError | Error | null | undefined
     number: number
     title: React.ReactNode
+    /** The step signs testnet transactions with the wagmi connection. */
+    testnetOnly?: boolean | undefined
   }>,
 ) {
-  const { actions, active, children, completed, error, number, title } = props
+  const { actions, children, completed, number, testnetOnly = false, title } = props
+  const onMainnet = useOnMainnetInTestnetGuide() && testnetOnly
+  const active = props.active && !onMainnet
+  const errorMessage = onMainnet
+    ? mainnetGuideMessage
+    : props.error &&
+      ('shortMessage' in props.error ? props.error.shortMessage : props.error.message)
   return (
     <div data-active={active} data-completed={completed} className="group">
       <header {...ui.stepHeader()}>
@@ -383,14 +410,16 @@ export function Step(
           </div>
           <div {...ui.stepLayout5()}>{title}</div>
         </div>
-        <div {...ui.stepLayout6()}>{actions}</div>
+        <div {...ui.stepLayout6()} inert={onMainnet || undefined}>
+          {actions}
+        </div>
       </header>
-      {children}
-      {error && (
+      {onMainnet ? <div inert>{children}</div> : children}
+      {errorMessage && (
         <>
           <div {...ui.stepLayout7()} />
           <div role="alert" {...ui.stepLayout8()}>
-            {'shortMessage' in error ? error.shortMessage : error.message}
+            {errorMessage}
           </div>
         </>
       )}
