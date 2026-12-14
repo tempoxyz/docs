@@ -18,7 +18,7 @@ At T11, [TIP-1093](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1093.md)
 :::
 
 :::info[T12 nonce discriminator]
-At T12, [TIP-1106](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1106.md) made `nonce` an opaque discriminator for expiring nonce transactions. It accepts any `uint64` value, not only `0`.
+At T12, [TIP-1106](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1106.md) made `nonce` an opaque discriminator for expiring nonce transactions. It accepts any `uint64` value, not only `0`. The replay-protection key used by the algorithm below is the [sender-scoped identifier](/docs/protocol/transactions/spec-tempo-transaction#nonce-validation).
 :::
 
 ## Abstract
@@ -188,14 +188,11 @@ EXPIRING_NONCE_GAS = 2 * COLD_SLOAD_COST + WARM_SLOAD_COST + 3 * WARM_SSTORE_RES
 
 The transaction pool performs preliminary validation:
 
-1. Verify `nonceKey == uint256.max`
-2. Verify `nonce == 0`
-3. Verify `validBefore` is present
-4. Verify `validBefore > currentTime` (not expired)
-5. Verify `validBefore <= currentTime + MAX_EXPIRY_SECS` (within window)
-6. Query `expiringNonceSeen[txHash]` storage slot to check for existing entry
+1. Classify `nonceKey == uint256.max` as expiring nonce mode. Any `uint64` value is allowed for `nonce`.
+2. Require `validBefore` to be present and strictly greater than the tip timestamp plus three seconds. The maximum expiry window and replay checks still apply.
+3. If `validAfter` is set, reject values beyond the node's configured wall-clock limit (120 seconds by default). If an otherwise admissible transaction has a `validAfter` later than the tip, hold it in the delayed pool until the tip reaches that timestamp, then revalidate it.
 
-Transactions failing these checks are rejected before entering the pool.
+See [transaction pool validity windows](/docs/protocol/transactions/spec-tempo-transaction#transaction-pool-validity-windows).
 
 ### Interaction with Other Features
 
@@ -337,6 +334,4 @@ The current capacity of 300,000 assumes:
 
 ### Transaction Hash Computation
 
-The transaction hash used for replay protection must be computed before signature recovery.
-
-**Question**: Should the spec explicitly define the hash computation (which fields, encoding) or reference the Tempo Transaction spec?
+The replay-protection key is `keccak256(encode_for_signing(transaction) || sender)`. Use the recovered sender address, not the signed transaction hash. This key is the `txHash` input in the replay-set algorithm above.
