@@ -114,7 +114,7 @@ A withdrawal fails if the token transfer or callback reverts. Causes include run
 - The withdrawal fee isn't refunded on a failed delivery.
 - If policy blocks the bounce-back mint, the inbox records a pending refund. The recipient can call `ZoneInbox.claimRefund(token)` once minting is permitted.
 
-Delivery failures don't block subsequent withdrawals. Processing can still wait for deposit-queue capacity. The T13 portal limits outstanding deposits and reserves capacity for callback deposits and bounce-backs. Refund claims remain subject to the applicable token and account restrictions.
+Delivery failures don't block subsequent withdrawals. Processing can still wait for deposit-queue capacity. The T13 portal limits outstanding deposits and reserves capacity for callback deposits and bounce-backs. Refund claims remain subject to the applicable token and account restrictions. The Tempo portal's `claimRefund` also reverts while the portal is paused.
 
 ### Verifiable Withdrawals
 
