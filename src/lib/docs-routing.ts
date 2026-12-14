@@ -132,6 +132,94 @@ export const proxiedLegacyDocsRoutes = [
     destination: 'https://tips.sh/',
   },
   {
+    source: '/docs/protocol/tips/tip-0000',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-0000.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1000',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1000.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1001',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1001.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1002',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1002.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1003',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1003.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1004',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1004.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1005',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1005.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1006',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1006.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1007',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1007.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1009',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1009.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1010',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1010.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1011',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1011.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1015',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1015.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1016',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1016.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1017',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1017.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1020',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1020.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1022',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1022.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1030',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1030.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1031',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1031.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1036',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1036.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1038',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1038.md',
+  },
+  {
+    source: '/docs/protocol/tips/tip-1047',
+    destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-1047.md',
+  },
+  {
     source: '/docs/protocol/tips/tip-1028',
     destination: 'https://tips.sh/1028',
   },

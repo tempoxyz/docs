@@ -38,7 +38,7 @@ Self-service data resets are coming soon. Once available, you will be able to ro
 
 ## Managing your validator
 
-The `tempo consensus` commands on this page submit transactions to the [ValidatorConfig V2 precompile](/docs/protocol/tips/tip-1017), Tempo's onchain validator registry. They sign from the validator operator address, the Ethereum address that controls your validator entry. That address doesn't need a plaintext private key. Add the [signer flag](/docs/guide/node/validator-keys#validator-operator-address-custody) that matches your custody, such as `--ledger`, `--aws`, or `--wallet-key <PATH>`. [Fee-token selection](#choose-the-validator-fee-token) is the exception: it signs from the fee-recipient address.
+The `tempo consensus` commands on this page submit transactions to the [ValidatorConfig V2 precompile](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1017.md), Tempo's onchain validator registry. They sign from the validator operator address, the Ethereum address that controls your validator entry. That address doesn't need a plaintext private key. Add the [signer flag](/docs/guide/node/validator-keys#validator-operator-address-custody) that matches your custody, such as `--ledger`, `--aws`, or `--wallet-key <PATH>`. [Fee-token selection](#choose-the-validator-fee-token) is the exception: it signs from the fee-recipient address.
 
 Commands take the validator as `<address/pubkey/index>`: its operator address, its ed25519 consensus public key, or its index. The index is a number that stays the same when you rotate the signing key. [Validator lookup](/docs/guide/node/validator-status#look-up-your-validator) shows all three.
 
