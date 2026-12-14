@@ -132,6 +132,10 @@ export const proxiedLegacyDocsRoutes = [
     destination: 'https://tips.sh/',
   },
   {
+    source: '/docs/protocols/tips',
+    destination: 'https://tips.sh/',
+  },
+  {
     source: '/docs/protocol/tips/tip-0000',
     destination: 'https://github.com/tempoxyz/tempo/blob/main/tips/tip-0000.md',
   },
