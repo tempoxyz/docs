@@ -41,7 +41,6 @@ Plan alerting and on-call around detecting a failure and submitting the rotation
 - **Network addresses:** the rotated-in identity must use a different ingress address from the old one; a different port is enough. Reserve the replacement's ingress port and egress IP, and allow them in your firewall.
 - **Version:** run the same `tempo` release and chain configuration on the replacement as on the active validator.
 - **Monitoring:** alert on the validator's [health and consensus participation](/docs/guide/node/validator-monitoring) so you notice a failure quickly.
-- **Optional: keep your own snapshots.** Periodically stop a follower and copy its complete data directory to storage inside your infrastructure. Restoring from it is usually faster than downloading a public snapshot. Never snapshot the validator itself.
 
 <span id="restore-the-replacement" />
 
@@ -59,7 +58,7 @@ Use the same node version and chain configuration as the old validator.
 
 **Bare metal:** keep the standby's follower running, or start it from a snapshot if it isn't running.
 
-**Cloud:** download a minimal snapshot into an empty data directory on the new instance, or restore one of your own snapshots.
+**Cloud:** download a minimal snapshot into an empty data directory on the new instance.
 
 ```bash
 tempo download --chain (mainnet|moderato) --minimal --datadir <DATADIR>
