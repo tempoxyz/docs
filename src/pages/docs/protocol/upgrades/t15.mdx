@@ -9,7 +9,7 @@ description: T15 adds post-quantum signature types so Tempo accounts can move to
 T15 adds post-quantum signatures to Tempo accounts and ships Enterprise Zones.
 
 :::warning[T15 status]
-T15 is planned to activate on testnet on **January 6, 2027** and on mainnet on **January 12, 2027**. These are target dates. The T15 release is expected around January 4, 2027, and sets the exact activation times and timestamps.
+T15 is planned to activate on testnet on **January 7, 2027** and on mainnet on **January 12, 2027**. These are target dates. The T15 release is expected around January 4, 2027, and sets the exact activation times and timestamps.
 :::
 
 **Integration note:** T15 adds two post-quantum signature types, `0x06` and `0x0a`, with signatures thousands of bytes long. If you parse or verify Tempo transaction signatures yourself, read the [integration impact](#integration-impact).
@@ -18,7 +18,7 @@ T15 is planned to activate on testnet on **January 6, 2027** and on mainnet on *
 
 | Network | Status | Activation date (UTC) | Unix timestamp |
 |---------|--------|-----------------------|----------------|
-| Testnet | Planned | January 6, 2027 (target) | To be announced |
+| Testnet | Planned | January 7, 2027 (target) | To be announced |
 | Mainnet | Planned | January 12, 2027 (target) | To be announced |
 
 <span id="overview" />
@@ -117,5 +117,5 @@ Read the [specification](https://tips.sh/1171).
 
 | Integration | What to do |
 |---|---|
-| Indexers, explorers, custodians and analytics | If you parse or verify Tempo transaction signatures yourself, support `0x06` (7,889 bytes) and `0x0a` (5,262 bytes). Test on testnet after January 6. |
+| Indexers, explorers, custodians and analytics | If you parse or verify Tempo transaction signatures yourself, support `0x06` (7,889 bytes) and `0x0a` (5,262 bytes). Test on testnet after January 7. |
 | Wallets and SDKs | Integrate [configurable accounts](/docs/development/configurable-accounts) so users can add a post-quantum signer at their existing address. Support `0x06` and `0x0a` signing, and estimate network fees with the real signature instead of fixed limits. |
