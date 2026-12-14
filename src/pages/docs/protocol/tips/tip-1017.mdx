@@ -137,6 +137,8 @@ interface IValidatorConfigV2 {
     /// @param backtrace Additional error context.
     error NotIp(string input, string backtrace);
 
+    error InvalidIp(string input, string reason);
+
     /// @notice Ingress IP is already in use by an active validator.
     /// @param ingress Conflicting ingress address.
     error IngressAlreadyExists(string ingress);
@@ -312,6 +314,8 @@ Each validator entry includes a `feeRecipient` that can differ from the validato
 #### Network And Ownership Operations
 
 - `setIpAddresses`: updates ingress and egress for an active validator, enforcing address format and ingress uniqueness among active entries.
+
+Under [TIP-1152](https://tips.sh/1152), `addValidator`, `rotateValidator`, and `setIpAddresses` validate ingress before egress. Each endpoint MUST be at most 255 bytes and MUST NOT be an IPv4-mapped IPv6 address. Either violation reverts with `InvalidIp(input, reason)`; other malformed inputs revert with `NotIpPort` (ingress) or `NotIp` (egress). Stored endpoints aren't revalidated.
 - `setFeeRecipient`: updates the destination address that receives network fees from block proposing.
 - `transferValidatorOwnership`: rebinds a validator entry to a new address provided the address is not used by another active entry.
 
