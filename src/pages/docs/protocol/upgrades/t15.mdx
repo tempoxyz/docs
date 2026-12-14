@@ -37,7 +37,7 @@ T15 has two tracks.
 - **Zone identity and org rules:** each org's admin decides who its members can pay and which Tempo addresses they can deposit from and withdraw to.
 - **Transfers inside a Zone:** TIP-20 transfers work between Zone accounts once the operator turns on org rules.
 - **Zone deposit addresses:** anyone can deposit into a Zone with an ordinary TIP-20 transfer on Tempo.
-- **Encrypted Zone deposits:** deposits that hide the recipient and memo stay private against quantum attacks.
+- **Encrypted Zone deposits:** the new AES-256 deposit format protects the recipient and memo against quantum attacks.
 - **Outflow limits and unbounded deposit queues:** an operator can cap how fast each token leaves a Zone, and busy Zones no longer reject deposits.
 
 Read the [T15 meta TIP](https://tips.sh/1158) for the full list of changes, including smaller fork-gated changes.
@@ -52,12 +52,14 @@ Read the [T15 meta TIP](https://tips.sh/1158) for the full list of changes, incl
 
 #### Post-quantum signature types
 
-T15 adds two post-quantum key types. Both derive a normal 20-byte Tempo address and work as a standalone account, an access key, or a signer on a [configurable account](/docs/development/configurable-accounts). An existing account adds a post-quantum signer at the same address, then retires its old keys. Tempo recommends SLH-DSA-SHAKE-128s.
+T15 adds two post-quantum key types. Both derive a normal 20-byte Tempo address and work as a standalone account, an access key, or a signer on a [configurable account](/docs/development/configurable-accounts). Tempo recommends SLH-DSA-SHAKE-128s.
 
-| Key type | Signature type | Signature size | Based on |
+If you have a single-key account, upgrade it to a configurable account at the same address. Add a post-quantum signer and make sure classical keys alone can't meet the signing threshold. Revoke and replace any classical access keys.
+
+| Key type | Signature type | Encoded size (type byte, public key and signature) | Based on |
 |---|---|---|---|
-| SLH-DSA-SHAKE-128s | `0x06` | 7,889 bytes, public key included | Hash functions only ([FIPS 205](https://csrc.nist.gov/pubs/fips/205/final)) |
-| ML-DSA-65 | `0x0a` | 5,262 bytes, public key included | Lattices ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)) |
+| SLH-DSA-SHAKE-128s | `0x06` | 7,889 bytes | Hash functions only ([FIPS 205](https://csrc.nist.gov/pubs/fips/205/final)) |
+| ML-DSA-65 | `0x0a` | 5,262 bytes | Lattices ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)) |
 
 Read the specifications for [SLH-DSA-SHAKE-128s](https://tips.sh/1190) and [ML-DSA-65](https://tips.sh/1193).
 
@@ -95,7 +97,7 @@ Read the [specification](https://tips.sh/1094).
 
 #### Encrypted Zone deposits
 
-T15 adds 96-byte AES-256 encrypted Zone deposits. They hide the recipient and memo without public-key cryptography, so they stay private against quantum attacks.
+T15 adds 96-byte AES-256 encrypted Zone deposits. Only this format protects the recipient and memo against quantum attacks. Existing ECIES deposits are unchanged.
 
 Read the [specification](https://tips.sh/1196).
 
@@ -115,5 +117,5 @@ Read the [specification](https://tips.sh/1171).
 
 | Integration | What to do |
 |---|---|
-| Indexers, explorers, custodians and analytics | If you parse or verify Tempo transaction signatures yourself, add signature types `0x06` and `0x0a`. Don't assume a fixed signature size: these signatures are 5,262 and 7,889 bytes. Test on testnet after January 6. |
+| Indexers, explorers, custodians and analytics | If you parse or verify Tempo transaction signatures yourself, support `0x06` (7,889 bytes) and `0x0a` (5,262 bytes). Test on testnet after January 6. |
 | Wallets and SDKs | Integrate [configurable accounts](/docs/development/configurable-accounts) so users can add a post-quantum signer at their existing address. Support `0x06` and `0x0a` signing, and estimate network fees with the real signature instead of fixed limits. |
