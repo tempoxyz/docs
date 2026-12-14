@@ -12,7 +12,7 @@ ogImage: /og/2026-q4/og_2026-q4_docs_protocol-tips-tip-1011_title-f5_v02.png
 # TIP-1011: Enhanced Access Key Permissions
 
 :::info[Versioned proposal]
-This TIP records the enhanced-permissions proposal. Later upgrades change key authorization to the `KeyRestrictions` tuple and add admin keys. Use the [Account Keychain reference](/docs/protocol/transactions/AccountKeychain) for the current ABI. The gas rules below use T4 storage-creating row counts and T7 intrinsic storage pricing. Current RLP decoding requires canonical omission of absent trailing fields and rejects an explicit zero `TokenLimit.period`.
+This TIP records the enhanced-permissions proposal. Current key authorization uses the `KeyRestrictions` tuple. Under [TIP-1137](https://tips.sh/1137), only the account's direct signing authority can manage grants; new admin grants are invalid and existing admin grants have no management authority. Use the [Account Keychain reference](/docs/protocol/transactions/AccountKeychain) for the current ABI. The gas rules below use T4 storage-creating row counts and T7 intrinsic storage pricing. Current RLP decoding requires canonical omission of absent trailing fields and rejects an explicit zero `TokenLimit.period`.
 :::
 
 ## Abstract

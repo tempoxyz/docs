@@ -22,52 +22,39 @@ import AdminAccessKeysT14 from '../../../../snippets/admin-access-keys-t14.mdx'
 
 ## Account Keychain overview
 
-The Account Keychain precompile manages authorized Access Keys for accounts, enabling Root Keys (e.g., passkeys) and admin access keys to provision secondary keys. Limited access keys can have expiry timestamps, recurring or one-time per-TIP20 token spending limits, and explicit call scopes that restrict which targets, selectors, and recipients an Access Key may invoke.
+The Account Keychain precompile manages authorized Access Keys for accounts, enabling an account's direct signing authority to provision secondary keys. Limited access keys can have expiry timestamps, recurring or one-time per-TIP20 token spending limits, and explicit call scopes that restrict which targets, selectors, and recipients an Access Key may invoke.
 
-`authorizeKey(...)` takes a `KeyRestrictions` tuple that bundles expiry, spending limits, and call scopes. `authorizeAdminKey(...)` provisions an admin key for account key management. Access keys cannot submit transaction-level contract-creation calls (`to` omitted). Calls to permitted factory contracts can still create contracts internally.
+`authorizeKey(...)` takes a `KeyRestrictions` tuple that bundles expiry, spending limits, and call scopes. Access keys cannot submit transaction-level contract-creation calls (`to` omitted). Calls to permitted factory contracts can still create contracts internally.
 
 See [gas parameters](/docs/protocol/fees/spec-fee#gas-parameters) for calldata requirements and gas charges.
 
 ## Motivation
 
-The Tempo Transaction type adds new signature schemes, including WebAuthn (Passkeys). However, for an Account using a Passkey as its Root Key, the sender will subsequently be prompted with passkey prompts for every signature request. This can be a poor user experience for highly interactive or multi-step flows. Additionally, users would also see "Sign In" copy in prompts for signing transactions which is confusing. This proposal introduces the concept of the Root Key being able to provision a scoped Access Key that can be used for subsequent transactions, without the need for repetitive end-user prompting. T6 extends this model with admin access keys for key management. Recurring spending budgets and explicit call scoping make limited keys suitable for subscriptions, connected apps, and session-key-style flows.
+The Tempo Transaction type adds new signature schemes, including WebAuthn (Passkeys). However, for an Account using a Passkey as its Root Key, the sender will subsequently be prompted with passkey prompts for every signature request. This can be a poor user experience for highly interactive or multi-step flows. Additionally, users would also see "Sign In" copy in prompts for signing transactions which is confusing. This proposal introduces the concept of the Root Key being able to provision a scoped Access Key that can be used for subsequent transactions, without the need for repetitive end-user prompting. Recurring spending budgets and explicit call scoping make limited keys suitable for subscriptions, connected apps, and session-key-style flows.
 
 ## Concepts
 
 ### Access Keys
 
-Access Keys are secondary signing keys authorized by an account's Root Key or an admin key. Limited access keys can sign transactions on behalf of the account with the following restrictions:
+Access Keys are secondary signing keys authorized by an account's direct signing authority. Limited access keys can sign transactions on behalf of the account with the following restrictions:
 
 - **Expiry**: Unix timestamp when the key becomes invalid. A non-expiring `key_authorization` omits `expiry` at the transaction RLP layer; the protocol translates that omission to `u64::MAX` before calling the precompile. Direct precompile callers should pass `u64::MAX` for a non-expiring key. Literal `0` is treated as past expiry and rejected.
 - **Spending Limits**: Per-TIP20 token limits that deplete as tokens are spent
   - Limits are one-time (`period = 0`) or recurring (`period > 0`, in seconds). Recurring limits roll over to `max` when `current_timestamp >= periodEnd`.
-  - Limits can be updated by the Root Key or an active admin access key via `updateSpendingLimit()`. An update resets `remaining` and `max` to `newLimit` but preserves the configured `period` and current `periodEnd`.
+  - Limits can be updated by the account's direct signing authority via `updateSpendingLimit()`. An update resets `remaining` and `max` to `newLimit` but preserves the configured `period` and current `periodEnd`.
   - Spending limits cover direct TIP-20 transfers, increases in approvals, fee payments by the account, and token pulls by approved protocol precompiles. T12 also charges `burnAt` when it burns the transaction originator's tokens.
   - Direct token-call enforcement applies when `msg.sender == tx.origin`; protocol fee and implicit-approval paths enforce their own checks against the account.
   - `transferFrom()` is NOT limited. Tempo Transactions reject nonzero call `value`, so native value transfers are unsupported.
 - **Call Scopes**: An Access Key is either unrestricted (`allowAnyCalls = true`) or restricted to an explicit allowlist of `(target, selector, recipients)` tuples. An empty allowlist with `allowAnyCalls = false` means scoped deny-all.
 - **No transaction-level creation**: An access-key transaction cannot include a creation call (`TxKind::Create`). This does not prohibit `CREATE` or `CREATE2` inside a permitted factory call.
-- **Privilege Restrictions**: Limited access keys cannot authorize new keys or modify their own limits or scopes. Admin access keys can manage keys, but cannot carry spending limits, call scopes, or expiry.
+- **Privilege Restrictions**: Access keys cannot authorize new keys or modify their own limits or scopes.
 
 ### Authorization Hierarchy
 
-The protocol enforces a strict hierarchy at validation time:
+1. **Direct signing authority**: The single key of an account with no configuration commitment, or the owner quorum of a configurable account. It can manage grants and isn't subject to access-key limits or scopes.
+2. **Access keys**: Secondary keys that can transact within their grants but can't call key-management mutators or submit transaction-level creation calls. A grant can set expiry, spending limits, and call scopes.
 
-1. **Root Key**: The account's original signing authority; its public key determines the account address
-   - Can call all precompile functions, including the key-management mutators (`authorizeKey`, `authorizeAdminKey`, `revokeKey`, `updateSpendingLimit`, `setAllowedCalls`, `removeAllowedCalls`)
-   - Has no spending limits or call-scope restrictions
-
-2. **Admin Access Keys**: Secondary authorized keys for account administration
-   - Can call key-management mutators, including `authorizeKey`, `authorizeAdminKey`, and `revokeKey`
-   - Cannot carry spending limits, call scopes, or expiry
-   - Cannot submit transaction-level creation calls
-
-3. **Limited Access Keys**: Secondary authorized keys for scoped transactions
-   - Cannot call Account Keychain mutators (only its view functions are allowed)
-   - Subject to per-TIP20 token spending limits
-   - Subject to call-scope checks during execution
-   - Cannot submit transaction-level creation calls
-   - Can have expiry timestamps
+An existing legacy admin grant is treated as an ordinary access-key grant. It starts without expiry, spending limits, or call scopes; the account's direct authority can add limits or scopes or revoke it.
 
 ## Storage
 
@@ -177,12 +164,6 @@ interface IAccountKeychain {
 
     function revokeKey(address keyId) external;
 
-    function authorizeAdminKey(
-        address keyId,
-        SignatureType signatureType,
-        bytes32 witness
-    ) external;
-
     function updateSpendingLimit(
         address keyId,
         address token,
@@ -221,7 +202,7 @@ Each error links to where the precompile raises it.
 
 | Error | Tempo returns it when |
 | --- | --- |
-| <span id="error-unauthorizedcaller" />[`UnauthorizedCaller`](https://github.com/tempoxyz/tempo/blob/7d4fd03fc0/crates/precompiles/src/account_keychain/mod.rs#L1114) | A key-management call (authorize, revoke, change a limit or scopes) is signed by a limited access key, or doesn't come directly from the account as the transaction's sender. |
+| <span id="error-unauthorizedcaller" />[`UnauthorizedCaller`](https://github.com/tempoxyz/tempo/blob/7d4fd03fc0/crates/precompiles/src/account_keychain/mod.rs#L1114) | A key-management call (authorize, revoke, change a limit or scopes) is signed by an access key, or doesn't come directly from the account as the transaction's sender. |
 | <span id="error-zeropublickey" />[`ZeroPublicKey`](https://github.com/tempoxyz/tempo/blob/7d4fd03fc0/crates/precompiles/src/account_keychain/mod.rs#L269) | The key's address is the zero address. |
 | <span id="error-expiryinpast" />[`ExpiryInPast`](https://github.com/tempoxyz/tempo/blob/7d4fd03fc0/crates/precompiles/src/account_keychain/mod.rs#L280) | An authorization sets an expiry at or before the current block time. |
 | <span id="error-keyalreadyexists" />[`KeyAlreadyExists`](https://github.com/tempoxyz/tempo/blob/7d4fd03fc0/crates/precompiles/src/account_keychain/mod.rs#L287) | The account already has an access key at this address. |
@@ -232,7 +213,7 @@ Each error links to where the precompile raises it.
 | <span id="error-invalidspendinglimit" />[`InvalidSpendingLimit`](https://github.com/tempoxyz/tempo/blob/7d4fd03fc0/crates/precompiles/src/account_keychain/mod.rs#L303) | An authorization lists the same token twice, or sets a limit above the maximum. |
 | <span id="error-callnotallowed" />[`CallNotAllowed`](https://github.com/tempoxyz/tempo/blob/7d4fd03fc0/crates/precompiles/src/account_keychain/mod.rs#L817) | A call the key signs matches none of its scopes: another contract, another function, a recipient that isn't listed, or a contract deployment. |
 | <span id="error-invalidcallscope" />[`InvalidCallScope`](https://github.com/tempoxyz/tempo/blob/7d4fd03fc0/crates/precompiles/src/account_keychain/mod.rs#L587) | A scope update is empty or malformed, or an authorization passes scopes while allowing every call. |
-| <span id="error-invalidkeyid" />[`InvalidKeyId`](https://github.com/tempoxyz/tempo/blob/7d4fd03fc0/crates/precompiles/src/account_keychain/mod.rs#L470) | The request changes an admin key's limit or scopes, which it doesn't have, or makes the account's own address an admin key. |
+| <span id="error-invalidkeyid" />[`InvalidKeyId`](https://github.com/tempoxyz/tempo/blob/7d4fd03fc0/crates/precompiles/src/account_keychain/mod.rs#L470) | The configurable parent or delegate has ineligible code, or a configurable delegate grant names the parent or an ineligible address. |
 
 ## Behavior
 
@@ -240,15 +221,7 @@ Each error links to where the precompile raises it.
 
 - `key_authorization` includes an optional trailing `witness: bytes32` field. When present, the witness is included in the signing hash, checked against the account's burned-witness set, and emitted when the key authorization is registered. The protocol otherwise treats it as opaque and application-defined, so apps can bind a single access-key authorization signature to an offchain challenge.
 
-:::info[T6 behavior — SDK encoders/decoders]
-The [T6 network upgrade](/docs/protocol/upgrades/t6) added [admin access keys](/docs/protocol/upgrades/t6#admin-access-keys). For partners maintaining transaction tooling, the wire-level change is two new trailing optional fields on the `KeyAuthorization` RLP payload:
-
-```text
-rlp([chain_id, key_type, key_id, expiry?, limits?, allowed_calls?, witness?, is_admin?, account?])
-```
-
-SDK encoders/decoders and hardware-wallet firmware that strictly check field count MUST handle the new optionals on T6 networks. The packed `AuthorizedKey` slot also gains an `is_admin` byte at offset 11. The existing `KeyAuthorized` event is **unchanged**; an additional `AdminKeyAuthorized` event is emitted alongside it when `is_admin == true`, so existing indexers continue to work without changes. Provisioning admin keys uses `authorizeAdminKey(keyId, signatureType, witness)`. See the [admin access keys section of the T6 page](/docs/protocol/upgrades/t6#admin-access-keys) for the full surface.
-:::
+The packed key record retains the former `is_admin` byte, but it grants no authority. The `is_admin` and `account` fields remain in the inline authorization wire format; a grant with `is_admin = true` is invalid.
 
 - Creates a new key entry with the specified `signatureType`, `config.expiry`, `config.enforceLimits`, and `isRevoked` set to `false`
 - If `enforceLimits` is `true`, initializes spending limits for each specified token. Each `TokenLimit` carries a `period` (0 = one-time, non-zero = recurring in seconds).
@@ -257,7 +230,7 @@ SDK encoders/decoders and hardware-wallet firmware that strictly check field cou
 - Emits `KeyAuthorized` event
 
 **Requirements:**
-- MUST be called by the Root Key or an active admin access key
+- MUST be called by the account's direct signing authority
 - MUST use one of the two `authorizeKey` overloads above: `(address,uint8,KeyRestrictions)` or `(address,uint8,KeyRestrictions,bytes32)`. The first has selector `0x980a6025`; the second additionally checks and emits the supplied witness. Both use the same `KeyRestrictions` tuple and authorization requirements.
 - `keyId` MUST NOT be `address(0)` (reverts with `ZeroPublicKey`)
 - `keyId` MUST NOT already be authorized with `expiry > 0` (reverts with `KeyAlreadyExists`)
@@ -271,22 +244,11 @@ SDK encoders/decoders and hardware-wallet firmware that strictly check field cou
 
 ### Admin Key Authorization
 
-- Creates a new key entry with `is_admin = true`.
-- Emits the existing `KeyAuthorized` event and the additional `AdminKeyAuthorized` event.
-- Checks that the account has not burned the provided `witness` and emits `KeyAuthorizationWitness`. `bytes32(0)` is valid. Successful authorization MUST NOT burn the witness; it remains usable for other authorizations until explicitly burned.
-- Admin keys can authorize and revoke keys, including other admin keys.
-- Admin keys cannot carry expiry, spending limits, or call scopes.
-
-**Requirements:**
-- MUST be called by the Root Key or an active admin access key.
-- `keyId` MUST NOT be the account address (reverts with `InvalidKeyId`).
-- `keyId` MUST NOT already be authorized (reverts with `KeyAlreadyExists`).
-- `keyId` MUST NOT have been previously revoked (reverts with `KeyAlreadyRevoked`).
-- `signatureType` MUST be `0` (Secp256k1), `1` (P256), or `2` (WebAuthn). Since T14, `authorizeAdminKey` reverts on mainnet and testnet for every signature type.
+`authorizeAdminKey` isn't exposed by the precompile and its selector reverts with `UnknownFunctionSelector(bytes4)`. See [TIP-1137](https://tips.sh/1137).
 
 ### Witness revocation
 
-The Root Key or an active admin access key can call `burnKeyAuthorizationWitness(witness)` to permanently invalidate future key authorizations carrying that witness for the account. The call requires `msg.sender == tx.origin` and emits `KeyAuthorizationWitnessBurned`. `isKeyAuthorizationWitnessBurned(account, witness)` queries this state. Witness-bearing access-key and admin-key authorization MUST revert with `KeyAuthorizationWitnessAlreadyBurned` when that account/witness pair is burned.
+The account's direct signing authority can call `burnKeyAuthorizationWitness(witness)` to permanently invalidate future key authorizations carrying that witness for the account. The call requires `msg.sender == tx.origin` and emits `KeyAuthorizationWitnessBurned`. `isKeyAuthorizationWitnessBurned(account, witness)` queries this state. Witness-bearing access-key authorization MUST revert with `KeyAuthorizationWitnessAlreadyBurned` when that account/witness pair is burned.
 
 Burning a witness does not revoke keys already authorized with it; use `revokeKey` to revoke those keys. Successful authorization emits `KeyAuthorizationWitness` without changing the burned-witness set.
 
@@ -299,23 +261,22 @@ Burning a witness does not revoke keys already authorized with it; use `revokeKe
 - Emits `KeyRevoked` event
 
 **Requirements:**
-- MUST be called by the Root Key or an active admin access key
+- MUST be called by the account's direct signing authority
 - `keyId` MUST exist (key with `expiry > 0`) (reverts with `KeyNotFound` if not found)
 
 ### Spending Limit Update
 
 - Updates the spending limit for a specific token on an authorized key
-- Allows the Root Key or an active admin access key to modify limits without revoking and re-authorizing the key
+- Allows the account's direct signing authority to modify limits without revoking and re-authorizing the key
 - If the key had unlimited spending (`enforceLimits == false`), enables limits
 - Sets both `remaining` and `max` to `newLimit`. The configured `period` and current `periodEnd` are preserved.
 - `newLimit` MUST fit within TIP20's `u128` supply range.
 - Emits `SpendingLimitUpdated` event
 
 **Requirements:**
-- MUST be called by the Root Key or an active admin access key
+- MUST be called by the account's direct signing authority
 - `keyId` MUST exist and not be revoked (reverts with `KeyNotFound` or `KeyAlreadyRevoked`)
 - `keyId` MUST not be expired (reverts with `KeyExpired`)
-- `keyId` MUST not be an admin access key, because admin keys do not carry spending limits (reverts with `InvalidKeyId`)
 
 ### Allowed Call Updates
 
@@ -325,18 +286,17 @@ Burning a witness does not revoke keys already authorized with it; use `revokeKe
 - `setAllowedCalls(...)` rejects an empty scope batch, zero targets, duplicate targets, duplicate selectors, duplicate recipients, and invalid recipient-constrained rules (reverts with `InvalidCallScope`).
 
 **Requirements:**
-- MUST be called by the Root Key or an active admin access key
+- MUST be called by the account's direct signing authority
 - `keyId` MUST exist and not be revoked
 - `keyId` MUST not be expired (reverts with `KeyExpired`)
-- `keyId` MUST not be an admin access key, because admin keys do not carry call scopes (reverts with `InvalidKeyId`)
 
 ### View Behavior
 
 - `getKey(...)` returns key metadata.
 - `getRemainingLimitWithPeriod(...)` returns the effective `remaining` amount and current `periodEnd` for a key-token pair, accounting for periodic rollover.
 - `getAllowedCalls(...)` returns `(isScoped, scopes)`. Unrestricted keys return `isScoped = false`. Scoped keys return `isScoped = true` with their `CallScope[]`. Missing, revoked, or expired access keys return `isScoped = true, scopes = []` (scoped deny-all).
-- `isAdminKey(...)` returns `true` for the Root Key and for active, non-revoked, non-expired admin access keys.
-- `getTransactionKey()` returns the key used in the current transaction. `address(0)` means the Root Key.
+- `isAdminKey(...)` returns `true` only for `keyId == account` when the account has no configuration commitment.
+- `getTransactionKey()` returns the key used in the current transaction. `address(0)` means direct signing authority, not an access key.
 - Missing, revoked, or expired keys return zeroed limit values.
 
 ## Security Considerations
@@ -352,9 +312,9 @@ Access Keys should be securely stored to prevent unauthorized access. Call scope
 ### Privilege Escalation Prevention
 
 Limited access keys cannot escalate their own privileges because:
-1. Management functions (`authorizeKey`, `authorizeAdminKey`, `revokeKey`, `updateSpendingLimit`, `setAllowedCalls`, `removeAllowedCalls`) are restricted to Root Key or active admin-key transactions
+1. Management functions (`authorizeKey`, `revokeKey`, `updateSpendingLimit`, `setAllowedCalls`, `removeAllowedCalls`) require the account's direct signing authority
 2. The protocol sets `transactionKey[account]` during transaction validation to indicate which key signed the transaction
-3. These management functions check that the caller is the Root Key or an active admin key before executing
+3. These management functions check that the caller is the account's direct signing authority before executing
 4. Mutable precompile calls also require `msg.sender == tx.origin`, which prevents contract-mediated confused-deputy patterns
 5. Limited access keys cannot bypass these checks - transactions will revert with `UnauthorizedCaller`
 
@@ -402,8 +362,10 @@ Limited access keys cannot escalate their own privileges because:
 2. Protocol validates the Access Key via `validate_keychain_authorization()`, sets `transactionKey[account] = keyId`
 3. Transaction executes with spending limit enforcement via internal `verify_and_update_spending()` and call-scope enforcement. Contract creation is rejected.
 
-### Root Key or Admin Key Revoking or Updating an Access Key
+<span id="root-key-or-admin-key-revoking-or-updating-an-access-key" />
 
-1. User signs with the Root Key or an active admin key → signs transaction calling `revokeKey(keyId)`, `updateSpendingLimit(...)`, `setAllowedCalls(...)`, or `removeAllowedCalls(...)`
+### Revoking or Updating an Access Key
+
+1. User signs with the account's direct signing authority → signs transaction calling `revokeKey(keyId)`, `updateSpendingLimit(...)`, `setAllowedCalls(...)`, or `removeAllowedCalls(...)`
 2. Transaction executes, marking the Access Key as inactive or updating its restrictions
 3. Future transactions signed by that Access Key are rejected (after revocation) or evaluated against the updated restrictions
