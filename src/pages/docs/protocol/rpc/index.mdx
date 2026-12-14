@@ -210,6 +210,12 @@ Always returns a large constant (`0x9612084f0316e0ebd5182f398e5195a51b5ca47667d4
 
 Gas estimation accounts for TIP-20 fee token balances instead of native ETH. The gas allowance is calculated from the effective fee payer's selected fee token balance.
 
+#### Estimating configurable-account signatures
+
+Supply `configurableAccountSimulation` to model the owner quorum of `from`, or of `keyId` when estimating an access-key transaction. With an attached `keyAuthorization`, use `keyAuthorizationSimulation` to model its granting quorum independently. Each object accepts `config` (hex-encoded RLP of `[salt, version, threshold, owners]`), `approvals` (entries with `owner` and optional `keyType` and `keyData`), and optional `signer`. Supply a nonzero `from`. Approvals must be in ascending owner address order and form a minimal quorum. Omitting an approval's `keyType` models a maximum-size WebAuthn signature.
+
+The node checks the claimed quorum and the applicable onchain configuration but doesn't verify real owner signatures for these simulation objects. The same request fields apply to `eth_call` and simulated calls in `tempo_simulateV1`. See [TIP-1107](https://tips.sh/1107) and [TIP-1111](https://tips.sh/1111).
+
 ### `eth_sendRawTransaction`
 
 Accepts both standard EVM transaction types and [Tempo Transactions](/docs/protocol/transactions) (type `0x76`). Tempo Transactions whose nonce key carries the reserved subblock prefix are rejected.
