@@ -107,7 +107,7 @@ describe('finalizeSitemap', () => {
     expect(finalizeSitemap(result)).toBe(result)
   })
 
-  it('adds generated OpenAPI routes without lastmod in stable order', () => {
+  it('adds generated OpenAPI routes in stable order', () => {
     const result = finalizeSitemap(sitemap, ['billing', 'activities', 'routes/quotes', 'billing'])
 
     expect(result).toContain('<loc>https://tempo.com/developers/docs/api/activities</loc>')
@@ -116,6 +116,29 @@ describe('finalizeSitemap', () => {
     expect(result.indexOf('/api/activities')).toBeLessThan(result.indexOf('/api/billing'))
     expect(result).not.toMatch(
       /<loc>https:\/\/tempo\.com\/developers\/docs\/api\/(?:activities|billing)<\/loc>\s*<lastmod>/,
+    )
+  })
+
+  it('gives every URL a lastmod, keeping the dates it already has', () => {
+    const dated = sitemap.replace(
+      '<loc>https://tempo.com/developers/docs/api/authentication</loc>',
+      '<loc>https://tempo.com/developers/docs/api/authentication</loc>\n    <lastmod>2026-11-02</lastmod>',
+    )
+    const result = finalizeSitemap(dated, ['activities', 'billing'], {
+      lastmod: (location) => (location.endsWith('/activities') ? '2026-10-01' : '2026-12-11'),
+    })
+
+    const entries = [...result.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, entry]) => entry)
+    expect(entries.length).toBeGreaterThan(0)
+    expect(entries.every((entry) => /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(entry))).toBe(true)
+    expect(result).toContain(
+      '<loc>https://tempo.com/developers/docs/api/authentication</loc>\n    <lastmod>2026-11-02</lastmod>',
+    )
+    expect(result).toContain(
+      '<loc>https://tempo.com/developers/docs/api/activities</loc>\n    <lastmod>2026-10-01</lastmod>',
+    )
+    expect(result).toContain(
+      '<loc>https://tempo.com/developers/docs/api/billing</loc>\n    <lastmod>2026-12-11</lastmod>',
     )
   })
 

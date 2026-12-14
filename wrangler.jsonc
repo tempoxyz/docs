@@ -17,6 +17,10 @@
     { "pattern": "next.docs.tempo.xyz/*", "zone_id": "d19d54c633395f37d140e83be2d2f73e" }
   ],
   "observability": { "enabled": true },
+  // Feedback submissions per client IP. The deploy broker claims the namespace on first deploy.
+  "ratelimits": [
+    { "name": "FEEDBACK_RATE_LIMIT", "namespace_id": "70417", "simple": { "limit": 1, "period": 60 } }
+  ],
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "rules": [{ "type": "Data", "globs": ["**/*.otf", "**/*.png", "**/*.gz"], "fallthrough": true }],
   "assets": {

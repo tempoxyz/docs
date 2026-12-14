@@ -142,7 +142,7 @@ saved.config = AccountConfig.update(saved.config, nextConfig) // [!code hl]
 
 Viem sorts the new owners and signs with `finance` and `operations`, whose weights reach the current threshold of 2. `AccountConfig.update` builds version 1 with the same salt. Save it after the transaction succeeds, then [rebuild the account](#keep-the-current-configuration) before the next action. [Configuration updates](/docs/accounts/account-configuration/configuration-updates#add-a-signer) walks through a full update.
 
-Viem 2.57.5's `updateConfigSync` expects the old event name and throws after a successful testnet update. Use `writeContractSync` as above until Viem supports `ConfigurableAccountConfigUpdated`.
+Use Viem 2.57.17 or later for configurable accounts. Earlier versions build approvals or addresses that testnet rejects, or can't use a configurable account as an access key. `Actions.accounts.updateConfigSync` sends the same update in one call and returns the new configuration.
 
 <span id="read-the-current-configuration" />
 

@@ -559,10 +559,6 @@ export default defineConfig({
                     link: '/docs/resources/guides/blockchain-payments',
                   },
                   {
-                    text: 'Stablecoins for business',
-                    link: '/docs/resources/guides/stablecoins-for-business',
-                  },
-                  {
                     text: 'Plan a payment stack',
                     link: '/docs/resources/guides/stablecoin-payment-infrastructure-enterprise-scale',
                   },
@@ -570,7 +566,6 @@ export default defineConfig({
                     text: 'Stablecoin settlement',
                     link: '/docs/resources/guides/stablecoin-settlement',
                   },
-                  { text: 'Compare payment rails', link: '/docs/resources/guides/payment-rails' },
                   { text: 'Estimate payment fees', link: '/docs/resources/guides/stablecoin-fees' },
                 ],
               },
@@ -595,10 +590,6 @@ export default defineConfig({
                     link: '/docs/resources/guides/stablecoin-payroll-for-global-teams',
                   },
                   {
-                    text: 'Cross-border payments',
-                    link: '/docs/resources/guides/cross-border-payments',
-                  },
-                  {
                     text: 'Latin America payment routes',
                     link: '/docs/resources/guides/cross-border-payments-latin-america',
                   },
@@ -614,12 +605,6 @@ export default defineConfig({
                 collapsed: true,
                 items: [
                   { text: 'Corporate treasury', link: '/docs/resources/guides/corporate-treasury' },
-                  {
-                    text: 'Nostro and vostro accounts',
-                    link: '/docs/resources/guides/nostro-vostro-accounts',
-                  },
-                  { text: 'Plan prefunding', link: '/docs/resources/guides/prefunding' },
-                  { text: 'FBO accounts', link: '/docs/resources/guides/fbo-accounts' },
                   { text: 'The GENIUS Act', link: '/docs/resources/guides/genius-act' },
                 ],
               },
@@ -2109,6 +2094,78 @@ export default defineConfig({
       source: '/protocol/zones/overview',
       destination: '/docs/protocol/zones',
       status: 301,
+    },
+    {
+      source: '/docs/resources/guides/fbo-accounts',
+      destination: 'https://tempo.com/learn/fbo-accounts/',
+    },
+    {
+      source: '/docs/resources/guides/fbo-accounts.md',
+      destination: 'https://tempo.com/learn/fbo-accounts.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/fbo-accounts.md',
+      destination: 'https://tempo.com/learn/fbo-accounts.md',
+    },
+    {
+      source: '/docs/resources/guides/nostro-vostro-accounts',
+      destination: 'https://tempo.com/learn/nostro-vostro-accounts/',
+    },
+    {
+      source: '/docs/resources/guides/nostro-vostro-accounts.md',
+      destination: 'https://tempo.com/learn/nostro-vostro-accounts.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/nostro-vostro-accounts.md',
+      destination: 'https://tempo.com/learn/nostro-vostro-accounts.md',
+    },
+    {
+      source: '/docs/resources/guides/prefunding',
+      destination: 'https://tempo.com/learn/prefunding/',
+    },
+    {
+      source: '/docs/resources/guides/prefunding.md',
+      destination: 'https://tempo.com/learn/prefunding.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/prefunding.md',
+      destination: 'https://tempo.com/learn/prefunding.md',
+    },
+    {
+      source: '/docs/resources/guides/stablecoins-for-business',
+      destination: 'https://tempo.com/learn/stablecoins-for-business/',
+    },
+    {
+      source: '/docs/resources/guides/stablecoins-for-business.md',
+      destination: 'https://tempo.com/learn/stablecoins-for-business.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/stablecoins-for-business.md',
+      destination: 'https://tempo.com/learn/stablecoins-for-business.md',
+    },
+    {
+      source: '/docs/resources/guides/payment-rails',
+      destination: 'https://tempo.com/learn/payment-rails/',
+    },
+    {
+      source: '/docs/resources/guides/payment-rails.md',
+      destination: 'https://tempo.com/learn/payment-rails.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/payment-rails.md',
+      destination: 'https://tempo.com/learn/payment-rails.md',
+    },
+    {
+      source: '/docs/resources/guides/cross-border-payments',
+      destination: 'https://tempo.com/learn/cross-border-payments/',
+    },
+    {
+      source: '/docs/resources/guides/cross-border-payments.md',
+      destination: 'https://tempo.com/learn/cross-border-payments.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/cross-border-payments.md',
+      destination: 'https://tempo.com/learn/cross-border-payments.md',
     },
   ])
     // Each retired route answers with its final page, named at the public mount in production.

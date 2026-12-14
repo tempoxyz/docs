@@ -42,7 +42,9 @@ const outputArtifacts = await Promise.all(
     const htmlFiles = await filesWithExtension(output.directory, '.html')
     const rscFiles = await filesWithExtension(path.join(output.directory, 'RSC'), '.txt')
     const markdownFiles = await filesWithExtension(path.join(output.directory, 'assets/md'), '.md')
-    const llmsFiles = ['llms.txt', 'llms-full.txt'].map((file) => path.join(output.directory, file))
+    const llmsFiles = (await readdir(output.directory))
+      .filter((file) => /^llms(?:-full(?:-.+)?)?\.txt$/.test(file))
+      .map((file) => path.join(output.directory, file))
 
     return { ...output, htmlFiles, rscFiles, markdownFiles, llmsFiles }
   }),

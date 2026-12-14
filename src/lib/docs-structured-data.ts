@@ -2,6 +2,9 @@ type DocsFrontmatter = {
   description?: string
   title?: string
   ogImage?: string
+  // The page's name in link previews and structured data, where the short
+  // on-page title (such as "Documentation") doesn't say whose it is.
+  ogTitle?: string
 }
 
 type DocsStructuredDataContext = {
@@ -17,6 +20,8 @@ type DocsHeadTags = {
   )[]
   meta: {
     ogImage?: string
+    ogTitle?: string
+    twitterTitle?: string
     articleModifiedTime?: false
   }
   script?: { type: 'application/ld+json'; innerHTML: string }[]
@@ -71,11 +76,13 @@ export function docsStructuredDataHead(
   const image =
     frontmatter?.ogImage ??
     (apiReferenceImages.includes(apiReference)
-      ? `/og/2026-q4/og_2026-q4_docs_api-${apiReference.replace('/', '-')}_title-f5_v02.png`
+      ? `/og/2026-q4/og_2026-q4_docs_api-${apiReference.replace('/', '-')}_title-f5_v03.png`
       : undefined)
-  const ogImage = image
-    ? { ogImage: image.startsWith('/') ? `${developersUrl}${image}` : image }
-    : {}
+  const ogTitle = frontmatter?.ogTitle?.trim() || undefined
+  const ogImage = {
+    ...(image ? { ogImage: image.startsWith('/') ? `${developersUrl}${image}` : image } : {}),
+    ...(ogTitle ? { ogTitle, twitterTitle: ogTitle } : {}),
+  }
 
   if (
     pagePath !== '/' &&
@@ -118,8 +125,10 @@ export function docsStructuredDataHead(
   const docsUrl = developersUrl
   const organizationId = 'https://tempo.com/#organization'
   const websiteId = 'https://tempo.com/#website'
+  // Matches the organization on tempo.com (its src/lib/seo.ts), which shares
+  // this @id, so both sites describe one company the same way.
   const entityDescription =
-    'Tempo is a payments-first Layer 1 blockchain built for stablecoin payments, global payouts, agentic payments, and enterprise settlement.'
+    'Tempo is a purpose-built blockchain for stablecoin financial products, including global payments, stablecoin accounts, institutional settlement, and agentic payments.'
   const url = `${developersUrl}${pagePath === '/' ? '' : pagePath}`
   const description = frontmatter?.description?.trim()
   const breadcrumbId = `${url}#breadcrumb`
@@ -148,21 +157,28 @@ export function docsStructuredDataHead(
         '@type': 'Corporation',
         '@id': organizationId,
         name: 'Tempo',
+        legalName: 'Tempo Labs Inc.',
+        alternateName: ['Tempo Labs', 'Tempo blockchain'],
         url: 'https://tempo.com',
+        foundingDate: '2025',
+        description: entityDescription,
+        disambiguatingDescription: 'Payments blockchain incubated by Stripe and Paradigm',
         logo: {
           '@type': 'ImageObject',
           '@id': 'https://tempo.com/#logo',
-          url: 'https://tempo.com/apple-touch-icon.png',
-          contentUrl: 'https://tempo.com/apple-touch-icon.png',
-          width: 180,
-          height: 180,
+          url: 'https://tempo.com/android-chrome-512x512.png',
+          contentUrl: 'https://tempo.com/android-chrome-512x512.png',
+          width: 512,
+          height: 512,
         },
-        description: entityDescription,
         sameAs: [
           'https://x.com/tempo',
           'https://twitter.com/tempo',
           'https://github.com/tempoxyz',
           'https://www.linkedin.com/company/tempo',
+          'https://www.youtube.com/@tempo',
+          'https://www.crunchbase.com/organization/tempo-24b7',
+          'https://www.wikidata.org/wiki/Q140472934',
         ],
         knowsAbout: [
           'stablecoin payments',
@@ -174,6 +190,27 @@ export function docsStructuredDataHead(
           'payment blockchains',
           'Layer 1 blockchain',
           'stablecoin infrastructure',
+        ],
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            contactType: 'customer support',
+            email: 'support@tempo.xyz',
+            url: 'https://tempo.com/contact/',
+            availableLanguage: 'en',
+          },
+          {
+            '@type': 'ContactPoint',
+            contactType: 'press',
+            email: 'press@tempo.xyz',
+            availableLanguage: 'en',
+          },
+          {
+            '@type': 'ContactPoint',
+            contactType: 'partnerships',
+            email: 'partners@tempo.xyz',
+            availableLanguage: 'en',
+          },
         ],
       },
       {
@@ -188,8 +225,8 @@ export function docsStructuredDataHead(
         '@type': ['WebPage', 'TechArticle'],
         '@id': url,
         url,
-        name: title,
-        headline: title,
+        name: ogTitle ?? title,
+        headline: ogTitle ?? title,
         ...(description ? { description } : {}),
         isPartOf: { '@id': websiteId },
         about: { '@id': organizationId },

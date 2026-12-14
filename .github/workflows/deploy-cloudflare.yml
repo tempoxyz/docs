@@ -33,7 +33,15 @@ jobs:
     uses: tempoxyz/gh-actions/.github/workflows/cloudflare-deploy-broker-build.yml@ae362fbb5b5ff1100269c86935b781a09845144e # 2026-12-01T02-58-01Z-ae362fbb
     with:
       artifact-name: tempo-docs
+      # The sitemap dates each page by its source file's last commit, so fetch the
+      # history (commits and trees only) that the shallow checkout leaves out.
+      # Rename detection would download file contents, and doesn't change the dates.
       build-command: |
+        if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+          git fetch --quiet --filter=blob:none --unshallow --no-tags origin "$(git rev-parse HEAD)" ||
+            echo "::warning::Could not fetch Git history; sitemap dates fall back to the build commit"
+        fi
+        git config diff.renames false
         NODE_OPTIONS=--max-old-space-size=6144 pnpm build:cloudflare
         node -e 'if (!require("./dist/cloudflare/cloudflare-build.json").aiSearch) throw new Error("Vocs semantic search index is missing")'
       workers-ai-sts-policy: workers-ai-build

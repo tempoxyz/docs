@@ -20,6 +20,20 @@ function withVary(response: Response, contentType?: string) {
   return new Response(response.body, { status: response.status, headers })
 }
 
+/** Plain-text exports (llms.txt and the llms-full files) are UTF-8; say so. */
+function withTextCharset(response: Response) {
+  const contentType = response.headers.get('Content-Type') ?? ''
+  if (!/^text\/plain\s*(?:$|;)/i.test(contentType) || /;\s*charset=/i.test(contentType))
+    return response
+  const headers = new Headers(response.headers)
+  headers.set('Content-Type', 'text/plain; charset=utf-8')
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
 export async function serveAsset(request: Request, assets: Assets) {
   const url = new URL(request.url)
   const { pathname } = url
@@ -53,7 +67,7 @@ export async function serveAsset(request: Request, assets: Assets) {
 
   if (!explicitMarkdown) {
     const response = await assets.fetch(request)
-    if (response.status !== 404) return cleanPath ? withVary(response) : response
+    if (response.status !== 404) return cleanPath ? withVary(response) : withTextCharset(response)
     await response.body?.cancel()
   }
 

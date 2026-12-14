@@ -1,11 +1,13 @@
 import build from '../dist/cloudflare/cloudflare-build.json'
 import { trackDocsRequest } from '../src/lib/docs-request-analytics'
+import type { FeedbackRateLimiter } from '../src/pages/_api/api/feedback'
 import { handleApi } from './api'
 import { serveAsset } from './assets'
 import { edgeRedirect, edgeRewrite } from './routes'
 
 type Env = {
   ASSETS: { fetch(request: Request): Promise<Response> }
+  FEEDBACK_RATE_LIMIT?: FeedbackRateLimiter
 }
 
 export default {
@@ -30,7 +32,13 @@ export default {
       return fetch(rewritten, { redirect: 'manual' })
     }
 
-    const api = handleApi(rewritten, target.pathname)
+    const api = handleApi(rewritten, target.pathname, {
+      feedback: {
+        rateLimiter: env.FEEDBACK_RATE_LIMIT,
+        posthog: build.posthog,
+        waitUntil: (promise) => ctx.waitUntil(promise),
+      },
+    })
     if (api) return api
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Not Found', { status: 404 })

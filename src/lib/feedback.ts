@@ -5,6 +5,10 @@ const maxBodyBytes = 16 * 1024
 const maxMessageLength = 4_000
 const maxShortLength = 160
 const maxUrlLength = 2_048
+// Slack only gets feedback with a written message of at least this many visible characters,
+// using at least this many different ones, so votes and filler such as "hi" or "aaaa" are only counted.
+const minMessageLength = 6
+const minDistinctCharacters = 4
 const defaultPageUrl = 'https://tempo.com/developers/'
 
 const schemeUrlPattern = /\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]+/gi
@@ -52,7 +56,15 @@ export type NormalizedFeedback = {
 
 export type SubmitFeedbackResult = {
   feedback: NormalizedFeedback
+  /** Whether the feedback reached Slack. */
   delivered: boolean
+  /** Whether the feedback has a written message worth posting to Slack. */
+  posted: boolean
+}
+
+export type SubmitFeedbackOptions = {
+  /** Records every accepted submission, such as in PostHog, whether or not it goes to Slack. */
+  record?: ((feedback: NormalizedFeedback, posted: boolean) => Promise<void> | void) | undefined
 }
 
 export async function parseFeedbackRequest(request: Request): Promise<FeedbackInput> {
@@ -73,10 +85,21 @@ export async function parseFeedbackRequest(request: Request): Promise<FeedbackIn
   }
 }
 
-export async function submitFeedback(input: FeedbackInput): Promise<SubmitFeedbackResult> {
+export async function submitFeedback(
+  input: FeedbackInput,
+  options: SubmitFeedbackOptions = {},
+): Promise<SubmitFeedbackResult> {
   const feedback = normalizeFeedback(input)
-  const delivered = await sendSlackFeedback(feedback)
-  return { feedback, delivered }
+  const posted = hasWrittenMessage(feedback)
+  const delivered = posted ? await sendSlackFeedback(feedback) : false
+  await options.record?.(feedback, posted)
+  return { feedback, delivered, posted }
+}
+
+/** Whether feedback carries a message someone should read, not just a vote or filler. */
+export function hasWrittenMessage(feedback: Pick<NormalizedFeedback, 'message'>): boolean {
+  const characters = Array.from(feedback.message?.replace(/\s+/g, '').toLowerCase() ?? '')
+  return characters.length >= minMessageLength && new Set(characters).size >= minDistinctCharacters
 }
 
 export function normalizeFeedback(input: FeedbackInput): NormalizedFeedback {
