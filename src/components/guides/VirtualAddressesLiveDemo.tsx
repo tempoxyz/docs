@@ -22,7 +22,7 @@ import { useClient, useConnect, useConnection, useDisconnect, useWriteContract }
 import { Hooks } from 'wagmi/tempo'
 import { useTempoIdConnector } from '../../wagmi.config'
 import { Button, ExplorerAccountLink, ExplorerLink, Logout, Step, StringFormatter } from './Demo'
-import { ousd, pathUsd } from './tokens'
+import { isModerato, pathUsd, paymentToken, paymentTokenSymbol } from './tokens'
 import * as ui from './VirtualAddressesLiveDemo.recipes'
 
 const TEST_MNEMONIC = 'test test test test test test test test test test test junk'
@@ -126,8 +126,6 @@ export function VirtualAddressesLiveDemo() {
   const tempoEnv = import.meta.env.VITE_TEMPO_ENV
   const isLocalnet = tempoEnv === 'localnet'
   const isDevnet = tempoEnv === 'devnet'
-  const isModerato = !isLocalnet && !isDevnet
-  const paymentToken = isModerato ? ousd : pathUsd
   const isPublicTestnet = isDevnet || isModerato
   const isSupported = isLocalnet || isPublicTestnet
   const hasExplorerLink = isModerato || Boolean(import.meta.env.VITE_EXPLORER_OVERRIDE)
@@ -497,7 +495,7 @@ export function VirtualAddressesLiveDemo() {
     </Button>
   )
 
-  const tokenSymbol = isModerato ? 'OUSD' : 'pathUSD'
+  const tokenSymbol = paymentTokenSymbol
 
   return (
     <div {...ui.virtualAddressesLiveDemoLayout()}>

@@ -21,7 +21,7 @@ import { mnemonicToAccount } from 'viem/accounts'
 import { tempoDevnet, tempoLocalnet, tempoModerato } from 'viem/chains'
 import { Abis, Actions, tempoActions, withFeePayer } from 'viem/tempo'
 import { Button, ExplorerAccountLink, ExplorerLink, Step, StringFormatter } from './Demo'
-import { ousd, pathUsd } from './tokens'
+import { isModerato, pathUsd, paymentToken, paymentTokenSymbol } from './tokens'
 import * as ui from './VirtualAddressesFastDemo.recipes'
 
 const TEST_MNEMONIC = 'test test test test test test test test test test test junk'
@@ -77,8 +77,6 @@ export function VirtualAddressesFastDemo() {
   const tempoEnv = import.meta.env.VITE_TEMPO_ENV
   const isLocalnet = tempoEnv === 'localnet'
   const isDevnet = tempoEnv === 'devnet'
-  const isModerato = !isLocalnet && !isDevnet
-  const paymentToken = isModerato ? ousd : pathUsd
   const isPublicTestnet = isDevnet || isModerato
   const isSupported = isLocalnet || isPublicTestnet
   const hasExplorerLink = isModerato || Boolean(import.meta.env.VITE_EXPLORER_OVERRIDE)
@@ -389,7 +387,7 @@ export function VirtualAddressesFastDemo() {
     onSuccess: (result) => setSendResult(result),
   })
 
-  const tokenSymbol = isModerato ? 'OUSD' : 'pathUSD'
+  const tokenSymbol = paymentTokenSymbol
 
   return (
     <div {...ui.virtualAddressesFastDemoLayout()}>

@@ -8,7 +8,7 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { ousd } from '../../tokens'
+import { paymentToken } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function MintToken(props: DemoStepProps & { recipient?: Address }) {
@@ -59,7 +59,7 @@ export function MintToken(props: DemoStepProps & { recipient?: Address }) {
       to: recipient || address,
       token: tokenAddress,
       memo: memo ? toHex(memo, { size: 32 }) : undefined,
-      feeToken: ousd,
+      feeToken: paymentToken,
     })
   }
 

@@ -6,7 +6,7 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { ousd } from '../../tokens'
+import { paymentToken } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './LinkTokenPolicy.recipes'
 
@@ -42,7 +42,7 @@ export function LinkTokenPolicy(props: DemoStepProps) {
     await linkPolicy.mutateAsync({
       policyId,
       token: tokenAddress,
-      feeToken: ousd,
+      feeToken: paymentToken,
     })
   }
 

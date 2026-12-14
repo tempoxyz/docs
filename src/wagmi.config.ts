@@ -25,17 +25,18 @@ import {
   useConnectors,
   webSocket,
 } from 'wagmi'
-import { ousd, pathUsd } from './components/guides/tokens'
+import { paymentToken } from './components/guides/tokens'
 import { demoWalletAuthorization } from './lib/demo-wallet-authorization'
 import { passkey } from './lib/passkeyConnector'
 
 /** Testnet pays fees in OUSD. Localnet and devnet use pathUSD, which every Tempo network has. */
-const chain =
+const chain = (
   import.meta.env.VITE_TEMPO_ENV === 'localnet'
-    ? tempoLocalnet.extend({ feeToken: pathUsd })
+    ? tempoLocalnet
     : import.meta.env.VITE_TEMPO_ENV === 'devnet'
-      ? tempoDevnet.extend({ feeToken: pathUsd })
-      : tempoModerato.extend({ feeToken: ousd })
+      ? tempoDevnet
+      : tempoModerato
+).extend({ feeToken: paymentToken })
 
 const rpId = (() => {
   const hostname = globalThis.location?.hostname

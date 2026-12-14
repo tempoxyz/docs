@@ -8,7 +8,7 @@ import { Hooks } from 'wagmi/tempo'
 import { cx as composeStyles } from 'zyzz'
 import { Button, ExplorerLink, FAKE_RECIPIENT, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { ousd } from '../../tokens'
+import { paymentToken } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './SendPaymentWithMemo.recipes'
 
@@ -29,7 +29,7 @@ export function SendPaymentWithMemo(props: DemoStepProps) {
   const [memoEvents, setMemoEvents] = React.useState<MemoEvent[]>([])
   const { data: balance, refetch: balanceRefetch } = Hooks.token.useGetBalance({
     account: address,
-    token: ousd,
+    token: paymentToken,
   })
   const sendPayment = Hooks.token.useTransferSync({
     mutation: {
@@ -48,7 +48,7 @@ export function SendPaymentWithMemo(props: DemoStepProps) {
   })
 
   useWatchContractEvent({
-    address: ousd,
+    address: paymentToken,
     abi: Abis.tip20,
     eventName: 'TransferWithMemo',
     enabled: sendPayment.isSuccess,
@@ -98,7 +98,7 @@ export function SendPaymentWithMemo(props: DemoStepProps) {
     sendPayment.mutate({
       amount: parseUnits('100', 6),
       to: recipient as `0x${string}`,
-      token: ousd,
+      token: paymentToken,
       memo: toHex(memo, { size: 32 }),
     })
   }
