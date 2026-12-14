@@ -2,11 +2,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import * as React from 'react'
 import { type Address, type BaseError, isAddressEqual } from 'viem'
-import { tempoModerato } from 'viem/chains'
+import { tempo, tempoModerato } from 'viem/chains'
 import { Abis } from 'viem/tempo'
 import {
   useAccount,
+  useConfig,
   useConnect,
+  useConnection,
   useConnections,
   useDisconnect,
   useReadContract,
@@ -360,6 +362,20 @@ export namespace Container {
   }
 }
 
+const mainnetGuideMessage =
+  'This demo runs on testnet. Switch your Tempo ID connection back to testnet to continue.'
+
+/**
+ * The guides' config lists testnet first, and pages that move real funds list Tempo Mainnet first.
+ * Tempo ID can switch a guide's connection to Tempo Mainnet, where OUSD and pathUSD hold real value,
+ * so a guide step stays inactive there.
+ */
+function useOnMainnetInTestnetGuide() {
+  const config = useConfig()
+  const { chainId } = useConnection()
+  return config.chains[0]?.id !== tempo.id && chainId === tempo.id
+}
+
 export function Step(
   props: React.PropsWithChildren<{
     actions?: React.ReactNode | undefined
@@ -370,7 +386,13 @@ export function Step(
     title: React.ReactNode
   }>,
 ) {
-  const { actions, active, children, completed, error, number, title } = props
+  const { actions, children, completed, number, title } = props
+  const onMainnet = useOnMainnetInTestnetGuide()
+  const active = props.active && !onMainnet
+  const errorMessage = onMainnet
+    ? mainnetGuideMessage
+    : props.error &&
+      ('shortMessage' in props.error ? props.error.shortMessage : props.error.message)
   return (
     <div data-active={active} data-completed={completed} className="group">
       <header {...ui.stepHeader()}>
@@ -386,14 +408,16 @@ export function Step(
           </div>
           <div {...ui.stepLayout5()}>{title}</div>
         </div>
-        <div {...ui.stepLayout6()}>{actions}</div>
+        <div {...ui.stepLayout6()} inert={onMainnet || undefined}>
+          {actions}
+        </div>
       </header>
       {children}
-      {error && (
+      {errorMessage && (
         <>
           <div {...ui.stepLayout7()} />
           <div role="alert" {...ui.stepLayout8()}>
-            {'shortMessage' in error ? error.shortMessage : error.message}
+            {errorMessage}
           </div>
         </>
       )}

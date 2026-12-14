@@ -1,12 +1,13 @@
 import { Actions } from '@wagmi/core/tempo'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { type Address, getAddress } from 'viem'
-import { tempoModerato } from 'viem/chains'
+import { tempo, tempoModerato } from 'viem/chains'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { Container, Step } from './Demo'
 import { ousd, pathUsd } from './tokens'
 
 const state = vi.hoisted(() => ({
+  chainId: undefined as number | undefined,
   invalidateQueries: vi.fn(),
   watches: [] as {
     address: Address[]
@@ -18,6 +19,8 @@ const state = vi.hoisted(() => ({
 
 vi.mock('wagmi', () => ({
   useAccount: () => ({ address: undefined }),
+  useConfig: () => ({ chains: [tempoModerato, tempo] }),
+  useConnection: () => ({ chainId: state.chainId }),
   useConnect: () => ({ connect: vi.fn(), isPending: false }),
   useConnections: () => [],
   useDisconnect: () => ({ disconnect: vi.fn() }),
@@ -117,4 +120,19 @@ test('Step reports errors through the alert role that live E2E tests detect', ()
   )
 
   expect(html).toMatch(/<div role="alert"[^>]*>Request exceeds defined limit\.<\/div><\/div>$/)
+})
+
+test('Step stays inactive when a testnet guide connection is on Tempo Mainnet', () => {
+  state.chainId = tempo.id
+  try {
+    const html = renderToStaticMarkup(
+      <Step active completed={false} number={3} title="Send 100 OUSD to a recipient." />,
+    )
+
+    expect(html).toContain('data-active="false"')
+    expect(html).toContain('inert=""')
+    expect(html).toContain('This demo runs on testnet.')
+  } finally {
+    state.chainId = undefined
+  }
 })

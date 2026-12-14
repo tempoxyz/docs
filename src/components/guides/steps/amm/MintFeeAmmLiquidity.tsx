@@ -10,7 +10,7 @@ import LucideCircle from '~icons/lucide/circle'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { ousd, pathUsd } from '../../tokens'
+import { isModerato, ousd, pathUsd, paymentToken } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './MintFeeAmmLiquidity.recipes'
 
@@ -65,7 +65,7 @@ export function MintFeeAmmLiquidity(props: DemoStepProps & { waitForBalance?: bo
             validatorTokenAddress: pathUsd,
             validatorTokenAmount: parseUnits('100', 6),
             to: address,
-            feeToken: ousd,
+            feeToken: paymentToken,
           },
           {
             onSuccess(data) {
@@ -81,14 +81,15 @@ export function MintFeeAmmLiquidity(props: DemoStepProps & { waitForBalance?: bo
       })
     }
 
-    if (!ousdMinted) {
+    // Devnet and localnet have no OUSD, so they add pathUSD liquidity only.
+    if (isModerato && !ousdMinted) {
       mintFeeLiquidity.mutate(
         {
           userTokenAddress: tokenAddress,
           validatorTokenAddress: ousd,
           validatorTokenAmount: parseUnits('100', 6),
           to: address,
-          feeToken: ousd,
+          feeToken: paymentToken,
         },
         {
           onSuccess(data) {
@@ -105,7 +106,7 @@ export function MintFeeAmmLiquidity(props: DemoStepProps & { waitForBalance?: bo
     return Boolean(address && tokenAddress && balanceCheck)
   }, [address, tokenAddress, tokenBalance, waitForBalance])
 
-  const allMinted = pathUsdMinted && ousdMinted
+  const allMinted = pathUsdMinted && (ousdMinted || !isModerato)
   const someMinted = pathUsdMinted || ousdMinted
 
   return (
@@ -150,19 +151,21 @@ export function MintFeeAmmLiquidity(props: DemoStepProps & { waitForBalance?: bo
                   </span>
                 )}
               </div>
-              <div {...ui.mintFeeAmmLiquidityLayout4()}>
-                {ousdMinted ? (
-                  <LucideCheck className={ui.lucideCheck().className} />
-                ) : (
-                  <LucideCircle className={ui.lucideCircle().className} />
-                )}
-                <span {...ui.mintFeeAmmLiquidityText()}>OUSD</span>
-                {ousdTxHash && (
-                  <span {...ui.mintFeeAmmLiquidityText2()}>
-                    <ExplorerLink hash={ousdTxHash} />
-                  </span>
-                )}
-              </div>
+              {isModerato && (
+                <div {...ui.mintFeeAmmLiquidityLayout4()}>
+                  {ousdMinted ? (
+                    <LucideCheck className={ui.lucideCheck().className} />
+                  ) : (
+                    <LucideCircle className={ui.lucideCircle().className} />
+                  )}
+                  <span {...ui.mintFeeAmmLiquidityText()}>OUSD</span>
+                  {ousdTxHash && (
+                    <span {...ui.mintFeeAmmLiquidityText2()}>
+                      <ExplorerLink hash={ousdTxHash} />
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
