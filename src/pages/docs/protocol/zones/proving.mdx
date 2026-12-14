@@ -18,11 +18,11 @@ Zone settlement queues accepted withdrawals for processing on Tempo. The statele
 
 ## Implementation Status
 
-The Zones Solidity reference verifier still returns `true` without checking execution. Tempo also implements a native Nitro attestation verifier activated by T13. It accepts a Nitro proof only when its PCR0, PCR1, and PCR2 match the approved T13 measurements of the Tempo Zone prover image (`ghcr.io/tempoxyz/tempo-zone-prover@sha256:ecac6ddc…`) and the proof passes attestation and batch-binding checks. The measurements are a fork constant, not runtime configuration.
+The Zones Solidity reference verifier still returns `true` without checking execution. Tempo also implements a native Nitro attestation verifier. It accepts a Nitro proof only when its PCR0, PCR1, and PCR2 match the active fork's approved measurements and the proof passes attestation and batch-binding checks. Under T14 the approved image is `ghcr.io/tempoxyz/tempo-zone-prover@sha256:1b178741b0beda6a2acf2946332b96c8429d59fcc714af14202a8d15b104a7d9`. The measurements are a fork constant, not runtime configuration.
 
-During rollout, T13 also accepts the `NoProof` mode. This mode keeps the quorum and continuity checks but skips attestation. A later upgrade removes it. Before relying on execution-proof enforcement, check the network's active hardfork, verifier, and approved enclave measurements.
+The active verifier also accepts the `NoProof` mode. This mode keeps the quorum and continuity checks but skips attestation. A later upgrade removes it. Before relying on execution-proof enforcement, check the network's active hardfork, verifier, and approved enclave measurements.
 
-The sequencer can be configured to request Nitro attestations, but prover failures can fall back to `NoProof` submission during the T13 rollout. Enabling the prover does not enforce proof-only settlement. Forced exits remain unfinished. Withdrawal settlement depends on the operator continuing to process and submit batches.
+The sequencer can be configured to request Nitro attestations, but prover failures can fall back to `NoProof` submission. Enabling the prover does not enforce proof-only settlement. Forced exits remain unfinished. Withdrawal settlement depends on the operator continuing to process and submit batches.
 
 ## Batch Submission
 
@@ -36,8 +36,8 @@ The sequencer calls `ZonePortal.submitBatch` on Tempo. Each batch covers one or 
 | `depositQueueTransition` | Previous and next deposit hashes and deposit numbers |
 | `tokenEnablementTransition` | Previous and next processed enabled-token counts (T13) |
 | `withdrawalQueueHash` | Hash chain of withdrawals for this batch (`0` if none) |
-| `verifierConfig` | `0x01` for the Nitro verifier policy; `0x02` for the temporary T13 `NoProof` fallback, which requires an empty `proof` |
-| `proof` | Nitro attestation when a settlement prover is configured; empty on the unconfigured compatibility path |
+| `verifierConfig` | `0x01` for the Nitro verifier policy; `0x02` for the temporary `NoProof` fallback, which requires an empty `proof` |
+| `proof` | Nitro attestation in Nitro mode; empty in NoProof mode |
 | `zoneHeight` | Height of the submitted Zone tip |
 | `signatures` | Distinct sequencer signatures forming the settlement certificate |
 
@@ -55,12 +55,12 @@ The portal then calls the configured verifier. On acceptance, it updates the Zon
 
 <ZoneDiagram
   name="settlement"
-  alt="The sequencer prepares a signed batch and waits for Nitro attestation when configured. The portal checks quorum and continuity, then calls the active verifier. The Solidity reference is a stub; the T13 native verifier checks attestations and requires approved enclave measurements."
+  alt="The sequencer prepares a signed batch and waits for Nitro attestation when configured. The portal checks quorum and continuity, then calls the active verifier. The Solidity reference is a stub; the native verifier checks attestations and requires approved enclave measurements."
 />
 
 ## Verifier Interface
 
-The T13 portal calls its configured verifier through this interface. Earlier runtimes use older interfaces, so use the ABI for your network:
+The portal calls its configured verifier through this interface:
 
 ```solidity
 interface IVerifier {
@@ -81,7 +81,7 @@ interface IVerifier {
 }
 ```
 
-The native T13 verifier binds the attested result to the parent chain, canonical portal, Zone ID, verifier, and batch inputs. It checks the Nitro certificate chain, document signature, enclave measurements, and batch digest. The Solidity reference verifier doesn't perform these checks.
+The native verifier binds the attested result to the parent chain, canonical portal, Zone ID, verifier, and batch inputs. It checks the Nitro certificate chain, document signature, enclave measurements, and batch digest. The Solidity reference verifier doesn't perform these checks.
 
 ## State Transition Function
 
@@ -112,7 +112,7 @@ The SPF requires each batch to end at a full block's withdrawal finalization bou
 
 ### Validation Deployment Modes
 
-On a sequencer, `--sequencer.enable-prover` requires a prover address for the active Tempo hardfork, currently `--sequencer.prover-address T13=HOST:PORT`. The sequencer normally waits for the remote prover's successful batch result and nonempty Nitro attestation before submission, collecting the settlement certificate in parallel. If the prover attempt fails, it can instead submit empty proof bytes with a fresh `NoProof` quorum certificate. A prover-hardfork change aborts the attempt rather than falling back.
+On a sequencer, `--sequencer.enable-prover` requires a prover address for the active Tempo hardfork, currently `--sequencer.prover-address T14=HOST:PORT`. The sequencer normally waits for the remote prover's successful batch result and nonempty Nitro attestation before submission, collecting the settlement certificate in parallel. If the prover attempt fails, it can instead submit empty proof bytes with a fresh `NoProof` quorum certificate. A prover-hardfork change aborts the attempt rather than falling back.
 
 `--sequencer.enable-prover` requires a sequencer and is rejected on `rpc_only` followers. The unconfigured sequencer compatibility path submits empty proof bytes. It can't satisfy an enforcing verifier.
 
