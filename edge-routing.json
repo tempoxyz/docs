@@ -1809,6 +1809,28 @@
       "permanent": true
     },
     {
+      "source": "/sdk/typescript/server/handler.compose",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/accounts/fees/fee-sponsorship",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/typescript/server/handler.keyManager",
+      "has": [
+        {
+          "type": "host",
+          "value": "^(?:(?:mainnet|next)\\.)?docs\\.tempo\\.xyz$"
+        }
+      ],
+      "destination": "https://tempo.com/developers/docs/accounts/authentication/passkeys",
+      "permanent": true
+    },
+    {
       "source": "/accounts/server",
       "has": [
         {
@@ -2394,6 +2416,16 @@
       "permanent": true
     },
     {
+      "source": "/sdk/typescript/server/handler.compose",
+      "destination": "https://tempo.com/developers/docs/accounts/fees/fee-sponsorship",
+      "permanent": true
+    },
+    {
+      "source": "/sdk/typescript/server/handler.keyManager",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication/passkeys",
+      "permanent": true
+    },
+    {
       "source": "/sdk/:path*",
       "destination": "https://tempo.com/developers/docs/sdk/:path*",
       "permanent": true
@@ -2881,6 +2913,16 @@
     {
       "source": "/developers/docs/sdk/typescript/server/handler.feePayer",
       "destination": "https://tempo.com/developers/docs/api/fee-payer",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/sdk/typescript/server/handler.compose",
+      "destination": "https://tempo.com/developers/docs/accounts/fees/fee-sponsorship",
+      "permanent": true
+    },
+    {
+      "source": "/developers/docs/sdk/typescript/server/handler.keyManager",
+      "destination": "https://tempo.com/developers/docs/accounts/authentication/passkeys",
       "permanent": true
     },
     {
