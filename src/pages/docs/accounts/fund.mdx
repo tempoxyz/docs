@@ -36,14 +36,14 @@ Funding a Tempo account means sending stablecoins to its address. Pick a path by
   <Card title="With Tempo Wallet" description="The user adds money with Tempo Wallet's built-in onramp. Try it in the demo on this page." to="#add-money-with-tempo-wallet" />
   <Card title="From a Card or Bank" description="Embed an onramp such as Stripe, MoonPay, or Mt Pelerin that sends stablecoins to the address." to="/docs/partners/payments-and-ramps" />
   <Card title="From Another Chain" description="Tempo Routes moves stablecoins from supported networks to the account." to="/docs/routes" />
-  <Card title="Test Funds" description="Get test stablecoins on Moderato testnet from the faucet." to="/docs/quickstart/faucet" />
+  <Card title="Test Funds" description="Get test stablecoins on testnet from the faucet." to="/docs/quickstart/faucet" />
 </Cards>
 
 <span id="add-funds-with-tempo-wallet" />
 
 ## Add Money With Tempo Wallet
 
-This demo uses Moderato testnet, whose stablecoins have no value. Select **Sign in with Tempo**, then **Add funds**. On testnet, Tempo's funding page offers the faucet first. On mainnet, the same page shows the funding methods, amount, and any fees before you confirm.
+This demo uses testnet, whose stablecoins have no value. Select **Sign in with Tempo**, then **Add funds**. On testnet, Tempo's funding page offers the faucet first. On mainnet, the same page shows the funding methods, amount, and any fees before you confirm.
 
 <Demo.Container name="Add Funds" showBadge={false}>
   <SignInWithTempo stepNumber={1} />
@@ -59,7 +59,7 @@ To add the same button to your app, request [`wallet_deposit`](/docs/guide/getti
 
 ## Check the Balance
 
-Enter the account's address, choose Moderato (`chainId=42431`) or mainnet (`chainId=4217`), and select **Try**.
+Enter the account's address, choose testnet (`chainId=42431`) or mainnet (`chainId=4217`), and select **Try**.
 
 <OpenApi.Playground operationId="getAddressBalances" query="chainId=42431" anchors={false} />
 
