@@ -452,6 +452,8 @@ interface ITIP20 {
     /// @notice The recovered signer does not match the permit owner
     error InvalidSignature();
 
+    error RootKeyRetired(address account);
+
     /// @notice The spender does not have enough allowance for the attempted transfer
     error InsufficientAllowance();
 
@@ -552,6 +554,8 @@ While quote tokens can be changed, choose carefully as the update process requir
 TIP-20 tokens support [EIP-2612](https://eips.ethereum.org/EIPS/eip-2612) `permit`, added in the [T2 network upgrade](/docs/protocol/upgrades/t2). A token owner signs an EIP-712 typed message off-chain authorizing a spender, and any third party can submit that signature on-chain — combining approve and action into a single transaction without the owner paying gas.
 
 The `DOMAIN_SEPARATOR` is computed dynamically on every call using `block.chainid`, so it remains correct after a chain fork. Each owner has a monotonically increasing `nonce` to prevent replay. Only `v = 27` or `v = 28` is accepted; `v = 0` or `v = 1` is intentionally **not** normalized (see the [specification](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1004.md) for rationale).
+
+`permit` reverts with `RootKeyRetired(owner)` if the recovered owner has a nonzero configuration commitment. Configurable accounts must use `approve` rather than `permit`. See [TIP-1113](https://tips.sh/1113).
 
 ## Logo URI
 Every TIP-20 exposes an optional on-chain `logoURI`, added in the [T5 network upgrade](/docs/protocol/upgrades/t5). Wallets and explorers read the icon directly from the token contract via `logoURI()`, without an off-chain registry round-trip. Tokens without a `logoURI` continue to work; the field is empty by default.
