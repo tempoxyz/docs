@@ -211,7 +211,7 @@ pub struct TempoSignedAuthorization {
 
 Each authorization in the list:
 - Delegates an account to a specified implementation contract
-- Is signed by the account's authority using any supported signature type
+- Is signed by the account's authority; configurable-account signatures, including inside a Keychain wrapper, are not accepted
 - Follows EIP-7702 semantics for delegation and execution
 
 #### Validation
@@ -307,6 +307,8 @@ Existing nonce streams and new nonce streams have different costs. New streams c
    - WebAuthn: Parse clientDataJSON, verify challenge and type, then P256 verify
    - Keychain: Verify the inner signature, then validate the access-key grant in Account Keychain
    - Configurable account: Check the named account, validate its configuration against state and verify its owner approvals
+
+A primitive signature MUST NOT act as the sender, grant signer, fee payer, or access key if the signing address has a nonzero configuration commitment. This fails with `RootKeyRetired` ([TIP-1113](https://tips.sh/1113)). A configurable sender can be sponsored; a sponsor must use a secp256k1 signature from an address with no configuration commitment.
 
 P256 and WebAuthn ECDSA signatures MUST use low-s form: `0 < s <= floor(n / 2)`, where `n` is the P256 curve order.
 
