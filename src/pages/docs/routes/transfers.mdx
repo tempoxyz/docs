@@ -49,6 +49,19 @@ Send an [idempotency key](/docs/routes/api-setup#set-idempotency-keys) in the `i
 
 Save the returned transfer `id` (`rtr_…`) and keep its `action`, the unsigned source-chain calls the sender signs. Review the returned terms before requesting a signature. Only this create response includes `action`; later transfer reads don't return it.
 
+<span id="check-the-source-calls" />
+
+### Check the calls
+
+Routes prepares the calls, so check them before the sender signs. Compare them with values your application already holds, not with other fields in the same response.
+
+- **Contracts.** Each call's `to` is the source token or a contract you expect for this route.
+- **Approvals.** Each approval names an expected spender and is no larger than the source amount.
+- **Value.** On Tempo, every call's `value` is `0`.
+- **Account control.** No call targets the sender's own address, the AccountKeychain precompile (`0xAAAAAAAA00000000000000000000000000000000`), or the ConfigurableAccount precompile (`0xAACC000000000000000000000000000000000000`). These calls can add a key or owner to the sender's account.
+
+If a check fails, don't sign. Reconcile the transfer before creating another.
+
 <span id="sign-and-submit-the-source-calls" />
 
 ### Sign and submit

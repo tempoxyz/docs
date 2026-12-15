@@ -1,9 +1,15 @@
 import { Permissions } from 'accounts'
 import { describe, expect, it, vi } from 'vitest'
-import { routesAccessKey, routesFeeTokens, submitTempoCalls } from './routes-execution'
+import {
+  assertTempoRouteCalls,
+  routesAccessKey,
+  routesFeeTokens,
+  submitTempoCalls,
+} from './routes-execution'
 
 const token = '0x20C000000000000000000000b9537d11c60E8b50'
 const router = '0x00000000000000000000000000000000000000bb'
+const sender = '0x00000000000000000000000000000000000000aa'
 
 describe('routesAccessKey', () => {
   it('scopes the token and every contract the batch calls, once', () => {
@@ -45,8 +51,8 @@ describe('submitTempoCalls authorize', () => {
     await expect(
       submitTempoCalls(vi.fn(), {
         chainId: 4217,
-        sender: router,
-        connected: router,
+        sender,
+        connected: sender,
         calls: [{ to: router, data: '0x', value: '0x0' }],
         expiresAt: new Date(Date.now() + 60_000).toISOString(),
         required: { amount: 1n, symbol: 'USDC.e', decimals: 6 },
@@ -61,5 +67,53 @@ describe('submitTempoCalls authorize', () => {
       }),
     ).rejects.toBe(failure)
     expect(order).toEqual(['simulate', 'authorize'])
+  })
+})
+
+describe('assertTempoRouteCalls', () => {
+  it('allows calls to other contracts with no value', () => {
+    expect(() =>
+      assertTempoRouteCalls(
+        [
+          { to: token, data: '0x095ea7b3', value: 0n },
+          { to: router, data: '0x', value: 0n },
+        ],
+        sender,
+      ),
+    ).not.toThrow()
+  })
+
+  it.each([
+    ['the sender', { to: '0x00000000000000000000000000000000000000AA', data: '0x', value: 0n }],
+    [
+      'the AccountKeychain',
+      { to: '0xaAAAaaAA00000000000000000000000000000000', data: '0x', value: 0n },
+    ],
+    [
+      'the ConfigurableAccount precompile',
+      { to: '0xAACC000000000000000000000000000000000000', data: '0x', value: 0n },
+    ],
+    ['native value', { to: router, data: '0x', value: 1n }],
+  ] as const)('refuses a call to %s', (_, call) => {
+    expect(() => assertTempoRouteCalls([call], sender)).toThrow(/Nothing was sent/)
+  })
+
+  it('refuses a self-call before simulating or authorizing', async () => {
+    const order: string[] = []
+    await expect(
+      submitTempoCalls(vi.fn(), {
+        chainId: 4217,
+        sender: router,
+        connected: router,
+        calls: [{ to: router, data: '0x', value: '0x0' }],
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        required: { amount: 1n, symbol: 'USDC.e', decimals: 6 },
+        readBalance: async () => 10n,
+        simulate: async () => order.push('simulate'),
+        authorize: async () => order.push('authorize'),
+        onHash: () => {},
+      }),
+    ).rejects.toThrow(/Nothing was sent/)
+    expect(order).toEqual([])
   })
 })
