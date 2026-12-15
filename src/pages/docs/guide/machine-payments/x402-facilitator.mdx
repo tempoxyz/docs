@@ -36,7 +36,7 @@ Keep selling over [x402](https://x402.org) and get paid in stablecoins on Tempo.
 | Pay in | Base mainnet | `eip155:8453` | [USDC](https://basescan.org/token/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913) | `exact` (EIP-3009 or Permit2) |
 | Pay out | Tempo mainnet | `eip155:4217` | [OUSD](https://explore.tempo.xyz/address/0x20c0000000000000000000006a37da5c996874be) | — |
 
-Testnet: use `https://api.tempo-dev.workers.dev/v1/x402` with a sandbox key (Base Sepolia USDC in, Moderato OUSD out).
+For testnet, keep the same URL and [use a sandbox API key](#test-on-testnet). Buyers pay Base Sepolia USDC, and you receive testnet OUSD on Tempo.
 
 ## Accept x402 payments on Tempo
 
@@ -47,7 +47,7 @@ Testnet: use `https://api.tempo-dev.workers.dev/v1/x402` with a sandbox key (Bas
 Create an API key in [Tempo Console](https://tempo.com/console?to=/:org/api-keys) with the `mpp:write` scope, and keep it on your server.
 
 ```bash [Terminal]
-export TEMPO_API_KEY="tempo:sk:..."
+export TEMPO_API_KEY="tempo:sk:..." # tempo_sandbox:sk:... on testnet
 export TEMPO_PAYOUT_ADDRESS="0x..." # any Tempo address you control
 export MPP_SECRET_KEY=$(openssl rand -hex 32) # mppx and pympp only
 ```
@@ -223,7 +223,90 @@ async def weather(request: Request, credential: Credential, receipt: Receipt) ->
 - A route can send its payout to its own address, such as a platform's seller: `tempo.route({ price: '$0.10', payoutAddress: seller.tempoAddress })`.
 - `mppx` and `pympp` need `routeBinding: 'resource'` (`route_binding="resource"`) to accept buyers that use the x402 SDK.
 
+### Check your key at startup
+
+Check the API key before the server takes traffic. The facilitator answers a wrong or revoked key with `401 api_key_invalid`.
+
+```ts [check-key.ts]
+const network = 'eip155:8453' // 'eip155:84532' (Base Sepolia) with a sandbox key
+
+// [!code hl:start]
+const response = await fetch('https://api.tempo.xyz/v1/x402/supported', {
+  headers: { 'tempo-api-key': process.env.TEMPO_API_KEY! },
+})
+// [!code hl:end]
+if (!response.ok) {
+  console.error(`Tempo rejected TEMPO_API_KEY: ${response.status} ${await response.text()}`)
+  process.exit(1)
+}
+
+const { kinds } = (await response.json()) as { kinds: { network: string }[] }
+if (!kinds.some((kind) => kind.network === network)) {
+  console.error(`Tempo lists no x402 payment kinds for ${network}. Check the API key's environment.`)
+  process.exit(1)
+}
+```
+
+Run it with `npx tsx check-key.ts`, or add `import './check-key'` as the first line of `server.ts`. A bad key then stops the server before it serves a paid route.
+
 :::::
+
+## Test on testnet
+
+The API key picks the network. A sandbox key (`tempo_sandbox:sk:...`) settles Base Sepolia USDC and pays out testnet OUSD on Tempo, at the same `https://api.tempo.xyz/v1/x402`.
+
+`GET /supported` lists Base Sepolia (`eip155:84532`) only when the request carries the sandbox key:
+
+```bash [Terminal]
+curl https://api.tempo.xyz/v1/x402/supported -H "tempo-api-key: $TEMPO_API_KEY"
+```
+
+`tempoX402()` targets Base mainnet. On testnet, configure the x402 SDK directly and send the key with `GET /supported` as well as verify and settle:
+
+```ts [server.ts]
+import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server'
+import { ExactEvmScheme } from '@x402/evm/exact/server'
+import { paymentMiddleware } from '@x402/hono'
+import { Hono } from 'hono'
+
+const network = 'eip155:84532' // Base Sepolia
+const headers = { 'tempo-api-key': process.env.TEMPO_API_KEY! } // tempo_sandbox:sk:...
+
+// [!code hl:start]
+const server = new x402ResourceServer(
+  new HTTPFacilitatorClient({
+    // GET /supported lists Base Sepolia only when it receives the sandbox key
+    createAuthHeaders: async () => ({ settle: headers, supported: headers, verify: headers }),
+    url: 'https://api.tempo.xyz/v1/x402',
+  }),
+).register(network, new ExactEvmScheme())
+// [!code hl:end]
+
+const app = new Hono()
+
+app.use(
+  paymentMiddleware(
+    {
+      'GET /weather': {
+        accepts: {
+          // Buyers sign the payout address into the nonce. Drop tempoSettlementBinding to accept x402 clients that can't.
+          extra: { tempoSettlement: process.env.TEMPO_PAYOUT_ADDRESS!, tempoSettlementBinding: 'nonce-v1' },
+          network,
+          // Tempo's deposit address on Base Sepolia, from GET /supported
+          payTo: () => String(server.getSupportedKind(2, network, 'exact')?.extra?.payTo),
+          price: '$0.01',
+          scheme: 'exact',
+        },
+      },
+    },
+    server,
+  ),
+)
+
+app.get('/weather', (c) => c.json({ forecast: 'sunny' }))
+
+export default app
+```
 
 ## Check the payout
 
@@ -253,7 +336,7 @@ Base URL: `https://api.tempo.xyz/v1/x402`. Send the API key in the `tempo-api-ke
 
 | Route | Auth | Description |
 | --- | --- | --- |
-| `GET /supported` | Public | Networks and the deposit address (`extra.payTo`) |
+| `GET /supported` | Public | Networks and the deposit address (`extra.payTo`). A sandbox key lists Base Sepolia instead of Base mainnet |
 | `POST /verify` | `mpp:write` | Checks a payment without settling it |
 | `POST /settle` | `mpp:write` | Settles on Base and sends the Tempo payout |
 | `GET /payouts/{id}` | `mpp:write` | A payout: `pending`, `submitted`, `confirmed`, or `failed` |
@@ -270,3 +353,4 @@ Verify and settle answer HTTP `200` with `isValid: false` or `success: false` an
 | `amount_above_maximum` | Lower the route's price. |
 | `settlement_pending` | Retry settle with the same payload. Buyers resend the same signed payment. It never pays twice. |
 | HTTP `429` | Settle is rate-limited per API key. Retry after `Retry-After`. |
+| HTTP `500` on every paid route | The x402 SDK loaded no payment kinds from `GET /supported` and logs `Failed to initialize: no supported payment kinds loaded from any facilitator`. [Check the API key](#check-your-key-at-startup). On testnet, send the sandbox key with `GET /supported`. |
