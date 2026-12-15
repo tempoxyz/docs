@@ -1,6 +1,6 @@
 ---
 name: tempo-docs
-description: Find and explain official Tempo documentation for stablecoin accounts and payments, passkeys, fee sponsorship, TIP-20 issuance, the Stablecoin DEX, Earn, Routes, Zones, Machine Payments (MPP), Tempo EVM contracts, nodes and network upgrades, the Tempo API and indexer, SDKs, CLI tools, and partner integrations. Use when building on Tempo, integrating or reviewing Tempo code, or answering Tempo developer and protocol questions.
+description: Find and explain official Tempo documentation for stablecoin accounts and payments, passkeys, fee sponsorship, TIP-20 issuance, the Stablecoin DEX, the Earn Platform, Routes, Zones, Machine Payments (MPP), Tempo EVM contracts, nodes and network upgrades, the Tempo API and indexer, SDKs, CLI tools, and partner integrations. Use when building on Tempo, integrating or reviewing Tempo code, or answering Tempo developer and protocol questions.
 license: MIT OR Apache-2.0
 ---
 
@@ -18,7 +18,7 @@ All links below use the canonical docs mount at `https://tempo.com/developers`.
 | --- | --- |
 | [Get Started](https://tempo.com/developers/get-started.md) | Choose an integration, send a first test payment, get testnet funds, connect a coding agent, or find the SDKs and CLI. |
 | [Accounts](https://tempo.com/developers/docs/accounts.md) | Create accounts, set up sign-in, security policies, access keys, and fees, or follow guides for wallet providers, SSO, self-custody, agents, automations, spending, and treasuries. |
-| [Earn](https://tempo.com/developers/docs/earn.md) | Choose a vault, deposit stablecoins, read positions, or withdraw. Earn is in beta; check access on the introduction page. |
+| [Earn Platform](https://tempo.com/developers/docs/earn.md) | Choose a vault, deposit stablecoins, read positions and earnings, withdraw, or set revenue share. Partners deploy vaults. The Earn Platform is in beta; check access on the introduction page. |
 | [Routes](https://tempo.com/developers/docs/routes.md) | Accept cross-network deposits, quote transfers, or track delivery. Routes is in beta; check access on the introduction page. |
 | [Zones](https://tempo.com/developers/docs/zones.md) | Connect to a Zone and work with private balances, deposits, or withdrawals. Zones is live on Mainnet; check how to set up a Zone on the introduction page. |
 | [Machine Payments](https://tempo.com/developers/docs/agents.md) | Pay for APIs, accept API payments over MPP or x402, discover services, or integrate MPP. |

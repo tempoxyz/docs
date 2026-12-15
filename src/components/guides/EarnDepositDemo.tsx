@@ -419,7 +419,7 @@ export function EarnDepositDemo({ mode = 'deposit' }: { mode?: 'deposit' | 'with
               {(!position || position.shareBalance === 0n) && !withdrawHash && (
                 <p>
                   <a
-                    href={publicAssetPath('/docs/earn/integrate#try-a-deposit')}
+                    href={publicAssetPath('/docs/earn/test#try-a-deposit')}
                     {...ui.earnDepositDemoLink()}
                   >
                     Make a test deposit

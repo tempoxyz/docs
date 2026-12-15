@@ -1,0 +1,97 @@
+---
+title: "Fees and revenue share"
+seoTitle: "Earn Platform fees and revenue share | Tempo Docs"
+description: "How Earn Platform vaults charge fees on returns, how your platform earns a revenue share, and how to read and claim fee shares."
+---
+
+import { Cards, Card, OpenApi } from 'vocs'
+import { EarnIllustration } from '../../../components/EarnIllustration'
+
+<span id="fees-and-revenue-share" />
+
+# Fees and revenue share
+
+Earn a share of a vault's returns as a fee recipient. Fees never apply to deposited principal.
+
+A vault can pay part of its returns to fee recipients, such as your platform or a vault operator. Fee terms are set for each vault. [Contact Tempo](https://tempo.com/contact) to set the fee recipients and rates for your program.
+
+<EarnIllustration
+  name="revenue-share"
+  alt="Illustrative split of $100.00 in returns: 20%, or $20.00, to your business as a fee recipient and 80%, or $80.00, to your customers."
+/>
+
+<span id="how-fees-work" />
+
+## How vaults charge fees
+
+- **Only on new returns.** The vault charges fees only on returns above its high-water mark. The high-water mark is the highest share price after the previous charge. After a loss, the vault charges no fees until the share price recovers.
+- **Paid in shares.** The vault issues new shares for each fee. The share price and `apy.vault` already include the fee.
+- **Claimed by the recipient.** The vault's `EarnFees` contract holds the fee shares. Each recipient claims its shares, then holds or redeems them like any position.
+
+`state.feesActive` in the vault response reports whether the vault charges fees now.
+
+<span id="fee-types" />
+
+## Fee types
+
+| Fee | How it is calculated | Example on a 5% return |
+| --- | --- | --- |
+| **Fixed fee** | A percentage of returns, paid to one recipient. A vault supports up to four fixed fees. | A 20% fee leaves customers 4% and pays the recipient 1%. |
+| **Excess-return fee** | A percentage of returns above an annual target rate, paid to one recipient. | A 4% target with a 100% fee leaves customers 4% and pays the recipient 1%. |
+
+For example, a 1% revenue share on $10 million in balances pays the fee recipient about $100,000 a year. Returns change, so the fee amount changes too.
+
+<span id="distributor-fee" />
+
+### Protected distributor fee
+
+A vault can name a distributor, such as the platform that offers the vault to its customers. The first fixed fee is then the distributor's protected fee. The vault operator can change it only after a set delay. The delay gives the distributor time to review a change before it takes effect.
+
+<span id="read-fee-configuration" />
+
+## Read the fee configuration
+
+Use Viem's `getFeeState` to read the active fee configuration, the high-water mark, and pending fees. Add `recipient` to include that recipient's claimable fee shares.
+
+```ts [Viem]
+const feeState = await client.earn.getFeeState({
+  vault,
+  recipient: '0x…', // Your fee recipient account
+})
+// feeState.config.fixedFees, feeState.config.excess, feeState.claimableShares
+```
+
+`config.fixedFees` lists each recipient and its rate in basis points. `config.excess` holds the excess-return recipient, its annual target rate, and its fee rate.
+
+<span id="read-fee-accruals" />
+
+## Read fee accruals
+
+Use `GET /v1/earn/vaults/{vaultId}/fee-accruals` to list each fee charge in a time range, oldest first. This endpoint requires an API key with `data:read`. Set `from` and `to` as ISO 8601 timestamps.
+
+<OpenApi.Playground operationId="getEarnVaultFeeAccruals" anchors={false} />
+
+Each accrual includes:
+
+- **`positiveAccrualAssets`.** The returns above the high-water mark that the vault charged.
+- **`feeAssets` and `feeEarnShares`.** The total fee, in stablecoins and in shares.
+- **`allocations`.** Each recipient's share of the fee, in stablecoins and in shares.
+- **`highWaterMark`.** The new high-water mark after the charge.
+
+Use `allocations` to reconcile your platform's revenue share.
+
+<span id="claim-fee-shares" />
+
+## Claim fee shares
+
+The fee recipient account calls `claim(to, earnShares)` on the vault's `EarnFees` contract. The contract sends the fee shares to the `to` address. `client.earn.getVault` returns the contract address in `fees`.
+
+After the claim, the fee shares are a normal position. [Withdraw](/docs/earn/withdraw) them to receive stablecoins.
+
+## Related
+
+<Cards>
+  <Card title="Choose a vault" description="Covers the costs that customers net, in and out of the observed rate." to="/docs/earn/vaults#what-customers-net" icon="lucide:search" />
+  <Card title="Partner overview" description="Covers how operators configure fees, distributors, and controls." to="/docs/earn/providers" icon="lucide:building-2" />
+  <Card title="Earn Platform API" description="Covers every fee-accrual response field." to="/docs/api/earn" icon="lucide:code" />
+</Cards>
