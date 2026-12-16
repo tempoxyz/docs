@@ -46,6 +46,8 @@ Use the full [transfer](/docs/api/routes/transfers) or [deposit](/docs/api/route
 
 Keep `refunding` separate from `refunded`. Reconcile the returned refund amount and transaction references before updating the customer's balance.
 
+The route refunds a deposit below its address's [minimum deposit](/docs/routes/deposits#show-funding-instructions), minus the network fee. The deposit stays in `refunding` until the refund settles, which can take longer than a delivery.
+
 <span id="retry-a-create-request-safely" />
 <span id="retry-a-create-request" />
 

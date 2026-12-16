@@ -57,6 +57,10 @@ Send the refund address in `refundAddresses`, keyed by chain family, such as `ev
 
 Display each entry's `address` together with the networks and tokens in its `sources` list. Check that its `status` is `active`, not `action-required`, before inviting deposits. Don't present it as an address for other assets or networks.
 
+Show the minimum deposit next to each source. A source's `amountMin` is the smallest deposit its route processes. On v1 addresses, the field is `sourceAmountMin`.
+
+Payers can still send less, because the source network doesn't enforce the minimum. The route refunds a smaller deposit to the refund address, minus the network fee. A source without `amountMin` has no reported minimum.
+
 <span id="track-each-deposit" />
 
 ### Track deposits
