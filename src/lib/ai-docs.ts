@@ -134,7 +134,6 @@ export const aiQuickReference: readonly {
         route: '/docs/sdk',
         values: [
           'viem/tempo',
-          'wagmi/tempo',
           'tapimo',
           'mppx',
           'pytempo',
@@ -142,6 +141,11 @@ export const aiQuickReference: readonly {
           'tempo-alloy',
           'tempo-std',
         ],
+      },
+      {
+        label: 'React setup',
+        route: '/docs/sdk/typescript',
+        values: ['wagmi/tempo'],
       },
     ],
   },

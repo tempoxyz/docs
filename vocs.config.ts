@@ -19,7 +19,7 @@ import { plainMarkdownComponents } from './src/lib/markdown-output'
 import { transformMarkdownOutput } from './src/lib/markdown-output-transform'
 import { renderMermaid } from './src/lib/markdown-renderers'
 import { collapseRedirectChains } from './src/lib/redirect-chains'
-import { annotateRoutesAvailability } from './src/lib/routes-openapi'
+import { annotateRoutesReference } from './src/lib/routes-openapi'
 import { loadTempoOpenApi } from './src/lib/tempo-openapi'
 
 // Keep the canonical origin for metadata and exported docs. The head config
@@ -378,7 +378,7 @@ export default defineConfig({
     {
       path: '/docs/api',
       spec: async () =>
-        regroupApiTags(annotateRoutesAvailability(await loadTempoOpenApi(openApiSpecUrl))),
+        regroupApiTags(annotateRoutesReference(await loadTempoOpenApi(openApiSpecUrl))),
       sidebar: {
         backLink: false,
         collapsed: true,

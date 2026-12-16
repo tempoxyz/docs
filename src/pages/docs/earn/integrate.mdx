@@ -50,6 +50,21 @@ Read the vault with the [Earn API](/docs/api/earn) `GET /v1/earn/vaults/{vaultId
 - **`capabilities.deposit`.** Is `true`.
 - **`state.depositsPaused`.** Is `false`.
 
+After the vault checks pass and the asset approval confirms, call `Actions.earn.deposit.simulate`. Its `result` is the share quote. Use it to set `shareAmountMin`, the minimum shares the vault must mint for the deposit to succeed.
+
+```ts [Viem]
+import { Actions, EarnShares } from 'viem/tempo'
+
+const { result: quotedShares } = await Actions.earn.deposit.simulate(client, {
+  vault,
+  assetAmount,
+  shareAmountMin: 1n,
+})
+const shareAmountMin = EarnShares.minimumOutput(quotedShares, 50)
+```
+
+This example sets the minimum 50 basis points below the quote. Simulation does not submit a deposit.
+
 <span id="prepare-the-deposit" />
 
 ### Approve funds
@@ -83,18 +98,9 @@ const approve = () => approval.mutateAsync({
 
 ::::
 
-`shareAmountMin` is the fewest shares the vault may mint before it rejects the deposit, which protects the account if the share price moves before the deposit lands. After approval confirms, simulate the deposit with `shareAmountMin` set to 1, which only reads the quoted share amount. Then set `shareAmountMin` 0.5% below the quote: `EarnShares.minimumOutput(quotedShares, 50)` subtracts 50 basis points, and the Cast tab defines a `minimum_output` helper that does the same in integer math. `Actions`, `Abis`, and `EarnShares` come from `viem/tempo`.
+Cast calculates the same minimum with integer math. Wagmi reads the quote with `useSimulateContract`.
 
 ::::code-group
-
-```ts [Viem]
-const { result: quotedShares } = await Actions.earn.deposit.simulate(client, {
-  vault,
-  assetAmount,
-  shareAmountMin: 1n,
-})
-const shareAmountMin = EarnShares.minimumOutput(quotedShares, 50)
-```
 
 ```bash [CLI (Cast)]
 minimum_output() {
