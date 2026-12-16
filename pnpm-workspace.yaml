@@ -54,6 +54,12 @@ overrides:
   # when they require a patched version (GHSA-37g9-w4hg-h9qr).
   'miniflare>ws@>=8.0.0 <8.23.0': 8.23.0
   'viem>ws@>=8.0.0 <8.23.0': 8.23.0
+  # WalletConnect and MetaMask SDKs pin affected releases (GHSA-rfgr-cjwv-66j6,
+  # GHSA-w5hq-g745-h8pq, GHSA-mrhx-c7xc-m3w5). @metamask/utils only uses uuid.v4,
+  # and appkit-wallet's schemas use zod APIs that zod 4 keeps.
+  '@reown/appkit>semver': 7.8.6
+  '@metamask/utils>uuid': 11.1.1
+  '@reown/appkit-wallet>zod': 4.6.7
 
 patchedDependencies:
   '@braintree/sanitize-url@7.1.2': patches/@braintree__sanitize-url@7.1.2.patch
