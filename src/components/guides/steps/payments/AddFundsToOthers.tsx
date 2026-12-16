@@ -10,7 +10,7 @@ import { useBlockNumber, useClient, useConnection } from 'wagmi'
 import { Hooks } from 'wagmi/tempo'
 import { Button, ExplorerAccountLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { paymentToken } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './AddFundsToOthers.recipes'
 
@@ -32,7 +32,7 @@ export function AddFundsToOthers(props: DemoStepProps) {
 
   const { data: balance, refetch: balanceRefetch } = Hooks.token.useGetBalance({
     account: targetAddress as Address | undefined,
-    token: alphaUsd,
+    token: paymentToken,
   })
   const { data: blockNumber } = useBlockNumber({
     query: {
@@ -63,7 +63,7 @@ export function AddFundsToOthers(props: DemoStepProps) {
             ),
             amount: parseUnits('10000', 6),
             to: targetAddress as Address,
-            token: alphaUsd,
+            token: paymentToken,
           },
         )
         receipts = [result.receipt]
@@ -117,6 +117,7 @@ export function AddFundsToOthers(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active}
       completed={fundAccount.isSuccess}
       actions={actions}

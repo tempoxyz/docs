@@ -1,9 +1,11 @@
-import { Changelog, defineConfig, Embedding, Reranker, Retriever } from 'vocs/config'
+import { Changelog, defineConfig } from 'vocs/config'
 import { aiDocsDescription } from './src/lib/ai-docs'
 import { resolveBaseUrl } from './src/lib/base-url'
 import { blogMigrationRedirects } from './src/lib/blog-migration'
 import { cacheChangelog } from './src/lib/changelog-cache'
 import { rehypeCompactShikiStyles } from './src/lib/compact-shiki-styles'
+import { deployEnvironment } from './src/lib/deploy-environment'
+import { docsRetriever } from './src/lib/docs-ai-retriever'
 import {
   developerSurfaceRedirects,
   docsRouteDestination,
@@ -35,7 +37,7 @@ const tempoChangelog = cacheChangelog(
 
 // Release notes render as plain Markdown links, outside Waku's router, so production keeps the
 // public mount that the router would otherwise add.
-const releaseNoteMount = process.env.VERCEL_ENV === 'production' ? '/developers' : ''
+const releaseNoteMount = deployEnvironment() === 'production' ? '/developers' : ''
 
 const changelog = Changelog.from({
   ...tempoChangelog,
@@ -240,24 +242,15 @@ export default defineConfig({
     // Preview deploys skip the AI search index: they don't need it, and a bad
     // Cloudflare token would otherwise fail every PR preview build.
     retriever:
-      process.env.CLOUDFLARE_API_TOKEN && process.env.VERCEL_ENV !== 'preview'
-        ? Retriever.local({
-            embedding: Embedding.cloudflare(),
+      process.env.CLOUDFLARE_API_TOKEN && deployEnvironment() !== 'preview'
+        ? docsRetriever(
             // Production pages are served behind the tempo.com `/developers`
             // proxy; the default origin-relative endpoint escapes the prefix.
-            endpoint:
-              process.env.VERCEL_ENV === 'production'
-                ? 'https://tempo.com/developers/api/search'
-                : undefined,
-            hybrid: true,
-            reranker: Reranker.cloudflare(),
-            sources: [
-              { url: 'https://viem.sh/llms.txt', label: 'viem' },
-              { url: 'https://wagmi.sh/llms.txt', label: 'wagmi' },
-              { url: 'https://mpp.dev/llms.txt', label: 'mpp' },
-              { url: 'https://accounts.tempo.xyz/llms.txt', label: 'accounts' },
-            ],
-          })
+            deployEnvironment() === 'production'
+              ? 'https://tempo.com/developers/api/search'
+              : undefined,
+            process.env.DOCS_DEPLOY_TARGET === 'cloudflare' ? 'int8' : undefined,
+          )
         : undefined,
   },
   search: {
@@ -566,10 +559,6 @@ export default defineConfig({
                     link: '/docs/resources/guides/blockchain-payments',
                   },
                   {
-                    text: 'Stablecoins for business',
-                    link: '/docs/resources/guides/stablecoins-for-business',
-                  },
-                  {
                     text: 'Plan a payment stack',
                     link: '/docs/resources/guides/stablecoin-payment-infrastructure-enterprise-scale',
                   },
@@ -577,7 +566,6 @@ export default defineConfig({
                     text: 'Stablecoin settlement',
                     link: '/docs/resources/guides/stablecoin-settlement',
                   },
-                  { text: 'Compare payment rails', link: '/docs/resources/guides/payment-rails' },
                   { text: 'Estimate payment fees', link: '/docs/resources/guides/stablecoin-fees' },
                 ],
               },
@@ -602,10 +590,6 @@ export default defineConfig({
                     link: '/docs/resources/guides/stablecoin-payroll-for-global-teams',
                   },
                   {
-                    text: 'Cross-border payments',
-                    link: '/docs/resources/guides/cross-border-payments',
-                  },
-                  {
                     text: 'Latin America payment routes',
                     link: '/docs/resources/guides/cross-border-payments-latin-america',
                   },
@@ -621,12 +605,6 @@ export default defineConfig({
                 collapsed: true,
                 items: [
                   { text: 'Corporate treasury', link: '/docs/resources/guides/corporate-treasury' },
-                  {
-                    text: 'Nostro and vostro accounts',
-                    link: '/docs/resources/guides/nostro-vostro-accounts',
-                  },
-                  { text: 'Plan prefunding', link: '/docs/resources/guides/prefunding' },
-                  { text: 'FBO accounts', link: '/docs/resources/guides/fbo-accounts' },
                   { text: 'The GENIUS Act', link: '/docs/resources/guides/genius-act' },
                 ],
               },
@@ -1060,12 +1038,11 @@ export default defineConfig({
               },
               {
                 text: 'T14',
-                badge: { text: 'Testnet', variant: 'info' as const },
+                badge: { text: 'Mainnet', variant: 'info' as const },
                 link: '/docs/protocol/upgrades/t14',
               },
               {
                 text: 'T13',
-                badge: { text: 'Mainnet', variant: 'info' as const },
                 link: '/docs/protocol/upgrades/t13',
               },
               {
@@ -2117,6 +2094,78 @@ export default defineConfig({
       source: '/protocol/zones/overview',
       destination: '/docs/protocol/zones',
       status: 301,
+    },
+    {
+      source: '/docs/resources/guides/fbo-accounts',
+      destination: 'https://tempo.com/learn/fbo-accounts/',
+    },
+    {
+      source: '/docs/resources/guides/fbo-accounts.md',
+      destination: 'https://tempo.com/learn/fbo-accounts.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/fbo-accounts.md',
+      destination: 'https://tempo.com/learn/fbo-accounts.md',
+    },
+    {
+      source: '/docs/resources/guides/nostro-vostro-accounts',
+      destination: 'https://tempo.com/learn/nostro-vostro-accounts/',
+    },
+    {
+      source: '/docs/resources/guides/nostro-vostro-accounts.md',
+      destination: 'https://tempo.com/learn/nostro-vostro-accounts.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/nostro-vostro-accounts.md',
+      destination: 'https://tempo.com/learn/nostro-vostro-accounts.md',
+    },
+    {
+      source: '/docs/resources/guides/prefunding',
+      destination: 'https://tempo.com/learn/prefunding/',
+    },
+    {
+      source: '/docs/resources/guides/prefunding.md',
+      destination: 'https://tempo.com/learn/prefunding.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/prefunding.md',
+      destination: 'https://tempo.com/learn/prefunding.md',
+    },
+    {
+      source: '/docs/resources/guides/stablecoins-for-business',
+      destination: 'https://tempo.com/learn/stablecoins-for-business/',
+    },
+    {
+      source: '/docs/resources/guides/stablecoins-for-business.md',
+      destination: 'https://tempo.com/learn/stablecoins-for-business.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/stablecoins-for-business.md',
+      destination: 'https://tempo.com/learn/stablecoins-for-business.md',
+    },
+    {
+      source: '/docs/resources/guides/payment-rails',
+      destination: 'https://tempo.com/learn/payment-rails/',
+    },
+    {
+      source: '/docs/resources/guides/payment-rails.md',
+      destination: 'https://tempo.com/learn/payment-rails.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/payment-rails.md',
+      destination: 'https://tempo.com/learn/payment-rails.md',
+    },
+    {
+      source: '/docs/resources/guides/cross-border-payments',
+      destination: 'https://tempo.com/learn/cross-border-payments/',
+    },
+    {
+      source: '/docs/resources/guides/cross-border-payments.md',
+      destination: 'https://tempo.com/learn/cross-border-payments.md',
+    },
+    {
+      source: '/assets/md/docs/resources/guides/cross-border-payments.md',
+      destination: 'https://tempo.com/learn/cross-border-payments.md',
     },
   ])
     // Each retired route answers with its final page, named at the public mount in production.

@@ -22,7 +22,21 @@ for (const { href, label } of aiDocsSections)
 for (const directory of outputs) {
   if (directory !== outputs[0] && !existsSync(directory)) continue
   const index = read(path.join(directory, 'llms.txt'))
-  const full = read(path.join(directory, 'llms-full.txt'))
+  // llms-full.txt and its section files (llms-full-<section>.txt) together hold every page.
+  const fullFiles = readdirSync(directory)
+    .filter((file) => /^llms-full(?:-.+)?\.txt$/.test(file))
+    .sort()
+  for (const file of fullFiles) {
+    const bytes = Buffer.byteLength(read(path.join(directory, file)))
+    assert(bytes <= 1_000_000, `${directory}/${file}: ${bytes} bytes; keep each file under 1 MB`)
+    if (file !== 'llms-full.txt')
+      assert(
+        index.includes(`/${file})`) &&
+          read(path.join(directory, 'llms-full.txt')).includes(`/${file})`),
+        `${directory}: llms.txt and llms-full.txt must link ${file}`,
+      )
+  }
+  const full = fullFiles.map((file) => read(path.join(directory, file))).join('\n')
   const entries = parseAiIndex(index)
   const routes = entries.map(({ route }) => route)
   assert(

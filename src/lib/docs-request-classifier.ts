@@ -1,5 +1,5 @@
 export type DocsRequestSurface =
-  /** Root LLM indexes: /llms.txt and /llms-full.txt. */
+  /** Root LLM indexes: /llms.txt, /llms-full.txt and its section files. */
   | 'llms'
   /** Markdown renderings of docs pages, requested with a .md suffix. */
   | 'markdown'
@@ -190,7 +190,7 @@ export function classifyDocsRequest(input: {
 function classifySurface(path: string): DocsRequestSurface {
   const pathname = path.toLowerCase()
 
-  if (pathname === '/llms.txt' || pathname === '/llms-full.txt') return 'llms'
+  if (pathname === '/llms.txt' || /^\/llms-full(?:-[a-z0-9-]+)?\.txt$/.test(pathname)) return 'llms'
   if (pathname === '/api/mcp' || pathname.startsWith('/api/mcp/')) return 'mcp'
   if (pathname === '/skill.md') return 'skill'
   if (pathname.startsWith('/.well-known/')) return 'well_known'

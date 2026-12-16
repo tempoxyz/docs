@@ -105,7 +105,7 @@ export const aiQuickReference: readonly {
     ],
   },
   {
-    text: 'Stablecoins: TIP-20 tokens use 6 decimals. On Mainnet, OUSD is `0x20c0000000000000000000006a37da5c996874be` and pathUSD is `0x20c0000000000000000000000000000000000000`. On Testnet, AlphaUSD is `0x20c0000000000000000000000000000000000001`.',
+    text: 'Stablecoins: TIP-20 tokens use 6 decimals. On Mainnet, OUSD is `0x20c0000000000000000000006a37da5c996874be` and pathUSD is `0x20c0000000000000000000000000000000000000`. Both use the same addresses on Testnet.',
     sources: [
       { label: 'Stablecoins', route: '/get-started/stablecoins', values: ['6 decimal'] },
       {
@@ -119,7 +119,10 @@ export const aiQuickReference: readonly {
       {
         label: 'Faucet tokens',
         route: '/docs/quickstart/faucet',
-        values: ['0x20c0000000000000000000000000000000000001'],
+        values: [
+          '0x20c0000000000000000000006a37da5c996874be',
+          '0x20c0000000000000000000000000000000000000',
+        ],
       },
     ],
   },

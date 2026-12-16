@@ -6,7 +6,7 @@ import { useConnection, useConnectionEffect } from 'wagmi'
 import { Hooks } from 'wagmi/tempo'
 import { Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd, betaUsd } from '../../tokens'
+import { ousd, pathUsd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import { BuySwap } from './BuySwap'
 import * as ui from './MakeSwaps.recipes'
@@ -17,34 +17,28 @@ export function MakeSwaps({ stepNumber, last = false }: DemoStepProps) {
   const [buyCompleted, setBuyCompleted] = React.useState(false)
   const [sellCompleted, setSellCompleted] = React.useState(false)
 
-  const { data: alphaUsdMetadata } = Hooks.token.useGetMetadata({
-    token: alphaUsd,
+  const { data: ousdMetadata } = Hooks.token.useGetMetadata({
+    token: ousd,
   })
-  const { data: betaUsdMetadata } = Hooks.token.useGetMetadata({
-    token: betaUsd,
+  const { data: pathUsdMetadata } = Hooks.token.useGetMetadata({
+    token: pathUsd,
   })
-  const { data: alphaUsdBalance } = Hooks.token.useGetBalance({
+  const { data: ousdBalance } = Hooks.token.useGetBalance({
     account: address,
-    token: alphaUsd,
+    token: ousd,
   })
-  const { data: betaUsdBalance } = Hooks.token.useGetBalance({
+  const { data: pathUsdBalance } = Hooks.token.useGetBalance({
     account: address,
-    token: betaUsd,
+    token: pathUsd,
   })
 
   const active = React.useMemo(() => {
     return (
       !!address &&
-      (alphaUsdBalance?.amount ?? 0n) > parseUnits('11', alphaUsdMetadata?.decimals || 6) &&
-      (betaUsdBalance?.amount ?? 0n) > parseUnits('11', betaUsdMetadata?.decimals || 6)
+      (ousdBalance?.amount ?? 0n) > parseUnits('11', ousdMetadata?.decimals || 6) &&
+      (pathUsdBalance?.amount ?? 0n) > parseUnits('11', pathUsdMetadata?.decimals || 6)
     )
-  }, [
-    address,
-    alphaUsdBalance,
-    betaUsdBalance,
-    alphaUsdMetadata?.decimals,
-    betaUsdMetadata?.decimals,
-  ])
+  }, [address, ousdBalance, pathUsdBalance, ousdMetadata?.decimals, pathUsdMetadata?.decimals])
 
   const completed = buyCompleted && sellCompleted
 
@@ -57,6 +51,7 @@ export function MakeSwaps({ stepNumber, last = false }: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !completed)}
       completed={completed}
       number={stepNumber}

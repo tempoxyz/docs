@@ -7,7 +7,7 @@ This folder preserves the six original post sources for rollback and migration c
 The docs application does not render, index, or publish them. Adding a file here does not publish a post.
 
 Keep `public/blog/` and archived share images reachable for existing media links.
-Preserve the exact HTML and Markdown redirects in `src/lib/blog-migration.ts` and `vercel.json`.
+Preserve the exact HTML and Markdown redirects in `src/lib/blog-migration.ts` and `edge-routing.json`.
 Do not redirect the entire `/blog/` subtree; it still serves those assets.
 
 `DIAGRAMS.md` describes the historical artwork format, not current authoring instructions.

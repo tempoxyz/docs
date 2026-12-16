@@ -12,7 +12,7 @@ import { SendPayment } from '../../../../../components/guides/steps/payments/Sen
 
 # Browser payments
 
-Add a payment form that asks customers to authorize stablecoin transfers in their wallet. This walkthrough uses React, Wagmi, and AlphaUSD on Moderato testnet.
+Add a payment form that asks customers to authorize stablecoin transfers in their wallet. This walkthrough uses React, Wagmi, and OUSD on Moderato testnet.
 
 :::::steps
 
@@ -26,9 +26,9 @@ Ensure that you have set up your project with Wagmi, a Tempo chain config, and a
 
 ### Add testnet stablecoin funds
 
-This guide sends `AlphaUSD` (`0x20c000…0001`) on Moderato testnet. Use the faucet to fund your test account. For mainnet funding, see [Fund an account](/docs/guide/getting-funds).
+This guide sends `OUSD` (`0x20c000…74BE`) on Moderato testnet. Use the faucet to fund your test account. For mainnet funding, see [Fund an account](/docs/guide/getting-funds).
 
-<Demo.Container name="Add Funds" footerVariant="balances" showBadge={false} tokens={[Demo.alphaUsd]}>
+<Demo.Container name="Add Funds" footerVariant="balances" showBadge={false} tokens={[Demo.ousd]}>
   <AddFunds stepNumber={1} last />
 </Demo.Container>
 
@@ -63,9 +63,9 @@ function AddFunds() {
 
 ### Add TIP-20 transfer logic
 
-Send `AlphaUSD` to the recipient and include a memo when you need a payment reference. Validate the address and the memo’s 32-byte limit before requesting a signature; show validation and wallet errors beside the form.
+Send `OUSD` to the recipient and include a memo when you need a payment reference. Validate the address and the memo’s 32-byte limit before requesting a signature; show validation and wallet errors beside the form.
 
-<Demo.Container name="Send Payment" footerVariant="balances" showBadge={false} tokens={[Demo.alphaUsd]}>
+<Demo.Container name="Send Payment" footerVariant="balances" showBadge={false} tokens={[Demo.ousd]}>
   <AddFunds stepNumber={1} />
   <SendPayment stepNumber={2} last />
 </Demo.Container>
@@ -102,7 +102,7 @@ function SendPaymentWithMemo() {
         sendPayment.mutate({ // [!code hl]
           amount: parseUnits('100', 6), // [!code hl]
           to: getAddress(recipient), // [!code hl]
-          token: '0x20c0000000000000000000000000000000000001', // [!code hl]
+          token: '0x20c0000000000000000000006a37DA5C996874BE', // [!code hl]
           memo: memo ? toHex(memo, { size: 32 }) : undefined, // [!code hl]
         }) // [!code hl]
       }

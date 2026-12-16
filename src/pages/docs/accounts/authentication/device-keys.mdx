@@ -51,7 +51,7 @@ The demo makes the device key its own account on testnet to show signing without
 
 In your app, add the key to the customer's account as an access key instead. The device creates the key. The customer's passkey authorizes it for up to 500 OUSD a day for 30 days. The first payment carries that authorization.
 
-On mainnet and testnet today, a device key can be an access key on a single-key account. That account's one key is the customer's passkey.
+On mainnet and testnet, a device key can be an access key on a single-key account. That account's one key is the customer's passkey.
 
 <ConfigurableAccountsT14 />
 
@@ -64,8 +64,8 @@ import { parseUnits } from 'viem'
 import { Account, Expiry, WebCryptoP256 } from 'viem/tempo'
 import { client } from './client'
 
-// A test stablecoin on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 // Non-extractable. Save keyPair in IndexedDB so it survives a reload.
 const keyPair = await WebCryptoP256.createKeyPair() // [!code hl]

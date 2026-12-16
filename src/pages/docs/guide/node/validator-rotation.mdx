@@ -6,7 +6,7 @@ description: Change an existing Tempo validator's public key or network addresse
 
 # Validator rotation
 
-Change the public key or network addresses of an existing validator while preserving its validator index. For recovery with the same signing key after a host failure, use [validator failover](/docs/guide/node/validator-failover).
+Change the public key or network addresses of an existing validator while preserving its validator index. To replace a host that has failed, follow [validator failover](/docs/guide/node/validator-failover).
 
 | Change | Procedure |
 | --- | --- |
@@ -135,7 +135,7 @@ Use this procedure when the public key stays the same and only the ingress or eg
 
 ### Prepare the new addresses
 
-Configure routing and firewall access for the new ingress and egress addresses. If moving the same signing key to another host, follow [validator failover](/docs/guide/node/validator-failover) to preserve state and fence the old host before starting the replacement.
+Configure routing and firewall access for the new ingress and egress addresses. To move the validator to another host, [rotate its identity](#rotate-validator-identity) instead; never run the same signing key on a second host.
 
 ### Submit the address update
 

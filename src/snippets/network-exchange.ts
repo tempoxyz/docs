@@ -1,17 +1,17 @@
 import { Addresses } from 'viem/tempo'
-import { alphaUsd, betaUsd, client } from './network.config'
+import { client, ousd, pathUsd } from './network.config'
 
 // [!region quote]
 const quote = await client.dex.getSellQuote({
-  tokenIn: alphaUsd,
-  tokenOut: betaUsd,
+  tokenIn: ousd,
+  tokenOut: pathUsd,
   amountIn: 1_000_000n,
 })
 // [!endregion quote]
 
 // [!region approve]
 await client.token.approveSync({
-  token: alphaUsd,
+  token: ousd,
   spender: Addresses.stablecoinDex,
   amount: 1_000_000n,
 })
@@ -19,8 +19,8 @@ await client.token.approveSync({
 
 // [!region swap]
 const { receipt } = await client.dex.sellSync({
-  tokenIn: alphaUsd,
-  tokenOut: betaUsd,
+  tokenIn: ousd,
+  tokenOut: pathUsd,
   amountIn: 1_000_000n,
   minAmountOut: (quote * 995n) / 1000n,
 })

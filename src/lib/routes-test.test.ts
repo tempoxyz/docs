@@ -5,6 +5,7 @@ import {
   directorySchema,
   linkedRoute,
   quickRoutes,
+  quoteFee,
   routeChoices,
   routeDemoHref,
   routeQuoteRequest,
@@ -190,6 +191,35 @@ describe('route test requests', () => {
       covered: 0n,
     })
   })
+  it('shows no fee for a 1:1 quote and the whole gap otherwise', () => {
+    const usd = (baseUnits: string, decimals = 6) => ({ baseUnits, decimals, currency: 'USD' })
+    const listed = [{ amount: { formatted: '2.810008' }, token: { symbol: 'USDT' } }]
+    // Live Tron USDT to OUSD: 10000 sent, 9985.605531 arrives, and the API lists only 2.81.
+    const tron = {
+      sourceAmount: usd('10000000000'),
+      destinationAmount: usd('9985605531'),
+      fees: listed,
+    }
+    expect(quoteFee({ ...tron, subsidize: true }, 'USDT')).toBeUndefined()
+    expect(quoteFee({ ...tron, subsidize: false }, 'USDT')).toBe('14.394469 USDT')
+    // Amounts in different decimals compare at the finer one.
+    expect(
+      quoteFee(
+        { sourceAmount: usd('1000000000000000000', 18), destinationAmount: usd('999000') },
+        'USDC',
+      ),
+    ).toBe('0.001 USDC')
+    expect(quoteFee({ sourceAmount: usd('1000000'), destinationAmount: usd('1000000') })).toBe(
+      'None',
+    )
+    // Between currencies the gap is a rate, so the listed fees show instead.
+    const eur = { ...usd('920000'), currency: 'EUR' }
+    expect(quoteFee({ sourceAmount: usd('1000000'), destinationAmount: eur, fees: listed })).toBe(
+      '2.81 USDT',
+    )
+    expect(quoteFee({ fees: [] })).toBe('None')
+    expect(quoteFee({})).toBe('None')
+  })
   it('offers wallet transfers for EVM, Tron, and Stellar sources, and deposits everywhere', () => {
     expect(demoMethods(route)).toEqual(['transfer', 'depositAddress'])
     const tron = { id: 'tron:0x2b6653dc', name: 'Tron', addressFormat: 'base58check' }
@@ -259,6 +289,21 @@ describe('quickRoutes', () => {
       make('base', 'eip155:8453', 'eip155:4217'),
     ]
     expect(quickRoutes(routes).map((r) => r.id)).toEqual(['base', 'eth-usdt', 'arb'])
+  })
+  it('puts Solana USDC, then Ethereum USDC, to Tempo OUSD after Base', () => {
+    const ousd = (id: string, source: string) => ({
+      ...make(id, source, 'eip155:4217'),
+      destinationToken: { tokenKey: 'eip155:4217/erc20:ousd', symbol: 'OUSD', decimals: 6 },
+    })
+    const routes = [
+      make('eth-usdt', 'eip155:1', 'eip155:4217', 'USDT'),
+      make('op', 'eip155:10', 'eip155:4217'),
+      make('base', 'eip155:8453', 'eip155:4217'),
+      make('solana-usdce', 'solana:mainnet', 'eip155:4217'),
+      ousd('solana-ousd', 'solana:mainnet'),
+      ousd('eth-ousd', 'eip155:1'),
+    ]
+    expect(quickRoutes(routes).map((r) => r.id)).toEqual(['base', 'solana-ousd', 'eth-ousd'])
   })
   it('skips routes the demo cannot run and fills from the rest of the directory', () => {
     const solanaTransferOnly = {

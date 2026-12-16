@@ -2,7 +2,7 @@
 title: Provide fee liquidity
 description: Add and remove liquidity in the Fee AMM to enable stablecoin fee conversions. Monitor pools, check LP balances, and rebalance reserves.
 interactive: true
-ogImage: /og/2026-q4/og_2026-q4_docs_guide-stablecoin-dex-managing-fee-liquidity_title-f5_v02.png
+ogImage: /og/2026-q4/og_2026-q4_docs_guide-stablecoin-dex-managing-fee-liquidity_title-f5_v03.png
 ---
 
 import { Cards, Card } from 'vocs'
@@ -33,7 +33,7 @@ Browse current pool reserves and route availability in the [FeeAMM explorer view
   <BurnFeeAmmLiquidity stepNumber={6} last />
 </Demo.Container>
 
-The examples use AlphaUSD and BetaUSD on Moderato testnet.
+The examples use OUSD and pathUSD on Moderato testnet.
 
 ## Fee liquidity management steps
 
@@ -50,8 +50,8 @@ Before adding liquidity, check the current pool reserves to understand the pool 
 import { Hooks } from 'wagmi/tempo'
 import { formatUnits } from 'viem'
 
-const userToken = '0x20c0000000000000000000000000000000000002' // BetaUSD
-const validatorToken = '0x20c0000000000000000000000000000000000001' // AlphaUSD
+const userToken = '0x20c0000000000000000000006a37DA5C996874BE' // OUSD
+const validatorToken = '0x20c0000000000000000000000000000000000000' // pathUSD
 
 function ManageFeeLiquidity() {
   const { data: pool } = Hooks.amm.usePool({ // [!code hl]
@@ -98,8 +98,8 @@ import { Hooks } from 'wagmi/tempo'
 import { formatUnits, parseUnits } from 'viem'
 import { useConnection } from 'wagmi'
 
-const userToken = '0x20c0000000000000000000000000000000000002' // BetaUSD
-const validatorToken = '0x20c0000000000000000000000000000000000001' // AlphaUSD
+const userToken = '0x20c0000000000000000000006a37DA5C996874BE' // OUSD
+const validatorToken = '0x20c0000000000000000000000000000000000000' // pathUSD
 
 function ManageFeeLiquidity() {
   const { address } = useConnection()
@@ -162,8 +162,8 @@ import { Hooks } from 'wagmi/tempo'
 import { formatUnits, parseUnits } from 'viem'
 import { useConnection } from 'wagmi'
 
-const userToken = '0x20c0000000000000000000000000000000000002' // BetaUSD
-const validatorToken = '0x20c0000000000000000000000000000000000001' // AlphaUSD
+const userToken = '0x20c0000000000000000000006a37DA5C996874BE' // OUSD
+const validatorToken = '0x20c0000000000000000000000000000000000000' // pathUSD
 
 function ManageFeeLiquidity() {
   const { address } = useConnection()
@@ -233,8 +233,8 @@ import { Hooks } from 'wagmi/tempo'
 import { formatUnits, parseUnits } from 'viem'
 import { useConnection } from 'wagmi'
 
-const userToken = '0x20c0000000000000000000000000000000000002' // BetaUSD
-const validatorToken = '0x20c0000000000000000000000000000000000001' // AlphaUSD
+const userToken = '0x20c0000000000000000000006a37DA5C996874BE' // OUSD
+const validatorToken = '0x20c0000000000000000000000000000000000000' // pathUSD
 
 function ManageFeeLiquidity() {
   const { address } = useConnection()
@@ -318,8 +318,8 @@ Refresh pool reserves to monitor the funds available for fee conversions. Reserv
 import { Hooks } from 'wagmi/tempo'
 import { formatUnits } from 'viem'
 
-const userToken = '0x20c0000000000000000000000000000000000002' // BetaUSD
-const validatorToken = '0x20c0000000000000000000000000000000000001' // AlphaUSD
+const userToken = '0x20c0000000000000000000006a37DA5C996874BE' // OUSD
+const validatorToken = '0x20c0000000000000000000000000000000000000' // pathUSD
 
 function MonitorPool() {
   const { data: pool, error } = Hooks.amm.usePool({
@@ -333,9 +333,9 @@ function MonitorPool() {
 
   return (
     <dl>
-      <dt>BetaUSD reserve</dt>
+      <dt>OUSD reserve</dt>
       <dd>{formatUnits(pool.reserveUserToken, 6)}</dd>
-      <dt>AlphaUSD reserve</dt>
+      <dt>pathUSD reserve</dt>
       <dd>{formatUnits(pool.reserveValidatorToken, 6)}</dd>
     </dl>
   )
@@ -372,8 +372,8 @@ import { Hooks } from 'wagmi/tempo'
 import { formatUnits, parseUnits } from 'viem'
 import { useConnection } from 'wagmi'
 
-const userToken = '0x20c0000000000000000000000000000000000002' // BetaUSD
-const validatorToken = '0x20c0000000000000000000000000000000000001' // AlphaUSD
+const userToken = '0x20c0000000000000000000006a37DA5C996874BE' // OUSD
+const validatorToken = '0x20c0000000000000000000000000000000000000' // pathUSD
 
 function RebalancePool() {
   const { address } = useConnection()

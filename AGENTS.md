@@ -23,7 +23,7 @@ Vocs-powered documentation site for Tempo protocol. Use this guidance when creat
 - API reference (`/docs/api`) is its own top-nav link, matching Console's "API Docs" link. Partners (`/docs/partners`) contains third-party integrations. The old APIs & SDKs hub (`/docs/tools`) redirects to `/docs/sdk`.
 - Keep Earn and Routes beta notices and the Zones availability notice (live on Mainnet, set up with Tempo) on their overview pages. The earlier `/docs/guide/private-zones` sandbox is a separate integration.
 - `public/SKILL.md` is the canonical Tempo docs skill, published at `/SKILL.md`. The `tempoxyz/plugins` copy is generated from it by that repo's skill sync, so edit only `public/SKILL.md` here.
-- `src/lib/markdown-output-transform.ts` uses `src/lib/ai-docs.ts` to add section context before Vocs validates and writes Markdown exports. `SKILL.md` links to `public/SKILL.md`, the source Vite serves and copies. Never edit `dist` or `.vercel` copies by hand.
+- `src/lib/markdown-output-transform.ts` uses `src/lib/ai-docs.ts` to add section context before Vocs validates and writes Markdown exports. After the build, `scripts/split-llms-full.ts` splits `llms-full.txt` into per-section files under 1 MB (see MARKDOWN.md). `SKILL.md` links to `public/SKILL.md`, the source Vite serves and copies. Never edit `dist` or `.vercel` copies by hand.
 - After changing navigation or exported components, build and run `pnpm check:markdown` to check content and IA coverage. Keep Markdown exports useful without interactive UI.
 - When a top-nav section is added, renamed, or removed, update its routing description in `src/lib/ai-docs.ts`, the routing table in `SKILL.md`, and the tests that name sections (`DocsHeader.test.ts`, `ai-docs.test.ts`, `markdown-output-transform.test.ts`, `markdown-output.test.ts`).
 
@@ -39,7 +39,7 @@ Vocs-powered documentation site for Tempo protocol. Use this guidance when creat
 
 ### Moving, renaming, or removing pages
 
-- Add the redirect in `vocs.config.ts` and mirror it under `/developers` in `vercel.json`; `docs-routing.test.ts` enforces the mirror. Point older redirects at the final destination instead of chaining.
+- Add the redirect in `vocs.config.ts` and mirror it under `/developers` in `edge-routing.json`. `docs-routing.test.ts` enforces the mirror. Point older redirects at the final destination.
 - Repoint inbound links instead of relying on redirects: search `src/pages`, `src/lib/docs-link-cards.ts`, `src/lib/docs-setup.ts`, and `SKILL.md`.
 - Keep linked heading anchors working with `<span id="old-anchor" />` above the renamed heading.
 - Every page needs a sidebar home; `sidebar-coverage.test.ts` fails otherwise. Merge redundant pages into the canonical page and redirect, rather than keeping link-only pages.
@@ -116,7 +116,7 @@ Before finishing docs-only changes, run at least `pnpm check:types` when practic
 - `api/` - Vercel serverless functions, including OG image generation
 - `public/` - static assets
 - `vocs.config.ts` - Vocs config, sidebar, nav, SEO, redirects
-- `vercel.json` - Vercel deployment config
+- `edge-routing.json` - Worker redirects and rewrites
 
 ## Adding or Moving Pages
 
@@ -301,7 +301,7 @@ Use one term for one concept. Adapted from the [Design System word list](https:/
 | authorize (an access key) | grant, issue, add | Signers authorize an access key. |
 | revoke (an access key or API key) | delete, disable | Remove or replace a signer; revoke a key. |
 | stablecoin | token, coin, crypto (for payment assets) | Use "TIP-20 token" in technical and spec contexts. |
-| OUSD | AlphaUSD, BetaUSD (in prose) | The example stablecoin in prose. Code keeps its own token names. |
+| OUSD | other test stablecoins (in prose) | The example stablecoin in prose. Use pathUSD when an example needs a second stablecoin. |
 | base units | wei, atomic units | Integer token amounts. |
 | network fee | gas (in prose) | `gas` stays in RPC fields and code. |
 | fee token | gas token | Tempo has no native gas token. |
@@ -313,7 +313,7 @@ Use one term for one concept. Adapted from the [Design System word list](https:/
 | swap | trade, exchange (as a verb) | Through the Stablecoin DEX. |
 | sign in | log in, login | "Sign-in" as a noun or adjective. |
 | onchain, offchain | on-chain, on chain | |
-| mainnet, testnet, devnet | Mainnet, Testnet (mid-sentence) | Configurable accounts run on testnet now, and on mainnet from T14. |
+| mainnet, testnet, devnet | Mainnet, Testnet (mid-sentence) | Configurable accounts run on mainnet and testnet since T14. |
 | Zone | zone, private chain, rollup | Capitalized, as in "Tempo Zones" and "Zone A". |
 | Tempo (the public chain) | public chain, L1, parent chain (in prose) | Say "public Tempo" only to contrast with a Zone's private ledger. Write "Tempo Mainnet" only for mainnet itself. |
 | Zone RPC, authorization token | zone endpoint, auth header, API key | The authenticated endpoint and the signed credential it requires (`X-Authorization-Token`). |

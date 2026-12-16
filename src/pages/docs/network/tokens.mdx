@@ -2,7 +2,7 @@
 title: TIP-20 Tokens
 seoTitle: TIP-20 Tokens | Tempo Docs
 description: Integrate TIP-20 stablecoin payments, understand token interfaces, or create a token and manage its supply.
-ogImage: /og/2026-q4/og_2026-q4_docs_network-tokens_title-f5_v02.png
+ogImage: /og/2026-q4/og_2026-q4_docs_network-tokens_title-f5_v03.png
 ---
 
 # TIP-20 Tokens
@@ -45,10 +45,10 @@ DEMO_TOKEN=$(cast call "$FACTORY" 'getTokenAddress(address,bytes32)(address)' \
 
 ```python [Python]
 import os
-from network_config import ALPHA_USD, Call, account, factory, make_transaction, submit
+from network_config import OUSD, Call, account, factory, make_transaction, submit
 
 salt = os.urandom(32)
-args = ["Demo USD", "DEMO", "USD", ALPHA_USD, account.address, salt]
+args = ["Demo USD", "DEMO", "USD", OUSD, account.address, salt]
 data = factory.encode_abi("createToken", args=args)
 submit(make_transaction((Call.create(to=factory.address, data=data),)))
 token_address = factory.functions.getTokenAddress(account.address, salt).call()

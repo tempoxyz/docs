@@ -8,7 +8,7 @@ import { Hooks } from 'wagmi/tempo'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { ousd } from '../../tokens'
 import type { DemoStepProps } from '../types'
 
 export function PlaceOrder(props: DemoStepProps) {
@@ -19,7 +19,7 @@ export function PlaceOrder(props: DemoStepProps) {
   const orderId = getData('orderId')
 
   const { data: metadata } = Hooks.token.useGetMetadata({
-    token: alphaUsd,
+    token: ousd,
   })
 
   const sendTransaction = useSendTransactionSync()
@@ -52,7 +52,7 @@ export function PlaceOrder(props: DemoStepProps) {
     Actions.dex.place.call({
       amount,
       tick: 0,
-      token: alphaUsd,
+      token: ousd,
       type: 'buy',
     }),
   ]
@@ -63,6 +63,7 @@ export function PlaceOrder(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active && (last ? true : !sendTransaction.isSuccess)}
       completed={sendTransaction.isSuccess || !!orderId}
       actions={
@@ -81,7 +82,7 @@ export function PlaceOrder(props: DemoStepProps) {
         </Button>
       }
       number={stepNumber}
-      title="Place buy order for 100 AlphaUSD"
+      title="Place buy order for 100 OUSD"
     >
       {sendTransaction.isSuccess && sendTransaction.data && (
         <div {...form.stepBody()}>

@@ -1,7 +1,7 @@
 ---
 title: Swap Across Zones
 seoTitle: Swap Stablecoins Across Zones | Tempo Docs
-description: Swap OUSD from Zone A into betaUSD on Zone B by routing a Zone withdrawal through the router on Tempo and confirming the target deposit.
+description: Swap OUSD from Zone A into pathUSD on Zone B by routing a Zone withdrawal through the router on Tempo and confirming the target deposit.
 interactive: true
 ogImage: /og/2026-q4/og_2026-q4_docs_guide-private-zones-swap-across-zones_title-f5_v02.png
 ---
@@ -12,38 +12,40 @@ import { SwapAcrossZones } from '../../../../components/guides/zones/SwapAcrossZ
 
 export const swapZoneBalances = [
   { label: 'Zone A', token: Demo.ousd, zone: 6 },
-  { label: 'Zone B', token: Demo.betaUsd, zone: 7 },
+  { label: 'Zone B', token: Demo.pathUsd, zone: 7 },
 ]
 
 import { ZoneDiagram } from '../../../../components/ZoneDiagram'
 
 # Swap Across Zones
 
-Swap `OUSD` in Zone A for `betaUSD` in Zone B through the Stablecoin DEX.
+Swap `OUSD` in Zone A for `pathUSD` in Zone B through the Stablecoin DEX.
 
 ## Overview
 
-A cross-Zone swap trades `OUSD` test tokens in **Zone A** for `betaUSD` in **Zone B**. It uses the [testnet sandbox](/docs/guide/private-zones#testnet-compatibility), which differs from current deployments. The swap settles on Tempo before Zone B credits the balance.
+A cross-Zone swap trades `OUSD` test tokens in **Zone A** for `pathUSD` in **Zone B**. It uses the [testnet sandbox](/docs/guide/private-zones#testnet-compatibility), which differs from current deployments. The swap settles on Tempo before Zone B credits the balance.
 
 The route uses the sandbox's [SwapAndDepositRouter deployment](/docs/guide/private-zones#sandbox-router-deployment) on Tempo. It withdraws from `Zone A` and swaps on the Stablecoin DEX. Then it deposits the output token into `Zone B`.
 
 <ZoneDiagram
   name="cross-zone-swap"
-  alt="Zone A withdraws OUSD. The router swaps it for betaUSD on the Stablecoin DEX and deposits into Zone B in one public transaction. Zone B imports the deposit and credits betaUSD later."
+  alt="Zone A withdraws OUSD. The router swaps it for pathUSD on the Stablecoin DEX and deposits into Zone B in one public transaction. Zone B imports the deposit and credits pathUSD later."
 />
 
 <a id="swapping-pathusd-from-zone-a-into-betausd-on-zone-b" />
 
 <span id="swapping-ousd-from-zone-a-into-betausd-on-zone-b" />
 
-## Swap OUSD for betaUSD
+<span id="swap-ousd-for-betausd" />
+
+## Swap OUSD for pathUSD
 
 The demo runs the full route:
 
 1. Withdraws `OUSD` from `Zone A`.
 2. Routes it through Tempo and swaps it on the Stablecoin DEX.
 3. Deposits the output token into `Zone B` through its portal (`ZonePortal`).
-4. Confirms the credited `betaUSD` balance in `Zone B`.
+4. Confirms the credited `pathUSD` balance in `Zone B`.
 
 <Demo.Container
   name="Swap across zones"
@@ -68,13 +70,13 @@ const swapAmount = parseUnits('25', 6)
 
 await zoneAClient.zone.signAuthorizationToken({ zoneId: 6 })
 
-const quotedBetaOut = await rootClient.dex.getSellQuote({
+const quotedPathUsdOut = await rootClient.dex.getSellQuote({
   amountIn: swapAmount,
   tokenIn: ousd,
-  tokenOut: betaUsd,
+  tokenOut: pathUsd,
 })
 
-const minimumBetaOut = quotedBetaOut - quotedBetaOut / 100n
+const minimumPathUsdOut = quotedPathUsdOut - quotedPathUsdOut / 100n
 
 const callbackData = encodeAbiParameters(
   [
@@ -85,7 +87,7 @@ const callbackData = encodeAbiParameters(
     { type: 'bytes32' },
     { type: 'uint128' },
   ],
-  [false, betaUsd, ZONE_B.portalAddress, rootClient.account.address, zeroBytes32, minimumBetaOut],
+  [false, pathUsd, ZONE_B.portalAddress, rootClient.account.address, zeroBytes32, minimumPathUsdOut],
 )
 
 const { receipt } = await zoneAClient.zone.requestWithdrawalSync({

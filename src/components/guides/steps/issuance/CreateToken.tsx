@@ -7,7 +7,7 @@ import { allowTokens } from '../../../../lib/tempo-id'
 import { useDemoContext } from '../../../DemoContext'
 import { Button, ExplorerLink, Login, Step } from '../../Demo'
 import * as form from '../../form.recipes'
-import { alphaUsd } from '../../tokens'
+import { paymentToken } from '../../tokens'
 import type { DemoStepProps } from '../types'
 import * as ui from './CreateToken.recipes'
 
@@ -17,7 +17,7 @@ export function CreateToken(props: DemoStepProps) {
   const { setData } = useDemoContext()
   const { data: balance, refetch: balanceRefetch } = Hooks.token.useGetBalance({
     account: address,
-    token: alphaUsd,
+    token: paymentToken,
   })
   const create = Hooks.token.useCreateSync({
     mutation: {
@@ -64,6 +64,7 @@ export function CreateToken(props: DemoStepProps) {
 
   return (
     <Step
+      testnetOnly
       active={active}
       completed={create.isSuccess}
       number={stepNumber}
@@ -83,7 +84,7 @@ export function CreateToken(props: DemoStepProps) {
                   name,
                   symbol,
                   currency: 'USD',
-                  feeToken: alphaUsd,
+                  feeToken: paymentToken,
                 })
               }}
               {...ui.form()}

@@ -25,6 +25,7 @@ describe('MarketingJsonLd', () => {
       publisher: { '@id': 'https://tempo.com/#organization' },
     })
     expect(website).not.toHaveProperty('alternateName')
-    expect(organization).not.toHaveProperty('alternateName')
+    // The names tempo.com gives the organization, which shares this @id.
+    expect(organization).toHaveProperty('alternateName', ['Tempo Labs', 'Tempo blockchain'])
   })
 })

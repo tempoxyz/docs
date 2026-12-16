@@ -107,8 +107,8 @@ import { KeyAuthorization } from 'ox/tempo'
 import { client } from './client'
 import { providerAccount } from './provider-account'
 
-// A test stablecoin on testnet
-export const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+export const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 const keyAuthorization = await client.accessKey.signAuthorization({ // [!code hl]
   account: providerAccount, // [!code hl]
@@ -210,8 +210,8 @@ import { privy } from 'accounts/react/privy'
 import { tempoModerato } from 'viem/chains'
 import { Expiry } from 'viem/tempo'
 
-// A test stablecoin on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 const provider = Provider.create({ adapter: privy(), chains: [tempoModerato], testnet: true }) // [!code hl]
 await provider.request({ method: 'wallet_connect' })

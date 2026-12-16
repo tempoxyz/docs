@@ -163,7 +163,7 @@ A configuration update works the same way. Put `Actions.accounts.updateConfig.ca
 
 ## Verify in a Contract
 
-A registered account answers ERC-1271 `isValidSignature`, so Permit2 and other contracts that check signatures that way accept its signers' approvals unchanged. A contract can also call `verifyConfigurableAccount` directly. It's on the [signature verifier](/docs/development/configurable-accounts#verify-owner-approvals-in-a-contract), a contract built into Tempo at `0x5165300000000000000000000000000000000000`. Like configurable accounts, `verifyConfigurableAccount` exists on testnet now and reaches mainnet with T14. On mainnet until then, the call reverts with `UnknownFunctionSelector`.
+A registered account answers ERC-1271 `isValidSignature`, so Permit2 and other contracts that check signatures that way accept its signers' approvals unchanged. A contract can also call `verifyConfigurableAccount` directly. It's on the [signature verifier](/docs/development/configurable-accounts#verify-owner-approvals-in-a-contract), a contract built into Tempo at `0x5165300000000000000000000000000000000000`. Like configurable accounts, `verifyConfigurableAccount` exists on mainnet and testnet since T14.
 
 ```solidity [ApprovalCheck.sol]
 // SPDX-License-Identifier: MIT

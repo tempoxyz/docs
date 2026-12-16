@@ -35,7 +35,7 @@ Your own fee payer is an account funded with stablecoins. Its key stays on your 
 
 ### When Your Backend Signs
 
-`client.ts` connects to [testnet](/docs/accounts/create#connect-to-testnet). Configurable accounts run on testnet until T14 reaches mainnet, so these examples can sponsor either kind of account. To sponsor single-key accounts on mainnet, connect `client` to mainnet instead.
+`client.ts` connects to [testnet](/docs/accounts/create#connect-to-testnet). These examples sponsor either kind of account. To sponsor accounts on mainnet, connect `client` to mainnet instead.
 
 In `sponsored-transfer.ts`, `account` is the paying account with the keys that approve the payment attached. It can be the account from [Create an account](/docs/accounts/create#create-an-account-from-a-signing-key) or an [access key](/docs/accounts/access-keys) your backend holds for it. `recipient` is the payee's address. Fund the fee payer's address from the [testnet faucet](/docs/accounts/create#fund-an-account-on-testnet) first, so it can pay fees:
 
@@ -46,8 +46,8 @@ import { parseUnits } from 'viem'
 import { Account } from 'viem/tempo'
 import { client } from './client'
 
-// A test stablecoin on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 // Keep the fee payer's private key on your server.
 const feePayer = Account.fromSecp256k1(process.env.FEE_PAYER_KEY as `0x${string}`) // [!code hl]
@@ -86,8 +86,8 @@ const relay = Relay.create({
   plugins: [
     Relay.feePayer({ // [!code hl]
       account: Account.fromSecp256k1(process.env.FEE_PAYER_KEY as `0x${string}`), // [!code hl]
-      // pays every fee in a test stablecoin on testnet // [!code hl]
-      feeToken: '0x20c0000000000000000000000000000000000001', // [!code hl]
+      // pays every fee in OUSD // [!code hl]
+      feeToken: '0x20c0000000000000000000006a37DA5C996874BE', // [!code hl]
       validate: async (request) => request.from !== undefined && (await isCustomer(request.from)), // [!code hl]
     }), // [!code hl]
   ],
@@ -109,8 +109,8 @@ import { http, parseUnits } from 'viem'
 import { tempoModerato } from 'viem/chains'
 import { createClient, withRelay } from 'viem/tempo'
 
-// A test stablecoin on testnet
-const stablecoin = '0x20c0000000000000000000000000000000000001'
+// OUSD on testnet
+const stablecoin = '0x20c0000000000000000000006a37DA5C996874BE'
 
 const client = createClient({
   chain: tempoModerato,

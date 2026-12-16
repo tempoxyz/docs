@@ -25,7 +25,7 @@ test('send a payment from the quickstart', async ({ page }) => {
   await expectDemoSuccess(page, page.getByRole('button', { name: 'Add more funds' }).first())
 
   // Step 3: Send payment
-  const sendPaymentStep = getDemoStep(page, 'Send 100 AlphaUSD to a recipient.')
+  const sendPaymentStep = getDemoStep(page, 'Send 100 OUSD to a recipient.')
   const enterDetailsButton = sendPaymentStep.getByRole('button', { name: 'Enter details' })
   await expect(enterDetailsButton).toBeVisible()
   await enterDetailsButton.click()

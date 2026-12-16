@@ -106,7 +106,7 @@ for (const fixture of [
     name: 'a different asset token',
     body: {
       ...deployment,
-      assetToken: { address: '0x20c0000000000000000000000000000000000001' },
+      assetToken: { address: '0x20c0000000000000000000006a37da5c996874be' },
     },
   },
   {

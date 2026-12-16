@@ -1,7 +1,7 @@
 ---
 title: Stablecoin DEX Specification
 description: "Reference for Tempo's enshrined DEX, its onchain orderbook, price-time priority, flip orders, and multi-hop routing."
-ogImage: /og/2026-q4/og_2026-q4_docs_protocol-exchange-spec_title-f5_v02.png
+ogImage: /og/2026-q4/og_2026-q4_docs_protocol-exchange-spec_title-f5_v03.png
 ---
 
 import { docsSpecificationMeta } from '../../../../styles/surfaces.styles'
@@ -47,6 +47,7 @@ The contract maintains per‑user, per‑token internal balances. Order placemen
 
 A flip order behaves like a normal resting order until it is fully filled. When filled, the DEX rewrites the order in place under the same `orderId` on the opposite side at a configured `flipTick`. The `flipTick` must be greater than or equal to `tick` for bids and less than or equal to `tick` for asks. The flip emits `OrderFlipped` instead of `OrderPlaced`, and `nextOrderId` does not advance. This enables passive liquidity with flexible strategies.
 
+
 When a flip order flips, it draws funds exclusively from the maker's internal DEX balance. Unlike initial order placement, the DEX does not fall back to `transferFrom` if the internal balance is insufficient—the flip simply does not occur. This ensures that flip execution is self-contained and does not require additional token approvals or external balance checks at fill time.
 
 #### Pairs, ticks, and prices
@@ -89,6 +90,8 @@ Crossed books are permitted; the implementation does not enforce that best bid �
 - Orders must specify ticks within the configured bounds (±2000)
 - Tick spacing is 10: `tick % 10 == 0` for orders and flip orders
 - Withdrawals require sufficient internal balance
+- Placing an order or flip order reverts with `ContractPaused` if either pair token is paused, even when the caller's internal balance funds the whole escrow
+- Swaps revert with `ContractPaused` if any token on the route is paused, including intermediate tokens that move only between books
 
 ### Interface
 
@@ -137,7 +140,7 @@ Convert between discrete ticks and scaled prices using `price = 100_000 + tick`.
 function pairKey(address tokenA, address tokenB) external pure returns (bytes32 key);
 ```
 
-Deterministic key for a pair derived from the two token addresses (order‑independent).
+Returns the keccak256 hash of the two 20-byte addresses concatenated, `tokenA` first. The key depends on argument order: pass the base token first and its quote token second to get the key that `createPair` returns and `books` accepts. `pairKey(a, b)` and `pairKey(b, a)` differ.
 
 ```solidity
 function createPair(address base) external returns (bytes32 key);
@@ -169,7 +172,7 @@ Returns a user’s internal balance for `token` held on the DEX.
 function withdraw(address token, uint128 amount) external;
 ```
 
-Transfers `amount` of `token` from the caller’s internal balance to the caller. Reverts if insufficient internal balance.
+Transfers `amount` of `token` from the caller’s internal balance to the caller. Reverts if insufficient internal balance. A receiver-policy rejection holds the tokens in ReceivePolicyGuard instead of reverting.
 
 #### Order placement and lifecycle
 
@@ -235,13 +238,13 @@ Simulates an exact‑out swap and returns the required input. Reverts if insuffi
 function swapExactAmountIn(address tokenIn, address tokenOut, uint128 amountIn, uint128 minAmountOut) external returns (uint128 amountOut);
 ```
 
-Executes an exact‑in swap against the active book. Deducts `amountIn` from caller’s internal balance (transferring any shortfall) and transfers output to the caller. Reverts if resulting `amountOut` is below `minAmountOut` or liquidity is insufficient.
+Executes an exact‑in swap against the active book. Deducts `amountIn` from caller’s internal balance (transferring any shortfall) and transfers output to the caller. Reverts if resulting `amountOut` is below `minAmountOut` or liquidity is insufficient. A receiver-policy rejection holds the output in ReceivePolicyGuard instead of reverting.
 
 ```solidity
 function swapExactAmountOut(address tokenIn, address tokenOut, uint128 amountOut, uint128 maxAmountIn) external returns (uint128 amountIn);
 ```
 
-Executes an exact‑out swap. Deducts the actual input from the caller’s internal balance (transferring any shortfall from the user) and transfers `amountOut` to the caller. Reverts if required input exceeds `maxAmountIn` or liquidity is insufficient.
+Executes an exact‑out swap. Deducts the actual input from the caller’s internal balance (transferring any shortfall from the user) and transfers `amountOut` to the caller. Reverts if required input exceeds `maxAmountIn` or liquidity is insufficient. A receiver-policy rejection holds the output in ReceivePolicyGuard instead of reverting.
 
 #### Events
 

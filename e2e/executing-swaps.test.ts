@@ -22,7 +22,7 @@ test('executing swaps', async ({ page }) => {
 
   await expectDemoSuccess(page, page.getByRole('button', { name: 'Add more funds' }).first())
 
-  // Step 3: Execute a swap (Buy AlphaUSD with BetaUSD)
+  // Step 3: Execute a swap (Buy OUSD with pathUSD)
   const buyButton = page.getByRole('button', { name: 'Buy' }).first()
   await expect(buyButton).toBeVisible()
   await buyButton.click()

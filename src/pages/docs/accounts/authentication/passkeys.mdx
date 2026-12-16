@@ -41,11 +41,11 @@ Your servers and wallet providers never hold the passkey. Its security rests on 
 
 <PasskeyAccountDemo />
 
-The demo creates a passkey and shows the single-key account it signs for. On mainnet and testnet today, a passkey can be a single-key account's one key. Losing it loses the account.
+The demo creates a passkey and shows the single-key account it signs for. On mainnet and testnet, a passkey can be a single-key account's one key. Losing it loses the account.
 
 <ConfigurableAccountsT14 />
 
-On testnet, make the passkey the first signer of a configurable account instead. It approves alone.
+Make the passkey the first signer of a configurable account instead. It approves alone.
 
 ```ts [passkey.ts]
 import { Account, WebAuthnP256 } from 'viem/tempo'

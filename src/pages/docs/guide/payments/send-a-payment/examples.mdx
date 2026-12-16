@@ -2,14 +2,14 @@
 title: Payment examples
 seoTitle: Tempo Payment Examples by Language | Tempo Docs
 description: Send stablecoins, attach payment references, and batch transfers with Viem, Wagmi, Rust, Python, Go, Cast, and Solidity, and configure each client.
-ogImage: /og/2026-q4/og_2026-q4_docs_guide-payments-send-a-payment-examples_title-f5_v02.png
+ogImage: /og/2026-q4/og_2026-q4_docs_guide-payments-send-a-payment-examples_title-f5_v03.png
 ---
 
 import { Tabs, Tab } from 'vocs'
 
 # Payment examples
 
-Use these examples to send AlphaUSD on Moderato testnet. Start with [Send payments](/docs/guide/payments/send-a-payment) for the integration flow, or [Browser payments](/docs/guide/payments/send-a-payment/browser) for a complete React walkthrough.
+Use these examples to send OUSD on Moderato testnet. Start with [Send payments](/docs/guide/payments/send-a-payment) for the integration flow, or [Browser payments](/docs/guide/payments/send-a-payment/browser) for a complete React walkthrough.
 
 Fund a test account with the [faucet](/docs/quickstart/faucet) and replace the example recipients with accounts you control. Set `RPC_URL` or `TEMPO_RPC_URL` to `https://rpc.moderato.tempo.xyz` for command-line examples. Use the [SDK guides](/docs/sdk) to install and configure your language's tooling. Cast examples use `TEMPO_PRIVATE_KEY` from the [CLI setup](#cli-client); all token amounts are in base units.
 
@@ -30,7 +30,7 @@ Send a payment using the standard `transfer` function. The Solidity examples are
     const { receipt } = await client.token.transferSync({
       amount: parseUnits('100', 6), // 100 tokens (6 decimals) // [!code hl]
       to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb', // [!code hl]
-      token: '0x20c0000000000000000000000000000000000001', // AlphaUSD // [!code hl]
+      token: '0x20c0000000000000000000006a37DA5C996874BE', // OUSD // [!code hl]
     })
     ```
 
@@ -58,7 +58,7 @@ Send a payment using the standard `transfer` function. The Solidity examples are
             mutate({ // [!code hl]
               amount: parseUnits('100', 6), // [!code hl]
               to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb', // [!code hl]
-              token: '0x20c0000000000000000000000000000000000001', // [!code hl]
+              token: '0x20c0000000000000000000006a37DA5C996874BE', // [!code hl]
             }) // [!code hl]
           }
           disabled={isPending}
@@ -89,7 +89,7 @@ Send a payment using the standard `transfer` function. The Solidity examples are
         let provider = provider::get_provider().await?;
 
         let token = ITIP20::new( // [!code hl]
-            address!("0x20c0000000000000000000000000000000000001"), // AlphaUSD // [!code hl]
+            address!("0x20c0000000000000000000006a37DA5C996874BE"), // OUSD // [!code hl]
             &provider, // [!code hl]
         ); // [!code hl]
 
@@ -128,14 +128,14 @@ Send a payment using the standard `transfer` function. The Solidity examples are
     from provider import w3, account
 
     TRANSFER_SELECTOR = bytes.fromhex("a9059cbb")
-    ALPHA_USD = "0x20c0000000000000000000000000000000000001"
+    OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
     recipient = Account.create().address  # replace with your recipient's address
 
     data = TRANSFER_SELECTOR + encode( # [!code hl]
         ["address", "uint256"], # [!code hl]
         [recipient, 100_000_000], # [!code hl]
     ) # [!code hl]
-    call = Call.create(to=ALPHA_USD, data="0x" + data.hex()) # [!code hl]
+    call = Call.create(to=OUSD, data="0x" + data.hex()) # [!code hl]
     draft = TempoTransaction.create(calls=(call,))
 
     tx = TempoTransaction.create(
@@ -196,7 +196,7 @@ Send a payment using the standard `transfer` function. The Solidity examples are
     	nonce, _ := c.GetTransactionCount(ctx, sgn.Address().Hex())
 
     	recipient := common.HexToAddress("0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb")
-    	alphaUSD := common.HexToAddress("0x20c0000000000000000000000000000000000001")
+    	ousd := common.HexToAddress("0x20c0000000000000000000006a37DA5C996874BE")
 
         tx := transaction.NewBuilder(big.NewInt(42431)).
     		SetNonce(nonce).
@@ -204,7 +204,7 @@ Send a payment using the standard `transfer` function. The Solidity examples are
     		SetMaxFeePerGas(big.NewInt(25_000_000_000)).
     		SetMaxPriorityFeePerGas(big.NewInt(1_000_000_000)).
     		AddCall( // [!code hl]
-    			alphaUSD, // [!code hl]
+    			ousd, // [!code hl]
     			big.NewInt(0), // [!code hl]
     			buildTransferData(recipient, big.NewInt(100_000_000)), // [!code hl]
     		). // [!code hl]
@@ -230,10 +230,10 @@ Send a payment using the standard `transfer` function. The Solidity examples are
 
     ```bash
     cast erc20 transfer \
-      0x20c0000000000000000000000000000000000001 \
+      0x20c0000000000000000000006a37DA5C996874BE \
       0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb \
       100000000 \
-      --tempo.fee-token 0x20c0000000000000000000000000000000000001 \
+      --tempo.fee-token 0x20c0000000000000000000006a37DA5C996874BE \
       --rpc-url "$TEMPO_RPC_URL" \
       --private-key "$TEMPO_PRIVATE_KEY" # [!code hl]
     ```
@@ -283,7 +283,7 @@ Include a memo for payment reconciliation and tracking. Use a short invoice or o
     const { receipt } = await client.token.transferSync({
       amount: parseUnits('100', 6),
       to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-      token: '0x20c0000000000000000000000000000000000001',
+      token: '0x20c0000000000000000000006a37DA5C996874BE',
       memo: invoiceId, // [!code hl]
     })
     ```
@@ -312,7 +312,7 @@ Include a memo for payment reconciliation and tracking. Use a short invoice or o
             mutate({
               amount: parseUnits('100', 6),
               to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-              token: '0x20c0000000000000000000000000000000000001',
+              token: '0x20c0000000000000000000006a37DA5C996874BE',
               memo: toHex('INV-12345', { size: 32 }), // [!code hl]
             })
           }
@@ -344,7 +344,7 @@ Include a memo for payment reconciliation and tracking. Use a short invoice or o
         let provider = provider::get_provider().await?;
 
         let token = ITIP20::new(
-            address!("0x20c0000000000000000000000000000000000001"),
+            address!("0x20c0000000000000000000006a37DA5C996874BE"),
             &provider,
         );
 
@@ -384,7 +384,7 @@ Include a memo for payment reconciliation and tracking. Use a short invoice or o
     from provider import w3, account
 
     TRANSFER_WITH_MEMO_SELECTOR = bytes.fromhex("95777d59")
-    ALPHA_USD = "0x20c0000000000000000000000000000000000001"
+    OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
     recipient = Account.create().address  # replace with your recipient's address
 
     memo = b"INV-12345" + b"\x00" * 23  # right-pad to 32 bytes # [!code hl]
@@ -393,7 +393,7 @@ Include a memo for payment reconciliation and tracking. Use a short invoice or o
         ["address", "uint256", "bytes32"], # [!code hl]
         [recipient, 100_000_000, memo], # [!code hl]
     ) # [!code hl]
-    call = Call.create(to=ALPHA_USD, data="0x" + data.hex())
+    call = Call.create(to=OUSD, data="0x" + data.hex())
     draft = TempoTransaction.create(calls=(call,))
 
     tx = TempoTransaction.create(
@@ -455,7 +455,7 @@ Include a memo for payment reconciliation and tracking. Use a short invoice or o
     	nonce, _ := c.GetTransactionCount(ctx, sgn.Address().Hex())
 
     	recipient := common.HexToAddress("0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb")
-    	alphaUSD := common.HexToAddress("0x20c0000000000000000000000000000000000001")
+    	ousd := common.HexToAddress("0x20c0000000000000000000006a37DA5C996874BE")
 
     	var memo [32]byte // [!code hl]
     	copy(memo[:], []byte("INV-12345")) // [!code hl]
@@ -466,7 +466,7 @@ Include a memo for payment reconciliation and tracking. Use a short invoice or o
     		SetMaxFeePerGas(big.NewInt(25_000_000_000)).
     		SetMaxPriorityFeePerGas(big.NewInt(1_000_000_000)).
     		AddCall( // [!code hl]
-    			alphaUSD, // [!code hl]
+    			ousd, // [!code hl]
     			big.NewInt(0), // [!code hl]
     			buildTransferWithMemoData(recipient, big.NewInt(100_000_000), memo), // [!code hl]
     		). // [!code hl]
@@ -492,12 +492,12 @@ Include a memo for payment reconciliation and tracking. Use a short invoice or o
 
     ```bash
     cast send \
-      0x20c0000000000000000000000000000000000001 \
+      0x20c0000000000000000000006a37DA5C996874BE \
       "transferWithMemo(address,uint256,bytes32)" \
       0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb \
       100000000 \
       "$(cast format-bytes32-string "INV-12345")" \
-      --tempo.fee-token 0x20c0000000000000000000000000000000000001 \
+      --tempo.fee-token 0x20c0000000000000000000006a37DA5C996874BE \
       --rpc-url "$TEMPO_RPC_URL" \
       --private-key "$TEMPO_PRIVATE_KEY" # [!code hl]
     ```
@@ -547,7 +547,7 @@ Send several payments as calls in one transaction. If a call reverts, the whole 
     import { Actions } from 'viem/tempo'
     import { client } from './viem.config'
 
-    const token = '0x20c0000000000000000000000000000000000001' as const
+    const token = '0x20c0000000000000000000006a37DA5C996874BE' as const
     const payments = [
       { to: '0x742d35cc6634c0532925a3b844bc9e7595f0bebb', amount: parseUnits('100', 6) },
       { to: '0x70997970c51812dc3a010c7d01b50e0d17dc79c8', amount: parseUnits('50', 6) },
@@ -579,7 +579,7 @@ Send several payments as calls in one transaction. If a call reverts, the whole 
     function BatchPayment() {
       const { mutate: sendTransactionSync, isPending } = useSendTransactionSync()
 
-      const token = '0x20c0000000000000000000000000000000000001'
+      const token = '0x20c0000000000000000000006a37DA5C996874BE'
 
       return (
         <button
@@ -632,7 +632,7 @@ Send several payments as calls in one transaction. If a call reverts, the whole 
 
         let recipient1 = address!("0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb");
         let recipient2 = address!("0x70997970C51812dc3A010C7d01b50e0d17dc79C8");
-        let token_address: Address = address!("0x20c0000000000000000000000000000000000001");
+        let token_address: Address = address!("0x20c0000000000000000000006a37DA5C996874BE");
 
         let calls = vec![ // [!code hl]
             Call { // [!code hl]
@@ -690,7 +690,7 @@ Send several payments as calls in one transaction. If a call reverts, the whole 
     from provider import w3, account
 
     TRANSFER_SELECTOR = bytes.fromhex("a9059cbb")
-    ALPHA_USD = "0x20c0000000000000000000000000000000000001"
+    OUSD = "0x20c0000000000000000000006a37DA5C996874BE"
     recipient1 = Account.create().address  # replace with your recipients' addresses
     recipient2 = Account.create().address
 
@@ -701,14 +701,14 @@ Send several payments as calls in one transaction. If a call reverts, the whole 
         return "0x" + data.hex()
 
     calls = ( # [!code hl]
-        Call.create(to=ALPHA_USD, data=build_transfer(recipient1, 100_000_000)), # [!code hl]
-        Call.create(to=ALPHA_USD, data=build_transfer(recipient2, 50_000_000)), # [!code hl]
+        Call.create(to=OUSD, data=build_transfer(recipient1, 100_000_000)), # [!code hl]
+        Call.create(to=OUSD, data=build_transfer(recipient2, 50_000_000)), # [!code hl]
     ) # [!code hl]
 
     # Estimate every call in the batch, not only the first.
     gas_limit = w3.eth.estimate_gas({
         "from": account.address,
-        "calls": [{"to": ALPHA_USD, "data": "0x" + c.data.hex(), "value": "0x0"} for c in calls],
+        "calls": [{"to": OUSD, "data": "0x" + c.data.hex(), "value": "0x0"} for c in calls],
     })
 
     tx = TempoTransaction.create(
@@ -770,15 +770,15 @@ Send several payments as calls in one transaction. If a call reverts, the whole 
 
     	recipient1 := common.HexToAddress("0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb")
     	recipient2 := common.HexToAddress("0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
-    	alphaUSD := common.HexToAddress("0x20c0000000000000000000000000000000000001")
+    	ousd := common.HexToAddress("0x20c0000000000000000000006a37DA5C996874BE")
 
         tx := transaction.NewBuilder(big.NewInt(42431)).
     		SetNonce(nonce).
     		SetGas(200_000).
     		SetMaxFeePerGas(big.NewInt(25_000_000_000)).
     		SetMaxPriorityFeePerGas(big.NewInt(1_000_000_000)).
-    		AddCall(alphaUSD, big.NewInt(0), buildTransferData(recipient1, big.NewInt(100_000_000))). // [!code hl]
-    		AddCall(alphaUSD, big.NewInt(0), buildTransferData(recipient2, big.NewInt(50_000_000))). // [!code hl]
+    		AddCall(ousd, big.NewInt(0), buildTransferData(recipient1, big.NewInt(100_000_000))). // [!code hl]
+    		AddCall(ousd, big.NewInt(0), buildTransferData(recipient2, big.NewInt(50_000_000))). // [!code hl]
     		Build()
 
     	_ = transaction.SignTransaction(tx, sgn)
@@ -801,11 +801,11 @@ Send several payments as calls in one transaction. If a call reverts, the whole 
 
     ```bash
     cast batch-send \
-      --tempo.fee-token 0x20c0000000000000000000000000000000000001 \
+      --tempo.fee-token 0x20c0000000000000000000006a37DA5C996874BE \
       --rpc-url "$TEMPO_RPC_URL" \
       --private-key "$TEMPO_PRIVATE_KEY" \
-      --call "0x20c0000000000000000000000000000000000001::transfer(address,uint256):0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb,100000000" \
-      --call "0x20c0000000000000000000000000000000000001::transfer(address,uint256):0x70997970C51812dc3A010C7d01b50e0d17dc79C8,50000000" # [!code hl]
+      --call "0x20c0000000000000000000006a37DA5C996874BE::transfer(address,uint256):0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb,100000000" \
+      --call "0x20c0000000000000000000006a37DA5C996874BE::transfer(address,uint256):0x70997970C51812dc3A010C7d01b50e0d17dc79C8,50000000" # [!code hl]
     ```
 
   </Tab>
@@ -855,7 +855,7 @@ Configure a client for creating accounts, reading balances, and sending payments
 
 ### Choose your tools
 
-The examples on this page and in the payment guides use AlphaUSD on Moderato. Choose one signing environment for each workflow: a CLI/private-key signer, a Viem client, or a wallet connected through Wagmi. Read-only examples need no private key.
+The examples on this page and in the payment guides use OUSD on Moderato. Choose one signing environment for each workflow: a CLI/private-key signer, a Viem client, or a wallet connected through Wagmi. Read-only examples need no private key.
 
 - [CLI](#cli-client): install the current Foundry release with Tempo support.
 - [Viem](#viem-client): use a local script or backend signer.
@@ -868,7 +868,7 @@ Follow [Foundry installation](/docs/sdk/foundry#get-started-with-foundry). These
 
 ```bash
 export TEMPO_RPC_URL=https://rpc.moderato.tempo.xyz
-export ALPHA_USD=0x20c0000000000000000000000000000000000001
+export OUSD=0x20c0000000000000000000006a37DA5C996874BE
 export TEMPO_ACCOUNT_ADDRESS=your_test_account_address
 export TEMPO_RECIPIENT=your_test_recipient_address
 export TEMPO_PRIVATE_KEY=your_test_account_private_key
@@ -876,7 +876,7 @@ export TEMPO_PRIVATE_KEY=your_test_account_private_key
 
 Replace the last three values with your own test inputs. `cast wallet new` creates a local key and address. Keep the private key in your signing environment. A read-only balance query only needs the RPC URL, token, and address. Set `PAYMENT_TX_HASH` to a returned transaction hash when inspecting its receipt.
 
-`cast erc20 transfer` and token amounts in `cast send` or `cast batch-send` use base units: `1000000` is one AlphaUSD. `cast erc20 balance` also returns base units. `cast logs --subscribe` uses the Moderato WebSocket endpoint; stop it with Ctrl+C.
+`cast erc20 transfer` and token amounts in `cast send` or `cast batch-send` use base units: `1000000` is one OUSD. `cast erc20 balance` also returns base units. `cast logs --subscribe` uses the Moderato WebSocket endpoint; stop it with Ctrl+C.
 
 ### Wagmi client
 
@@ -912,19 +912,19 @@ export function App() {
 
 `Payments` is your React component. Keep imports at module scope and put the short hook examples in its body. Call write handlers such as `sendPayment`, `getTestFunds`, `grantAccess`, and `revokeAccess` only from user actions. Disable buttons while pending or disconnected and display errors. The [complete browser form](/docs/guide/payments/send-a-payment/browser) shows validation, connection, and receipt states.
 
-Set `alphaUsd` to `0x20c0000000000000000000000000000000000001` and `recipient` to your intended address. Read examples take `account` as an address. The configured connector uses Moderato; keep the connected account on that network.
+Set `ousd` to `0x20c0000000000000000000006a37DA5C996874BE` and `recipient` to your intended address. Read examples take `account` as an address. The configured connector uses Moderato; keep the connected account on that network.
 
 #### Access-key restrictions
 
-For [granting access](/docs/accounts/keys#grant-access), use the new P-256 `accessKey` from the [access-key example](/docs/accounts/access-keys#authorize-a-limited-key). The connected wallet must control the account that key acts for. The official Account Keychain ABI represents the same one-hour, 10 AlphaUSD, recipient-scoped permission as follows:
+For [granting access](/docs/accounts/keys#grant-access), use the new P-256 `accessKey` from the [access-key example](/docs/accounts/access-keys#authorize-a-limited-key). The connected wallet must control the account that key acts for. The official Account Keychain ABI represents the same one-hour, 10 OUSD, recipient-scoped permission as follows:
 
 ```ts
 const keyRestrictions = {
   expiry: BigInt(Math.floor(Date.now() / 1000) + 3600),
   enforceLimits: true,
-  limits: [{ token: alphaUsd, amount: 10_000_000n, period: 0n }],
+  limits: [{ token: ousd, amount: 10_000_000n, period: 0n }],
   allowAnyCalls: false,
-  allowedCalls: [{ target: alphaUsd, selectorRules: [{
+  allowedCalls: [{ target: ousd, selectorRules: [{
     selector: '0xa9059cbb', recipients: [recipient],
   }] }],
 } as const
@@ -980,19 +980,19 @@ import { getAddress, toHex } from 'viem'
 import { Actions } from 'viem/tempo'
 import { client } from './viem.config'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
 const recipientInput = process.env.TEMPO_RECIPIENT
 if (!recipientInput) throw new Error('Set TEMPO_RECIPIENT')
 const recipient = getAddress(recipientInput)
 ```
 
-Amounts use six decimal places: `1_000_000n` is one AlphaUSD. The client signs with the test account and pays fees in AlphaUSD. A browser uses a wallet client instead of a backend private key.
+Amounts use six decimal places: `1_000_000n` is one OUSD. The client signs with the test account and pays fees in OUSD. A browser uses a wallet client instead of a backend private key.
 
 ### Python client
 
 Install the typed SDK with `python -m pip install pytempo==0.7.0 requests`. Set `TEMPO_PRIVATE_KEY`, `TEMPO_RECIPIENT`, and `TEMPO_GAS_LIMIT` before running a payment. The gas limit is your cap for the calls you submit; estimate for your actual transaction instead of assuming every payment has the same cost.
 
-Save this as `payment_setup.py`. It exposes `w3`, `account`, `private_key`, `recipient`, `alpha_usd`, and `transaction_options()` for the examples. The function refreshes the nonce and fee fields each time you build a transaction.
+Save this as `payment_setup.py`. It exposes `w3`, `account`, `private_key`, `recipient`, `ousd`, and `transaction_options()` for the examples. The function refreshes the nonce and fee fields each time you build a transaction.
 
 ```python [payment_setup.py]
 import os
@@ -1004,7 +1004,7 @@ w3 = Web3(Web3.HTTPProvider("https://rpc.moderato.tempo.xyz"))
 private_key = os.environ["TEMPO_PRIVATE_KEY"]
 account = w3.eth.account.from_key(private_key)
 recipient = Web3.to_checksum_address(os.environ["TEMPO_RECIPIENT"])
-alpha_usd = "0x20c0000000000000000000000000000000000001"
+ousd = "0x20c0000000000000000000006a37DA5C996874BE"
 
 def transaction_options():
     chain_id = w3.eth.chain_id
@@ -1017,7 +1017,7 @@ def transaction_options():
         "gas_limit": int(os.environ["TEMPO_GAS_LIMIT"]),
         "max_fee_per_gas": gas_price * 2,
         "max_priority_fee_per_gas": gas_price,
-        "fee_token": alpha_usd,
+        "fee_token": ousd,
     }
 ```
 
@@ -1025,7 +1025,7 @@ Import the setup before a Python payment example:
 
 ```python
 from payment_setup import (
-    w3, account, private_key, recipient, alpha_usd, transaction_options,
+    w3, account, private_key, recipient, ousd, transaction_options,
 )
 from pytempo import TempoTransaction
 from pytempo.contracts import TIP20
@@ -1035,7 +1035,7 @@ from pytempo.contracts import TIP20
 
 ### First payment script
 
-For a complete TypeScript quickstart, save the following as `first-payment.mts` and run `pnpm exec tsx first-payment.mts`. It creates fresh test accounts, requests test funds, transfers one AlphaUSD, and verifies delivery. It needs no API key.
+For a complete TypeScript quickstart, save the following as `first-payment.mts` and run `pnpm exec tsx first-payment.mts`. It creates fresh test accounts, requests test funds, transfers one OUSD, and verifies delivery. It needs no API key.
 
 ```ts [first-payment.mts]
 // [!include ~/snippets/first-payment.ts:account]
@@ -1055,10 +1055,10 @@ import { tempoModerato } from 'viem/chains'
 import { createClient } from 'viem/tempo'
 
 export const accounts = Accounts.create({
-  // Each sign-in requests an access key that sends up to 100 AlphaUSD for a day.
+  // Each sign-in requests an access key that sends up to 100 OUSD for a day.
   accessKey: () => ({
     expiry: '1d',
-    limits: [{ limit: '100', token: 'alphaUSD' }],
+    limits: [{ limit: '100', token: 'ousd' }],
   }),
   chain: 'testnet',
   plugins: [viem()],
@@ -1117,7 +1117,7 @@ const accountAddress = process.env.TEMPO_ACCOUNT_ADDRESS
 if (!accountAddress) throw new Error('Set TEMPO_ACCOUNT_ADDRESS')
 
 const account = getAddress(accountAddress)
-const token = '0x20c0000000000000000000000000000000000001'
+const token = '0x20c0000000000000000000006a37DA5C996874BE'
 const client = createClient({ chain: tempoModerato })
 
 const [balance, { symbol }] = await Promise.all([

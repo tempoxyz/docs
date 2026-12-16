@@ -36,7 +36,7 @@ import { client } from './viem.config'
 const { receipt } = await client.token.transferSync({
   amount: { formatted: '100' },
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 ```
 
@@ -115,9 +115,9 @@ import { client } from './viem.config'
 
 const { receipt } = await client.token.transferSync({
   amount: { formatted: '100' },
-  feeToken: '0x20c0000000000000000000000000000000000002', // [!code hl]
+  feeToken: '0x20c0000000000000000000000000000000000000', // [!code hl]
   to: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEbb',
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 ```
 
@@ -131,7 +131,7 @@ To set a persistent default so users don't need to select on every transaction, 
 
 ```ts
 await client.fee.setUserTokenSync({
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 ```
 
@@ -176,7 +176,7 @@ import { client } from './viem.config'
 
 const balance = await client.token.getBalance({
   account: '0x742d35cc6634c0532925a3b844bc9e7595f0bebb',
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 // ^? { amount: bigint; decimals: number; formatted: string }
 ```
@@ -191,7 +191,7 @@ Set the user's default fee token preference. This will be used for all transacti
 import { client } from './viem.config'
 
 await client.fee.setUserTokenSync({
-  token: '0x20c0000000000000000000000000000000000001',
+  token: '0x20c0000000000000000000006a37DA5C996874BE',
 })
 ```
 

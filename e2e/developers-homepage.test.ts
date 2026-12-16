@@ -107,7 +107,7 @@ for (const entry of ['direct', 'client navigation'] as const) {
     })
     await expect(addFunds).toBeDisabled()
     await expect(
-      getDemoStep(page, 'Send 100 AlphaUSD to a recipient.').getByRole('button', {
+      getDemoStep(page, 'Send 100 OUSD to a recipient.').getByRole('button', {
         name: 'Enter details',
         exact: true,
       }),

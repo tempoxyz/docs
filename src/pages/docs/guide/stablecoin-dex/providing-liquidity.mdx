@@ -3,7 +3,7 @@ title: Provide liquidity
 seoTitle: "Provide liquidity | Tempo Docs"
 description: Place limit and flip orders to provide liquidity on the Stablecoin DEX orderbook. Learn to manage orders and set prices using ticks.
 interactive: true
-ogImage: /og/2026-q4/og_2026-q4_docs_guide-stablecoin-dex-providing-liquidity_title-f5_v02.png
+ogImage: /og/2026-q4/og_2026-q4_docs_guide-stablecoin-dex-providing-liquidity_title-f5_v03.png
 ---
 
 import { Cards, Card } from 'vocs'
@@ -43,7 +43,7 @@ Ensure that you have set up your client by following the [guide](/docs/sdk/types
 
 ### Check the order's funding
 
-The examples place orders on the `AlphaUSD` / `pathUSD` pair on Moderato testnet. Buying `AlphaUSD` spends its quote token, `pathUSD`; selling `AlphaUSD` spends `AlphaUSD`.
+The examples place orders on the `OUSD` / `pathUSD` pair on Moderato testnet. Buying `OUSD` spends its quote token, `pathUSD`; selling `OUSD` spends `OUSD`.
 
 The DEX uses available [DEX balances](/docs/protocol/exchange/exchange-balance) first and pulls any required TIP-20 shortfall from your account through [implicit approval](/docs/protocol/tip20/spec#implicit-approvals-for-listed-precompiles). No separate token approval is required. Balance checks, token transfer policies, and access-key spending limits still apply. Fund network fees separately from the order amount.
 
@@ -68,7 +68,7 @@ import { Actions } from 'viem/tempo'
 import { parseUnits } from 'viem'
 import { useSendCallsSync } from 'wagmi' // [!code hl]
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
 
 function PlaceOrder(props: { orderType: 'buy' | 'sell' }) {
   const { orderType } = props
@@ -78,7 +78,7 @@ function PlaceOrder(props: { orderType: 'buy' | 'sell' }) {
     <button type="button" onClick={() => {
       const calls = [ // [!code hl]
         Actions.dex.place.call({ // [!code hl]
-          token: alphaUsd, // [!code hl]
+          token: ousd, // [!code hl]
           amount: parseUnits('100', 6), // [!code hl]
           type: orderType, // [!code hl]
           tick: 0, // [!code hl]
@@ -167,7 +167,7 @@ import { Hooks } from 'wagmi/tempo'
 import { parseUnits } from 'viem'
 import { useSendCallsSync } from 'wagmi'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
 
 function ManageOrder() {
   const sendCalls = useSendCallsSync()
@@ -176,7 +176,7 @@ function ManageOrder() {
   const placeOrder = () => {
     const calls = [
       Actions.dex.place.call({
-        token: alphaUsd,
+        token: ousd,
         amount: parseUnits('100', 6),
         type: 'buy',
         tick: 0,
@@ -237,11 +237,11 @@ declare module 'wagmi' {
 import { Hooks } from 'wagmi/tempo'
 
 const { data: metadata } = Hooks.token.useGetMetadata({ // [!code focus]
-  token: '0x20c0000000000000000000000000000000000001', // AlphaUSD // [!code focus]
+  token: '0x20c0000000000000000000006a37DA5C996874BE', // OUSD // [!code focus]
 }) // [!code focus]
 
 console.log('Token:', metadata?.symbol)
-// @log: Token: AlphaUSD
+// @log: Token: OUSD
 console.log('Quote Token:', metadata?.quoteToken) // returns `pathUSD` address 
 // @log: Quote Token: 0x20c0000000000000000000000000000000000000
 ```
@@ -266,7 +266,7 @@ import { Actions } from 'viem/tempo'
 import { parseUnits } from 'viem'
 import { useSendCallsSync } from 'wagmi'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
 
 function PlaceFlipOrder(props: { orderType: 'buy' | 'sell' }) {
   const { orderType } = props
@@ -276,7 +276,7 @@ function PlaceFlipOrder(props: { orderType: 'buy' | 'sell' }) {
     <button type="button" onClick={() => {
       const calls = [
         Actions.dex.placeFlip.call({ // [!code focus]
-          token: alphaUsd,
+          token: ousd,
           amount: parseUnits('100', 6),
           type: orderType,
           tick: 0,
@@ -313,11 +313,11 @@ Use the `Tick` utility to convert between prices and ticks:
 import { Actions, Tick } from 'viem/tempo' // [!code hl]
 import { parseUnits } from 'viem'
 
-const alphaUsd = '0x20c0000000000000000000000000000000000001'
+const ousd = '0x20c0000000000000000000006a37DA5C996874BE'
 
 // buy order at $0.9990 (tick: -100) // [!code hl]
 const buyCall = Actions.dex.place.call({ // [!code hl]
-  token: alphaUsd, // [!code hl]
+  token: ousd, // [!code hl]
   amount: parseUnits('100', 6), // [!code hl]
   type: 'buy', // [!code hl]
   tick: Tick.fromPrice('0.9990'), // -100 // [!code hl]
@@ -325,7 +325,7 @@ const buyCall = Actions.dex.place.call({ // [!code hl]
 
 // sell order at $1.0010 (tick: 100) // [!code hl]
 const sellCall = Actions.dex.place.call({ // [!code hl]
-  token: alphaUsd, // [!code hl]
+  token: ousd, // [!code hl]
   amount: parseUnits('100', 6), // [!code hl]
   type: 'sell', // [!code hl]
   tick: Tick.fromPrice('1.0010'), // 100 // [!code hl]

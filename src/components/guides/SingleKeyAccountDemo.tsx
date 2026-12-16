@@ -10,9 +10,9 @@ import { Container } from '../Container'
 import * as ui from './AccountDemo.recipes'
 import { Button, FAKE_RECIPIENT, Step, StringFormatter } from './Demo'
 import { thisDevice } from './this-device'
-import { alphaUsd } from './tokens'
+import { ousd } from './tokens'
 
-const token = alphaUsd
+const token = ousd
 const payment = parseUnits('1', 6)
 
 type KeyType = 'passkey' | 'device' | 'private'

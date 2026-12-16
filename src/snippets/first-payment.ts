@@ -6,7 +6,7 @@ import { Abis, Account, createClient } from 'viem/tempo'
 
 const account = Account.fromSecp256k1(generatePrivateKey())
 const recipient = Account.fromSecp256k1(generatePrivateKey())
-const token = '0x20c0000000000000000000000000000000000001'
+const token = '0x20c0000000000000000000006a37da5c996874be'
 const client = createClient({
   account,
   chain: tempoModerato,
@@ -21,7 +21,7 @@ console.log('Recipient:', recipient.address)
 await client.faucet.fundSync({ account })
 
 const balance = await client.token.getBalance({ token })
-console.log('AlphaUSD balance:', balance.formatted)
+console.log('OUSD balance:', balance.formatted)
 // [!endregion funds]
 
 // [!region payment]

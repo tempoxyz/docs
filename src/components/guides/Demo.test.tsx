@@ -1,12 +1,13 @@
 import { Actions } from '@wagmi/core/tempo'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { type Address, getAddress } from 'viem'
-import { tempoModerato } from 'viem/chains'
+import { tempo, tempoModerato } from 'viem/chains'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { Container, Step } from './Demo'
-import { alphaUsd, betaUsd, ousd, pathUsd, thetaUsd } from './tokens'
+import { ousd, pathUsd } from './tokens'
 
 const state = vi.hoisted(() => ({
+  chainId: undefined as number | undefined,
   invalidateQueries: vi.fn(),
   watches: [] as {
     address: Address[]
@@ -18,10 +19,12 @@ const state = vi.hoisted(() => ({
 
 vi.mock('wagmi', () => ({
   useAccount: () => ({ address: undefined }),
+  useConfig: () => ({ chains: [tempoModerato, tempo] }),
+  useConnection: () => ({ chainId: state.chainId }),
   useConnect: () => ({ connect: vi.fn(), isPending: false }),
   useConnections: () => [],
   useDisconnect: () => ({ disconnect: vi.fn() }),
-  useReadContract: () => ({ data: 'AlphaUSD', isPending: false }),
+  useReadContract: () => ({ data: 'OUSD', isPending: false }),
   useWatchContractEvent: (parameters: (typeof state.watches)[number]) => {
     state.watches.push(parameters)
   },
@@ -63,7 +66,7 @@ vi.mock('../Badge', () => ({ Badge: () => null }))
 vi.mock('../Container', () => ({ Container: () => null }))
 
 const account = '0x2d0517b4567A426e92B5AB5c508D0171B7825506'
-const tokens: Address[] = [ousd, pathUsd, alphaUsd, betaUsd, thetaUsd]
+const tokens: Address[] = [ousd, pathUsd]
 
 beforeEach(() => {
   state.invalidateQueries.mockReset()
@@ -90,12 +93,12 @@ describe('Container.BalancesFooter', () => {
     renderToStaticMarkup(<Container.BalancesFooter address={account} tokens={tokens} />)
 
     // RPC logs carry addresses in any case.
-    state.watches[0]?.onLogs([{ address: getAddress(betaUsd) }])
+    state.watches[0]?.onLogs([{ address: getAddress(pathUsd) }])
 
     expect(state.invalidateQueries).toHaveBeenCalledTimes(1)
     const [{ queryKey }] = state.invalidateQueries.mock.calls[0] ?? []
-    expect(partialMatchKey(balanceKey(betaUsd), queryKey)).toBe(true)
-    expect(partialMatchKey(balanceKey(alphaUsd), queryKey)).toBe(false)
+    expect(partialMatchKey(balanceKey(pathUsd), queryKey)).toBe(true)
+    expect(partialMatchKey(balanceKey(ousd), queryKey)).toBe(false)
   })
 
   test('does not watch transfers before an account connects', () => {
@@ -117,4 +120,27 @@ test('Step reports errors through the alert role that live E2E tests detect', ()
   )
 
   expect(html).toMatch(/<div role="alert"[^>]*>Request exceeds defined limit\.<\/div><\/div>$/)
+})
+
+test('a testnetOnly Step stays inactive when a testnet guide connection is on Tempo Mainnet', () => {
+  state.chainId = tempo.id
+  try {
+    const html = renderToStaticMarkup(
+      <Step active completed={false} number={3} testnetOnly title="Send 100 OUSD to a recipient.">
+        <button type="button">Send</button>
+      </Step>,
+    )
+
+    expect(html).toContain('data-active="false"')
+    expect(html).toMatch(/<div inert="">\s*<button type="button">Send<\/button><\/div>/)
+    expect(html).toContain('This step sends on testnet.')
+
+    const readOnly = renderToStaticMarkup(
+      <Step active completed={false} number={1} title="Read a vault." />,
+    )
+    expect(readOnly).toContain('data-active="true"')
+    expect(readOnly).not.toContain('inert')
+  } finally {
+    state.chainId = undefined
+  }
 })

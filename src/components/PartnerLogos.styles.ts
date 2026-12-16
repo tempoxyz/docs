@@ -192,6 +192,11 @@ export const partnerLogoAcross = style({
   backgroundImage: 'url("/assets/partners/directory/across.svg")',
 })
 
+export const partnerLogoDebridge = style({
+  width: '24px',
+  backgroundImage: 'url("/assets/partners/directory/debridge.svg")',
+})
+
 export const partnerLogoSenseinode = style({
   width: '24px',
   backgroundImage: 'url("/assets/partners/directory/senseinode.svg")',
