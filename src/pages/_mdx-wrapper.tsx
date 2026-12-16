@@ -28,6 +28,8 @@
  * - `accessKey: false` signs in with Tempo ID without the guides' testnet access key. It requests a
  *   short-lived access key that sends only mainnet stablecoins, up to 100 of each. Connections, and
  *   the addresses in them, last only for the tab. Use it on pages that move real funds.
+ * - `walletConnectors` adds the MetaMask, Coinbase Wallet and WalletConnect connectors that
+ *   `ConnectWalletDialog` offers. Use it with `mipd` on pages that open that dialog.
  */
 
 import { lazy, type ReactNode, Suspense } from 'react'
@@ -56,6 +58,7 @@ export default function MDXWrapper({ children }: { children: ReactNode }) {
           <Providers
             mipd={frontmatter?.mipd as boolean | undefined}
             accessKey={frontmatter?.accessKey !== false}
+            walletConnectors={frontmatter?.walletConnectors === true}
           >
             {content}
           </Providers>

@@ -1,6 +1,7 @@
 blockExoticSubdeps: false
 
 ignoredBuiltDependencies:
+  - '@reown/appkit'
   - protobufjs
 
 minimumReleaseAge: 1440
@@ -32,6 +33,8 @@ overrides:
   # Keep transitive vocs on the same patched release as the root.
   vocs: 2.12.0
   'baseline-browser-mapping@<2.11.0': 2.11.0
+  # @tempoxyz/ds pins cuer 0.0.3, whose QR codes throw with qr 0.6+ ("invalid border=0"). 0.0.4 fixes it.
+  cuer: 0.0.4
   'browserslist@<4.28.7': 4.28.7
   dompurify: '>=3.4.17'
   'fast-uri@>=3.0.0 <3.1.9': 3.1.9
@@ -63,5 +66,8 @@ strictDepBuilds: true
 trustPolicy: no-downgrade
 
 trustPolicyExclude:
+  - 'slow-redact@0.3.2'
+  - '@noble/hashes@1.7.0'
+  - '@noble/curves@1.8.0'
   - reselect@5.1.1
   - semver@6.3.1

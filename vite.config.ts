@@ -45,6 +45,7 @@ export default defineConfig(({ mode }) => {
         script: false,
       }),
       developersProxyBasePath(),
+      browserOnlyWalletSdks(),
       graphiteRelatedDocsPlugin(),
       vocsSkipLinkPlugin(),
       vocsWithZyzz(),
@@ -73,6 +74,24 @@ export default defineConfig(({ mode }) => {
     server: useHttp ? { host: 'localhost' } : undefined,
   }
 })
+
+/**
+ * The Routes demo's MetaMask, Coinbase Wallet and WalletConnect connectors import their SDKs only
+ * in the browser (`src/wagmi.config.ts`), but the server builds still follow those imports, and
+ * MetaMask's UI loader can't be bundled for the server. Server environments resolve the SDKs to
+ * an empty module instead.
+ */
+function browserOnlyWalletSdks(): Plugin {
+  const sdks = ['@metamask/connect-evm', '@coinbase/wallet-sdk', '@walletconnect/ethereum-provider']
+  const stub = path.resolve(process.cwd(), 'src/lib/browser-only-sdk.ts')
+  return {
+    name: 'tempo-browser-only-wallet-sdks',
+    enforce: 'pre',
+    resolveId(id) {
+      if (this.environment.name !== 'client' && sdks.includes(id)) return stub
+    },
+  }
+}
 
 function developersProxyBasePath(): Plugin {
   return {
