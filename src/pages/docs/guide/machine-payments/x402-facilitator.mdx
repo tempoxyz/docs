@@ -1,7 +1,7 @@
 ---
 title: Tempo x402 facilitator
 seoTitle: Tempo x402 Facilitator | Tempo Docs
-description: Keep selling over x402 and receive each payment as OUSD on Tempo, with no change for buyers.
+description: Keep selling over x402 and receive each payment as OUSD on Tempo.
 ---
 
 import { Tab, Tabs } from 'vocs'
@@ -12,7 +12,7 @@ import { MermaidDiagram } from '../../../../components/MermaidDiagram'
 
 Keep selling over [x402](https://x402.org) and get paid in stablecoins on Tempo. Point your x402 middleware at Tempo's facilitator: buyers pay USDC on Base as usual, and each payment arrives as OUSD at your Tempo address.
 
-- **No change for buyers.** Any x402 client pays, such as `@x402/fetch` or `mppx`.
+- **Bound to your payout address.** `tempoX402()` routes ask buyers to sign your payout address into each payment, which `mppx` clients do automatically. Turn it off to accept any x402 client, such as `@x402/fetch`: see [Payout binding](#payout-binding).
 - **No registration.** An API key and a payout address in `extra.tempoSettlement` are all you need.
 - **No minimum.** Price routes at any amount above 0, up to the maximum per payment that Tempo sets.
 
@@ -219,13 +219,20 @@ async def weather(request: Request, credential: Credential, receipt: Receipt) ->
 </Tab>
 </Tabs>
 
-- `payTo` is Tempo's deposit address on Base, from the public `GET /v1/x402/supported`. `tempoX402()` and `evm.facilitatorPayTo()` read it for you when the server starts (`facilitator_pay_to()` does the same from async code in Python), so there's no address to copy into your environment.
+- `payTo` is Tempo's deposit address on Base, from `GET /v1/x402/supported`. `tempoX402()` and `evm.facilitatorPayTo()` read it for you when the server starts (`facilitator_pay_to()` does the same from async code in Python), so there's no address to copy into your environment.
 - A route can send its payout to its own address, such as a platform's seller: `tempo.route({ price: '$0.10', payoutAddress: seller.tempoAddress })`.
 - `mppx` and `pympp` need `routeBinding: 'resource'` (`route_binding="resource"`) to accept buyers that use the x402 SDK.
 
+### Payout binding
+
+Every seller shares Tempo's deposit address on Base, so a plain x402 payment doesn't say who gets paid on Tempo. With payout binding, the buyer signs your payout address into the payment's nonce, so nobody else can settle it to another address.
+
+- `tempoX402()` turns it on: routes carry `extra.tempoSettlementBinding: 'nonce-v1'`, and the facilitator refuses payments to them that don't sign it (`unbound_tempo_settlement`). `mppx` clients sign it automatically.
+- To accept any x402 client, such as `@x402/fetch`, pass `tempoX402({ binding: false })` (mppx 0.23.3 or later). Routes that leave `tempoSettlementBinding` out of `extra`, like the mppx and Python tabs above, accept unbound payments.
+
 ### Check your key at startup
 
-Check the API key before the server takes traffic. The facilitator answers a wrong or revoked key with `401 api_key_invalid`.
+Check the API key before the server takes traffic. The facilitator rejects a wrong or revoked key with `401 api_key_invalid`, and lists only the networks the key may use.
 
 ```ts [check-key.ts]
 const network = 'eip155:8453' // 'eip155:84532' (Base Sepolia) with a sandbox key
@@ -247,7 +254,7 @@ if (!kinds.some((kind) => kind.network === network)) {
 }
 ```
 
-Run it with `npx tsx check-key.ts`, or add `import './check-key'` as the first line of `server.ts`. A bad key then stops the server before it serves a paid route.
+Run it with `npx tsx check-key.ts`, or add `import './check-key'` as the first line of `server.ts`. A wrong or revoked key, or a key for the other environment, then stops the server before it serves a paid route. The check doesn't test the `mpp:write` scope: a key without it fails verify and settle with `401`.
 
 :::::
 
@@ -261,51 +268,33 @@ The API key picks the network. A sandbox key (`tempo_sandbox:sk:...`) settles Ba
 curl https://api.tempo.xyz/v1/x402/supported -H "tempo-api-key: $TEMPO_API_KEY"
 ```
 
-`tempoX402()` targets Base mainnet. On testnet, configure the x402 SDK directly and send the key with `GET /supported` as well as verify and settle:
+Pass the network to `tempoX402()` (mppx 0.23.3 or later), which also sends the key with `GET /supported`:
 
 ```ts [server.ts]
-import { HTTPFacilitatorClient, x402ResourceServer } from '@x402/core/server'
-import { ExactEvmScheme } from '@x402/evm/exact/server'
-import { paymentMiddleware } from '@x402/hono'
-import { Hono } from 'hono'
+const tempo = tempoX402({ network: 'eip155:84532' }) // TEMPO_API_KEY holds a sandbox key // [!code hl]
+```
 
-const network = 'eip155:84532' // Base Sepolia
-const headers = { 'tempo-api-key': process.env.TEMPO_API_KEY! } // tempo_sandbox:sk:...
+On the mppx tab, read the deposit address with the key and pay in Base Sepolia USDC:
 
-// [!code hl:start]
-const server = new x402ResourceServer(
-  new HTTPFacilitatorClient({
-    // GET /supported lists Base Sepolia only when it receives the sandbox key
-    createAuthHeaders: async () => ({ settle: headers, supported: headers, verify: headers }),
-    url: 'https://api.tempo.xyz/v1/x402',
+```ts [server.ts]
+evm.charge({
+  currency: evm.assets.baseSepolia.USDC, // [!code hl]
+  recipient: await evm.facilitatorPayTo(facilitator, {
+    headers: { 'tempo-api-key': process.env.TEMPO_API_KEY! }, // [!code hl]
+    network: 'eip155:84532', // [!code hl]
   }),
-).register(network, new ExactEvmScheme())
-// [!code hl:end]
+  x402: { /* as above */ },
+})
+```
 
-const app = new Hono()
+On the Python tab, send the key with `GET /supported`, look up `eip155:84532`, and use `BASE_SEPOLIA_USDC`:
 
-app.use(
-  paymentMiddleware(
-    {
-      'GET /weather': {
-        accepts: {
-          // Buyers sign the payout address into the nonce. Drop tempoSettlementBinding to accept x402 clients that can't.
-          extra: { tempoSettlement: process.env.TEMPO_PAYOUT_ADDRESS!, tempoSettlementBinding: 'nonce-v1' },
-          network,
-          // Tempo's deposit address on Base Sepolia, from GET /supported
-          payTo: () => String(server.getSupportedKind(2, network, 'exact')?.extra?.payTo),
-          price: '$0.01',
-          scheme: 'exact',
-        },
-      },
-    },
-    server,
-  ),
-)
-
-app.get('/weather', (c) => c.json({ forecast: 'sunny' }))
-
-export default app
+```python [main.py]
+kinds = httpx.get(
+    f"{FACILITATOR_URL}/supported",
+    headers={"tempo-api-key": os.environ["TEMPO_API_KEY"]},  # [!code hl]
+).raise_for_status().json()["kinds"]
+deposit_address = next(k["extra"]["payTo"] for k in kinds if k["network"] == "eip155:84532")  # [!code hl]
 ```
 
 ## Check the payout
