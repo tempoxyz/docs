@@ -51,12 +51,13 @@ Save the returned transfer `id` (`rtr_…`) and keep its `action`, the unsigned 
 
 <span id="check-the-source-calls" />
 <span id="verify-the-action" />
+<span id="check-the-action" />
 
-### Verify the action
+### Check the action
 
-Routes prepares the action, so verify it before the sender signs. `Routes.verify` from `viem/tempo` checks `action` against the transfer your application asked for. Pass values your application already holds, not other fields of the same response. It throws unless the action is verified.
+Routes prepares the action, so check it before the sender signs. Pass values your application already holds, not other fields of the same response.
 
-**Orders.** An `evm:typedData` action is an order the sender authorizes by signing typed data. Pass the request you made, the lowest destination amount you accept, and the escrow and filler for the source network.
+**Orders.** An `evm:typedData` action is an order the sender authorizes by signing typed data. `Routes.verify` from `viem/tempo` verifies it against the transfer you asked for. Pass the request you made, the lowest destination amount you accept, and the escrow and filler for the source network from your own configuration.
 
 ```ts
 import { Routes } from 'viem/tempo'
@@ -65,8 +66,8 @@ const order = Routes.verify(transfer.action, {
   amount: 100_000_000n,
   chainId: 8453,
   destinationChainId: 4217,
-  destinationToken: '0x20c0000000000000000000006a37da5c996874be',
-  escrow: '0x87BceAd6f0233C46f0dB64eE48dF8291d1C7a589',
+  destinationToken: '0x20c0000000000000000000006a37DA5C996874BE',
+  escrow: '0x1234567890123456789012345678901234567890',
   filler: '0xF111111111111111111111111111111111111111',
   minimumReceived: 99_500_000n,
   recipient: '0xcafebabecafebabecafebabecafebabecafebabe',
@@ -77,12 +78,12 @@ const order = Routes.verify(transfer.action, {
 
 `Routes.verify` rebuilds the typed data from the order and requires an exact match. A verified order pulls `amount` of the source token from the sender into the escrow, pays the recipient at least `minimumReceived` of the destination token on Tempo, and expires.
 
-**Calls.** An `evm:calls` action is a list of calls the sender submits. Pass [call scopes](https://viem.sh/tempo/utilities/Scopes) for the contracts you expect this route to call.
+**Calls.** An `evm:calls` action is a list of calls the sender submits. `Routes.assertCalls` allows only calls that match [call scopes](https://viem.sh/tempo/utilities/Scopes) for the contracts you expect this route to call.
 
 ```ts
 import { Routes, Scopes } from 'viem/tempo'
 
-Routes.verify(transfer.action, {
+Routes.assertCalls(transfer.action, {
   scopes: [
     Scopes.tip20(sourceToken).approve({ recipients: [bridge] }),
     Scopes.target(bridge).selector('depositWithId(address,uint256,uint256)'),
@@ -91,14 +92,16 @@ Routes.verify(transfer.action, {
 })
 ```
 
-Verified calls:
+Allowed calls:
 
 - **Contracts.** Each call targets a contract and function in your scopes.
 - **Approvals.** Each approval names a spender in your scopes.
 - **Value.** The calls send no native value, unless you set `maxValue`.
-- **Account control.** No call targets the sender's own address, the AccountKeychain precompile, or the ConfigurableAccount precompile.
+- **Account control.** No call targets the sender's own address. On Tempo, no call targets the AccountKeychain or ConfigurableAccount precompile.
 
-If verification fails, don't sign. Reconcile the transfer before creating another.
+`Routes.assertCalls` is an allowlist. It doesn't check amounts or other call arguments, so also compare the amounts you can decode with your request.
+
+If a check fails, don't sign. Reconcile the transfer before creating another.
 
 <span id="sign-and-submit-the-source-calls" />
 

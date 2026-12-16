@@ -406,6 +406,10 @@ const accountAuthorityPrecompiles = [
 /**
  * Refuses a Tempo batch that sends native value or could change who controls the sender: a call
  * to the sender itself runs any code delegated to it, and the precompiles add keys and owners.
+ *
+ * FIXME: Replace with `Routes.assertCalls` from `viem/tempo` once a viem release includes it, and
+ * pass call scopes for the contracts each route is expected to call instead of deriving them
+ * from the batch.
  */
 export function assertTempoRouteCalls(calls: readonly TempoCall[], sender: string) {
   const self = sender.toLowerCase()
