@@ -54,57 +54,49 @@ Save the returned transfer `id` (`rtr_…`) and keep its `action`, the unsigned 
 
 ### Verify the action
 
-Routes prepares the calls, so verify them before the sender signs. `Routes.verify` from `viem/tempo` checks `action` against the request your application made, not against other fields in the same response.
+Routes prepares the action, so verify it before the sender signs. `Routes.verify` from `viem/tempo` checks `action` against the transfer your application asked for. Pass values your application already holds, not other fields of the same response. It throws unless the action is verified.
+
+**Orders.** An `evm:typedData` action is an order the sender authorizes by signing typed data. Pass the request you made, the lowest destination amount you accept, and the escrow and filler for the source network.
 
 ```ts
 import { Routes } from 'viem/tempo'
 
-const route = Routes.verify(transfer.action, {
+const order = Routes.verify(transfer.action, {
   amount: 100_000_000n,
-  destinationChain: 'eip155:1',
-  destinationToken: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
-  maxNativeFee: 0n,
+  chainId: 8453,
+  destinationChainId: 4217,
+  destinationToken: '0x20c0000000000000000000006a37da5c996874be',
+  escrow: '0x87BceAd6f0233C46f0dB64eE48dF8291d1C7a589',
+  filler: '0xF111111111111111111111111111111111111111',
   minimumReceived: 99_500_000n,
   recipient: '0xcafebabecafebabecafebabecafebabecafebabe',
   sender: account.address,
-  sourceChain: 'eip155:4217',
-  sourceToken: '0x20c0000000000000000000000000000000000000',
+  sourceToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
 })
 ```
 
-Pass the values you sent in the quote and create requests, and the lowest destination amount you accept. `Routes.verify` rebuilds the calls each supported route would make for that request, from contract addresses that ship with viem, and throws `Routes.VerifyError` unless `action` matches one of them exactly.
+`Routes.verify` rebuilds the typed data from the order and requires an exact match. A verified order pulls `amount` of the source token from the sender into the escrow, pays the recipient at least `minimumReceived` of the destination token on Tempo, and expires.
 
-A matching action means:
-
-- **Contracts.** Every call targets the source token or the contract for the matched route.
-- **Approvals.** Each approval names that contract as spender, for the source amount.
-- **Terms.** The route call carries your sender, source token, amount, destination chain, recipient, and a minimum received no lower than `minimumReceived`.
-- **Value.** No call sends native value above `maxNativeFee`. On Tempo, every call's `value` is `0`.
-- **Nothing else.** The action has no other calls.
-
-The result names the matched route and where its terms come from:
+**Calls.** An `evm:calls` action is a list of calls the sender submits. Pass [call scopes](https://viem.sh/tempo/utilities/Scopes) for the contracts you expect this route to call.
 
 ```ts
-route.provider
-// 'receiptEscrow'
-route.terms
-// 'calldata'
-```
+import { Routes, Scopes } from 'viem/tempo'
 
-| `terms` | Meaning |
-| --- | --- |
-| `calldata` | The recipient and minimum received are arguments of the calls the sender signs. |
-| `order` | The calls reference a provider order by ID. `Routes.verify` recomputes the ID from the order's terms. |
-| `provider` | The calls reference a provider order by ID that only the provider can resolve. |
-
-To accept only some of these, pass `terms`:
-
-```ts
 Routes.verify(transfer.action, {
-  // ...
-  terms: ['calldata', 'order'],
+  scopes: [
+    Scopes.tip20(sourceToken).approve({ recipients: [bridge] }),
+    Scopes.target(bridge).selector('depositWithId(address,uint256,uint256)'),
+  ],
+  sender: account.address,
 })
 ```
+
+Verified calls:
+
+- **Contracts.** Each call targets a contract and function in your scopes.
+- **Approvals.** Each approval names a spender in your scopes.
+- **Value.** The calls send no native value, unless you set `maxValue`.
+- **Account control.** No call targets the sender's own address, the AccountKeychain precompile, or the ConfigurableAccount precompile.
 
 If verification fails, don't sign. Reconcile the transfer before creating another.
 
