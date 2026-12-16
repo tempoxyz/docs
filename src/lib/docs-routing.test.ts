@@ -347,7 +347,7 @@ describe('docs routing redirects', () => {
     '/developers',
     '/developers/:path*',
     '/:path*',
-  ])('does not redirect developers.tempo.xyz%s to avoid proxy loops', (source) => {
+  ])('leaves developers.tempo.xyz%s to worker/developers.ts, not the legacy-host catch-all', (source) => {
     expect(findHostRedirect(source, 'developers.tempo.xyz')).toBeUndefined()
   })
 

@@ -3,6 +3,7 @@ import { trackDocsRequest } from '../src/lib/docs-request-analytics'
 import type { FeedbackRateLimiter } from '../src/pages/_api/api/feedback'
 import { handleApi } from './api'
 import { serveAsset } from './assets'
+import { developersHost, redirectDevelopers } from './developers'
 import { edgeRedirect, edgeRewrite } from './routes'
 
 type Env = {
@@ -43,6 +44,8 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Not Found', { status: 404 })
     }
+    // Proxied services and API routes stay on the old host. Its pages and files move to tempo.com.
+    if (url.hostname === developersHost) return redirectDevelopers(rewritten, env.ASSETS)
 
     const response = await serveAsset(rewritten, env.ASSETS)
     if (build.posthog.key && (response.ok || response.status === 304)) {

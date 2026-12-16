@@ -115,11 +115,12 @@ workflow run for the build and deploy result. Production jobs run only on
 | --- | --- | --- |
 | `tempo.com/developers/*` | Tempo web | Canonical public mount and proxy to this deployment. |
 | `docs.tempo.xyz` and `next.docs.tempo.xyz` | `edge-routing.json` | Permanent redirects to the canonical public URL. |
+| `developers.tempo.xyz` | `worker/developers.ts` | Permanent redirects of pages and files to tempo.com. |
 | Native `/docs/*` paths | `vocs.config.ts` | Page-level redirects after a request reaches Vocs. |
 | Proxied `/developers/docs/*` paths | `edge-routing.json` | Compatibility redirects that must run before Vocs. |
 | RSC artifacts | `edge-routing.json`, Vite, and the docs layout | Normalize the proxy mount until the docs runtime can own `/developers` natively. |
 
-`developers.tempo.xyz` is a proxy origin. Do not add it to the legacy-host redirect matcher: that creates a redirect loop through Tempo web.
+`developers.tempo.xyz` no longer serves pages. After the edge redirects, `worker/developers.ts` sends each page and file there to its `tempo.com/developers` URL, which tempo.com redirects to its page under `/docs`. A path with no page goes to `tempo.com/docs`. Proxied services and API routes still answer on the host. Keep it out of the legacy-host matcher, whose catch-all sends a path with no page to a 404.
 
 ### Redirect invariants
 
