@@ -11,16 +11,23 @@ import {
 } from 'wagmi/actions'
 import { assertUnexpired, SourceRevertedError } from './routes-execution'
 
-// Browser EVM wallets through wagmi. The Routes test page sets `mipd: true`, so wagmi creates a
-// connector for every wallet that announces itself through EIP-6963.
+// EVM wallets through wagmi. The Routes test page sets `mipd: true`, so wagmi creates a
+// connector for every wallet that announces itself through EIP-6963, and `walletConnectors: true`,
+// which adds the MetaMask, Coinbase Wallet and WalletConnect connectors.
 
 // The docs' own Tempo SDK announces its providers too. They only sign on Tempo.
 const docsConnectors = new Set(['tempoId', 'com.injectedwallet', 'webAuthn'])
+const sdkConnectorTypes = new Set(['metaMask', 'coinbaseWallet', 'walletConnect'])
 
-/** The browser wallets wagmi found, for the reader to choose from. */
+/** Whether the connector belongs to the docs' own Tempo SDK rather than the reader's wallet. */
+export const isDocsConnector = (connector: Connector) => docsConnectors.has(connector.id)
+
+/** The EVM wallets the reader can connect: browser extensions and the SDK connectors. */
 export function useEvmWallets(): readonly Connector[] {
   return useConnectors().filter(
-    (connector) => connector.type === 'injected' && !docsConnectors.has(connector.id),
+    (connector) =>
+      (connector.type === 'injected' && !isDocsConnector(connector)) ||
+      sdkConnectorTypes.has(connector.type),
   )
 }
 
@@ -44,21 +51,23 @@ const nonceRecheckMs = 2_000
 type EvmCall = { to: string; data: string; value: string }
 
 /**
- * Ask a browser wallet which account to share; the address is the same on every network.
- * `wallet_requestPermissions` opens the wallet's account picker even when this site is already
- * connected, so an explicit Connect always asks. Wallets without it fall back to wagmi's connect,
- * which prompts only the first time.
+ * Ask a wallet which account to share; the address is the same on every network. For a browser
+ * extension, `wallet_requestPermissions` opens its account picker even when this site is already
+ * connected, so an explicit Connect always asks. Extensions without it, and the SDK connectors,
+ * use wagmi's connect, which prompts only the first time.
  */
 export async function connectEvmAccount(config: Config, connector: Connector) {
-  const provider = (await connector.getProvider()) as
-    | { request(args: { method: string; params?: unknown[] }): Promise<unknown> }
-    | undefined
-  await provider
-    ?.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] })
-    .catch((e) => {
-      const error = walletError(e)
-      if (error.code === 4001) throw error
-    })
+  if (connector.type === 'injected') {
+    const provider = (await connector.getProvider()) as
+      | { request(args: { method: string; params?: unknown[] }): Promise<unknown> }
+      | undefined
+    await provider
+      ?.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] })
+      .catch((e) => {
+        const error = walletError(e)
+        if (error.code === 4001) throw error
+      })
+  }
   const connected = getConnections(config).some((c) => c.connector.uid === connector.uid)
   const accounts = connected
     ? await connector.getAccounts()

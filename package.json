@@ -30,9 +30,11 @@
     "check:styles": "node scripts/check-styles.mjs && oxlint src"
   },
   "dependencies": {
+    "@coinbase/wallet-sdk": "^4.4.0",
     "@iconify-json/lucide": "^1.2.114",
     "@iconify-json/simple-icons": "^1.2.87",
     "@iconify-json/token-branded": "^1.2.46",
+    "@metamask/connect-evm": "^2.1.1",
     "@monaco-editor/react": "^4.7.0",
     "@takumi-rs/image-response": "0.62.8",
     "@takumi-rs/wasm": "0.62.8",
@@ -41,6 +43,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "@wagmi/core": "3.6.5",
+    "@walletconnect/ethereum-provider": "^2.26.2",
     "abitype": "^1.2.4",
     "accounts": "1.32.20261209220841",
     "hono": "^4.13.16",
