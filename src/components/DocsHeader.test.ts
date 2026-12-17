@@ -45,7 +45,7 @@ describe('getActiveDocsSection', () => {
     expect(docsSections.map(({ label }) => label)).toEqual([
       'Get Started',
       'Accounts',
-      'Earn',
+      'Earn Platform',
       'Routes',
       'Zones',
       'Machine Payments',

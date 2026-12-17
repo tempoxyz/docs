@@ -6,6 +6,7 @@ const earnVaultExample = '0x20147491b5701dea880263241c335caca9be326d'
 const earnReadPaths = new Set([
   '/v1/earn/vaults/{vaultId}',
   '/v1/earn/vaults/{vaultId}/share-prices',
+  '/v1/earn/vaults/{vaultId}/fee-accruals',
   '/v1/earn/vaults/{vaultId}/positions/{address}',
   '/v1/earn/vaults/{vaultId}/earnings/{address}',
   '/v1/earn/addresses/{address}/positions',

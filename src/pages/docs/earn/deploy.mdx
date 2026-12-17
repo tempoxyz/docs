@@ -1,0 +1,86 @@
+---
+title: "Deploy a vault"
+seoTitle: "Deploy an Earn Platform vault | Tempo Docs"
+description: "The deployment sequence for an Earn Platform vault over an ERC-4626 venue: engine, vault stack, binding, fees, access policy, and listing."
+---
+
+import { Cards, Card } from 'vocs'
+
+<span id="deploy-a-vault" />
+
+# Deploy a vault
+
+Deploy an Earn Platform vault over an ERC-4626 venue, with Tempo.
+
+Tempo deploys each new vault together with its partner. This page explains the sequence and the parameters that you agree with Tempo. [Contact Tempo](https://tempo.com/contact) before you deploy. Tempo gives you the reviewed factory release for your network.
+
+:::warning
+The Viem deployment actions on this page are experimental. Their parameters can change between Viem releases.
+:::
+
+<span id="deployment-parameters" />
+
+## Agree the parameters
+
+Agree these values with Tempo before you deploy:
+
+| Parameter | What it sets |
+| --- | --- |
+| `venue` | The ERC-4626 vault that earns returns. Its asset is the stablecoin that the Earn Platform vault accepts. |
+| `deploymentId` | A stable 32-byte ID. The same ID gives the same addresses, so a failed deployment can resume. |
+| `owner` | The vault operator. Defaults to the deploying account. |
+| `fees` | Up to four fixed fees and one excess-return fee. Omit for a fee-free vault. See [Fees and revenue share](/docs/earn/fees). |
+| `distributor` | An optional distributor and the delay before a change to its protected fee takes effect. |
+| `controls` | The emergency guardian, async janitor, maximum managed assets, and engine migration mode. |
+| `transferPolicyId` | An existing TIP-403 allowlist policy for the share token. Zero makes the vault open. |
+
+The [partner overview](/docs/earn/providers#vault-controls) explains each control.
+
+<span id="deployment-sequence" />
+
+## Deployment sequence
+
+A deployment has four parts. Each part is a separate transaction:
+
+1. **Deploy the engine.** The ERC-4626 engine factory deploys an engine over the venue at a predictable address. Viem: `createErc4626Engine`.
+2. **Deploy the stack.** The Earn factory deploys the `EarnShare`, `EarnVault`, and `EarnFees` contracts with the fees and controls. Viem: `createStack`.
+3. **Bind the engine.** The operator binds the engine to the vault. The vault can't accept deposits before this step. Viem: `bindEngine`.
+4. **Set the access policy.** For an allowlisted vault, attach an exit-safe TIP-403 policy to the share token. Viem: `configureExitSafePolicy`, then `validateExitSafePolicy` to check the result.
+
+Viem's `deployErc4626StackSync` runs the first three parts in order. It returns the engine, vault, share token, and fees addresses. If a step fails, pass the saved state as `resume` to continue from that step.
+
+<span id="exit-safe-policy" />
+
+### Exit-safe access policy
+
+An exit-safe policy controls who can receive shares, but never stops a holder from leaving:
+
+- **Senders.** Any holder can send or redeem shares.
+- **Recipients.** Only accounts on the allowlist can receive shares or have new shares issued to them.
+
+`configureExitSafePolicy` sends three or four transactions in sequence. They aren't atomic, so run `validateExitSafePolicy` after it completes.
+
+<span id="test-the-vault" />
+
+## Test the vault
+
+Deploy and test on Moderato, Tempo's testnet, before mainnet. Check each item:
+
+- **Vault read.** `GET /v1/earn/vaults/{vaultId}?chainId=testnet` returns the expected asset, share token, engine, and `capabilities`.
+- **Deposit and redeem.** A test account can [deposit](/docs/earn/integrate) and [withdraw](/docs/earn/withdraw).
+- **Fees.** `client.earn.getFeeState` returns the agreed fee configuration.
+- **Access.** An account outside the allowlist can't receive shares, and a holder can still redeem.
+
+<span id="list-the-vault" />
+
+## List the vault
+
+After the mainnet deployment, Tempo reviews the vault and adds it to the verified registry. The API then returns `verified: true` for the vault. For Zone routing, Tempo also registers a router for each Zone. See [Private positions](/docs/earn/private).
+
+## Related
+
+<Cards>
+  <Card title="Partner overview" description="Covers partner roles, the vault stack, controls, and access policies." to="/docs/earn/providers" icon="lucide:building-2" />
+  <Card title="Fees and revenue share" description="Covers fee types, distributors, and fee accruals." to="/docs/earn/fees" icon="lucide:percent" />
+  <Card title="TIP-403 policies" description="Covers transfer policies for TIP-20 tokens." to="/docs/protocol/tip403/overview" icon="lucide:shield" />
+</Cards>

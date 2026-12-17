@@ -40,7 +40,7 @@ export const docsSections: DocsSection[] = [
     href: '/docs/accounts',
     matches: ['/docs/accounts'],
   },
-  { id: 'earn', label: 'Earn', href: '/docs/earn', matches: ['/docs/earn'] },
+  { id: 'earn', label: 'Earn Platform', href: '/docs/earn', matches: ['/docs/earn'] },
   { id: 'routes', label: 'Routes', href: '/docs/routes', matches: ['/docs/routes'] },
   {
     id: 'zones',

@@ -1,0 +1,138 @@
+---
+title: "Set up the Earn Platform"
+seoTitle: "Set up the Tempo Earn Platform | Tempo Docs"
+description: Get Earn Platform access, configure a Viem client and signer, and authenticate Earn Platform API reads before your first deposit.
+---
+
+import { Cards, Card } from 'vocs'
+
+<span id="earn-platform-setup" />
+
+# Set up the Earn Platform
+
+Configure a signer for deposits and withdrawals, and the Earn Platform API for reads.
+
+:::warning
+The Earn Platform is in beta. [Contact Tempo](https://tempo.com/contact) to discuss access and the vaults that fit your product.
+:::
+
+The Earn Platform has two interfaces. Each one has a different job:
+
+- **Vault contracts.** Deposits and withdrawals are onchain transactions. The account that holds the stablecoins signs them. Viem's Earn actions build and submit these transactions.
+- **Earn Platform API.** The API reads vaults, positions, earnings, share prices, and fee accruals. It doesn't sign or submit transactions.
+
+<span id="before-you-start" />
+
+## Prepare your integration
+
+Before you start, have:
+
+- **A program agreed with Tempo.** Tempo agrees the vaults, fee terms, and revenue share for your program. For an allowlisted vault, Tempo or the vault operator approves each holder.
+- **A Tempo account and signer.** The account holds the stablecoins and receives the vault shares. Use a customer account, or a company account that your ledger allocates. See [keys and signers](/docs/accounts/keys).
+- **A fee token.** Each deposit and withdrawal pays a network fee in a stablecoin. A [fee payer](/docs/api/fee-payer) can sponsor this fee for your customers.
+
+<span id="configure-the-client" />
+
+## Configure the Earn Platform
+
+:::::steps
+
+### Install Viem
+
+Install Viem 2.57.4 or later. The Earn actions are in `viem/tempo`.
+
+```bash [Terminal]
+pnpm add viem
+```
+
+### Create a client
+
+Create a client with the account that signs deposits and withdrawals. The example uses Moderato, Tempo's testnet, and a generated test key. Set `feeToken` to the stablecoin that pays network fees.
+
+```ts [client.ts]
+import { generatePrivateKey } from 'viem/accounts'
+import { tempoModerato } from 'viem/chains'
+import { Account, createClient } from 'viem/tempo'
+
+const feeToken = '0x20c0000000000000000000000000000000000000' // pathUSD on Moderato
+
+export const account = Account.fromSecp256k1(generatePrivateKey())
+export const client = createClient({ account, chain: tempoModerato, feeToken })
+```
+
+For production, replace the generated key with your application's [signer](/docs/accounts/keys) and use `tempo` from `viem/chains` for mainnet.
+
+### Fund a test account
+
+Request testnet funds from the faucet. Wait for the faucet transactions to confirm before you deposit.
+
+```ts [fund.ts]
+import { client } from './client'
+
+await client.faucet.fundSync({ account: client.account, timeout: 60_000 })
+```
+
+The [faucet](/docs/quickstart/faucet) is available on testnet only.
+
+<span id="earn-api-key-scopes" />
+
+### Create an API key
+
+Vault, position, earnings, and share-price reads work without a key at the public quota. Create a key in [Tempo Console](https://tempo.com/console?to=/:org/api-keys) for dedicated quotas and for the endpoints that require one. Keep the key on your backend.
+
+| Scope | Allows |
+| --- | --- |
+| `data:read` | Vault, position, earnings, share-price, fee-accrual, and private transaction reads. Fee-accrual and private transaction reads require a key. |
+| `rewards:read` | Listing the accounts registered for a vault's depositor boost. Tempo turns on this scope for your organization. |
+| `rewards:write` | Registering accounts for a vault's depositor boost. Tempo turns on this scope for your organization. |
+
+Use a sandbox key (`tempo_sandbox:sk:…`) for testnet. A sandbox key rejects mainnet requests.
+
+### Send an API request
+
+Send the key in the `tempo-api-key` header. Set `chainId` to `mainnet`, `testnet`, or a numeric chain ID. When you omit `chainId`, the API reads mainnet.
+
+::::code-group
+
+```ts [TypeScript (fetch)]
+const api = 'https://api.tempo.xyz/v1'
+const headers = { 'tempo-api-key': process.env.TEMPO_API_KEY! }
+
+const vault = '0x20147491b5701dea880263241c335caca9be326d'
+const response = await fetch(
+  `${api}/earn/vaults/${vault}?chainId=testnet&include=access,capabilities`,
+  { headers },
+)
+const state = await response.json()
+```
+
+```bash [cURL]
+curl --fail-with-body \
+  'https://api.tempo.xyz/v1/earn/vaults/0x20147491b5701dea880263241c335caca9be326d?chainId=testnet&include=access,capabilities' \
+  --header "tempo-api-key: $TEMPO_API_KEY"
+```
+
+::::
+
+The response describes the test vault: its accepted asset, share token, engine, access status, and supported operations.
+
+:::::
+
+<span id="networks" />
+
+## Earn Platform networks
+
+Keep the signer, the vault, and the API `chainId` on the same network. The same vault address on another network is a different contract.
+
+| Network | Viem chain | Chain ID | API `chainId` |
+| --- | --- | --- | --- |
+| Tempo Mainnet | `tempo` | `4217` | `mainnet` |
+| Moderato (testnet) | `tempoModerato` | `42431` | `testnet` |
+
+## Related
+
+<Cards>
+  <Card title="Choose a vault" description="Use for selecting a vault by asset, strategy, access rules, and withdrawal behavior." to="/docs/earn/vaults" icon="lucide:search" />
+  <Card title="Deposit" description="Use for depositing stablecoins and confirming the share balance." to="/docs/earn/integrate" icon="lucide:arrow-down-left" />
+  <Card title="API authentication" description="Covers API keys, sandbox keys, scopes, and quotas." to="/docs/api/authentication" icon="lucide:key-round" />
+</Cards>

@@ -1,0 +1,51 @@
+---
+title: "Try a deposit"
+seoTitle: "Try the Tempo Earn Platform in your browser | Tempo Docs"
+description: Create a testnet passkey account, deposit into a verified test vault, read the position, and withdraw it again from your browser.
+interactive: true
+---
+
+import { EarnDepositDemo, EarnWithdrawDemo } from '../../../components/guides/EarnDepositDemo'
+
+<span id="try-the-earn-platform" />
+
+# Try a deposit
+
+Run a full Tempo Earn Platform deposit and withdrawal on testnet from your browser.
+
+The demo makes the same calls as the platform guides. It deposits into a verified pathUSD test vault on Moderato, Tempo's testnet. Verified means the vault is in Tempo's curated Earn Platform registry.
+
+<span id="try-a-deposit" />
+
+## Deposit into a test vault
+
+<EarnDepositDemo />
+
+## Before you run it
+
+- **Testnet only.** The demo uses Moderato and faucet funds. It doesn't move real funds.
+- **Passkey account.** The demo creates a passkey test account in this browser. The account and its funds stay on testnet.
+- **Default amount.** The deposit starts at 1 pathUSD. You can change the amount before you approve.
+- **Vault checks.** The demo reads the vault before each action. It turns off deposits or withdrawals when the vault doesn't support them.
+- **Confirmations.** Each transaction asks for your confirmation.
+
+<span id="try-a-withdrawal" />
+
+## Withdraw the test position
+
+The withdrawal demo restores the passkey account from the deposit demo. It selects the full position in the same vault and returns the stablecoins to that account.
+
+<EarnWithdrawDemo />
+
+## What each step calls
+
+| Step | Call | Guide |
+| --- | --- | --- |
+| Check the vault | `GET /v1/earn/vaults/{vaultId}` with `include=access,capabilities` | [Choose a vault](/docs/earn/vaults#inspect-a-vault) |
+| Approve and deposit | `client.earn.depositSync` in Viem | [Deposit](/docs/earn/integrate#make-a-deposit) |
+| Read the position | `client.earn.getPosition` in Viem, or `GET /v1/earn/vaults/{vaultId}/positions/{address}` | [Balances and earnings](/docs/earn/balances#read-a-position) |
+| Redeem shares | `client.earn.redeemSync` in Viem | [Withdraw](/docs/earn/withdraw#submit-the-withdrawal) |
+
+## Build the same flow
+
+Start with [Set up the Earn Platform](/docs/earn/setup) to configure a client and a signer. Then follow [Deposit](/docs/earn/integrate) and [Withdraw](/docs/earn/withdraw). To run every step from one file, use the [Viem example](/docs/earn/example).

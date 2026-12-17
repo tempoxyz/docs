@@ -12,10 +12,10 @@ describe('final Markdown transform', () => {
       pages,
     })
     expect(Object.keys(result.pages)).toEqual(Object.keys(pages))
-    expect(result.index).toContain('## Earn')
-    expect(result.index).toContain('Earn is in beta')
+    expect(result.index).toContain('## Earn Platform')
+    expect(result.index).toContain('Earn Platform is in beta')
     expect(result.pages['/docs/earn']).toContain('> Source: [')
-    expect(result.pages['/docs/earn']).toContain('> Section: [Earn]')
+    expect(result.pages['/docs/earn']).toContain('> Section: [Earn Platform]')
     expect(result.pages['/docs/earn']).toContain(pages['/docs/earn'])
   })
   it('canonicalizes production links before framework hashing', async () => {
