@@ -573,6 +573,10 @@ export const partnerLogoReProtocol = style({
   backgroundImage: 'url("/assets/partners/directory/re-protocol.svg")',
 })
 
+export const partnerLogoSuperstate = style({
+  backgroundImage: 'url("/assets/partners/directory/superstate.svg")',
+})
+
 export const partnerLogoDwellir = style({
   width: '84px',
   backgroundImage: 'url("/assets/partners/directory/dwellir.svg")',
