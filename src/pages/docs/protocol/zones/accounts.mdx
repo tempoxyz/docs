@@ -41,6 +41,10 @@ The `allowance(owner, spender)` function is similarly restricted:
 
 A non-zero allowance reveals a relationship between `owner` and `spender`. Restricting reads to those two parties preserves TIP-20 approval flows. It doesn't expose the allowance to other accounts.
 
+## Configurable Accounts
+
+A Zone reads configuration commitments for eligible accounts from Tempo at its current anchor. It doesn't register or update them. `updateConfig` and `upgradeAccount` revert with `UnsupportedOnZone()`; submit those transactions on Tempo. A configuration change or retirement takes effect on the Zone after it imports the relevant Tempo block. Access-key grants and revocations are local to each chain. See [TIP-1154](https://tips.sh/1154).
+
 ## Other Account Reads
 
 Public views like `totalSupply()`, `name()`, `symbol()`, and `decimals()` remain unrestricted. Some account-specific reads are restricted to their account owner:
@@ -55,7 +59,7 @@ Public views like `totalSupply()`, `name()`, `symbol()`, and `decimals()` remain
 
 ## Execution Rules
 
-Zones reject public TIP-20 transfer calls with `Unauthorized()`. Token movement uses the inbox and outbox. Approval and permit calls remain available.
+Zones reject public TIP-20 transfer calls with `Unauthorized()`. Token movement uses the inbox and outbox. Approval calls remain available. Permit keeps the [TIP-20 eligibility rules](/docs/protocol/tip20/spec#permit), including retirement checks against the Zone's Tempo anchor.
 
 Zones also charge [fixed gas costs](/docs/protocol/zones/execution#fixed-gas-costs) for selected TIP-20 operations. These prevent gas-based side channels.
 
