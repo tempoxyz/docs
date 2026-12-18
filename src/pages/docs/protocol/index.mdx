@@ -95,7 +95,18 @@ TIPs are grouped by the network upgrade that includes them, newest first.
 
 This index reconciles the [canonical TIP sources](https://github.com/tempoxyz/tempo/tree/main/tips) with the [network upgrade records](/docs/guide/node/network-upgrades). Proposal status fields can lag activation, so the upgrade records determine the network status shown here. A meta TIP bundles small fixes that ship in one upgrade, such as [TIP-1036](/docs/protocol/tips/tip-1036) for T2.
 
-{/* Reviewed 2026-11-03 against tempoxyz/tempo e4acf9caee and docs upgrade records. Update this grouping and network status when an upgrade ships. Exclude withdrawn/cancelled proposals even when protocolVersion names an upgrade. */}
+{/* Reviewed 2026-12-18 against tempoxyz/tempo 1a8a449 and docs upgrade records. Update this grouping and network status when an upgrade ships. Exclude withdrawn/cancelled proposals even when protocolVersion names an upgrade. */}
+
+### T14
+
+**Active on mainnet and testnet.** [T14 activation and integration notes](/docs/protocol/upgrades/t14).
+
+- [TIP-1107: Configurable Accounts](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1107.md)
+- [TIP-1111: Configurable Account Access Keys](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1111.md)
+- [TIP-1113: Account Migration and Original-Key Retirement](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1113.md)
+- [TIP-1137: Remove Admin Access Keys](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1137.md)
+- [TIP-1152: T14 Hardfork Meta TIP](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1152.md)
+- [TIP-1154: Configurable Accounts on Zones](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1154.md)
 
 ### T13
 
@@ -105,6 +116,7 @@ This index reconciles the [canonical TIP sources](https://github.com/tempoxyz/te
 - [TIP-1098: Nitro-Backed Zone Batch Verification](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1098.md)
 - [TIP-1115: Ordered Fallback Fee Tokens](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1115.md)
 - [TIP-1119: Explicit block system calls](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1119.md)
+- [TIP-1146: T13 Meta TIP](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1146.md)
 
 ### T12
 
@@ -220,10 +232,18 @@ The T7 upgrade record references TIP-1066, but the canonical TIP sources have no
 
 ### Proposals outside activated upgrades
 
-These proposals aren't part of any activated upgrade. A target upgrade in a draft isn't a confirmed activation. `Draft` means the proposal isn't in formal review yet, and `Backlog` means it's deferred. `Withdrawn` and `Cancelled` proposals won't ship. The [TIP process](/docs/protocol/tips/tip-0000) defines each status.
+These proposals aren't part of any activated upgrade. A target upgrade in a draft isn't a confirmed activation. `Scheduled` means the proposal is assigned to an upgrade that hasn't activated yet. `Draft` means the proposal isn't in formal review yet, and `Backlog` means it's deferred. `Withdrawn` and `Cancelled` proposals won't ship. The [TIP process](/docs/protocol/tips/tip-0000) defines each status.
 
 | Proposal | Status | Target upgrade |
 | --- | --- | --- |
+| [TIP-1094: Zone Virtual Deposit Addresses](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1094.md) | Scheduled | [T15](/docs/protocol/upgrades/t15) |
+| [TIP-1150: Zone Outflow Limits](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1150.md) | Scheduled | [T15](/docs/protocol/upgrades/t15) |
+| [TIP-1158: T15 Hardfork Meta TIP](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1158.md) | Scheduled | [T15](/docs/protocol/upgrades/t15) |
+| [TIP-1160: Zone TIP-20 Transfers, L1 Pause Mirroring and Predeploy Removal](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1160.md) | Scheduled | [T15](/docs/protocol/upgrades/t15) |
+| [TIP-1166: Configurable Account Voucher Signers for the Channel Reserve](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1166.md) | Scheduled | [T15](/docs/protocol/upgrades/t15) |
+| [TIP-1171: Unbounded Deposit Queues for Zones](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1171.md) | Scheduled | [T15](/docs/protocol/upgrades/t15) |
+| [TIP-1180: Zone Identity](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1180.md) | Scheduled | [T15](/docs/protocol/upgrades/t15) |
+| [TIP-1190: SLH-DSA-SHAKE-128s Key Type](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1190.md) | Scheduled | [T15](/docs/protocol/upgrades/t15) |
 | [TIP-1001: Place-only mode for next quote token](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1001.md) | Draft | Not assigned |
 | [TIP-1002: Prevent crossed orders and allow same-tick flip orders](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1002.md) | Draft | Not assigned |
 | [TIP-1003: Client order IDs](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1003.md) | Draft | Not assigned |
@@ -236,6 +256,7 @@ These proposals aren't part of any activated upgrade. A target upgrade in a draf
 | [TIP-1099: RLP-Encoded Account Keychain Mutations](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1099.md) | Cancelled | None (withdrawn or cancelled) |
 | [TIP-1122: Backward compatible SWAPN, DUPN, EXCHANGE](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1122.md) | Draft | Not assigned |
 | [TIP-1124: Increase Calldata Floor Cost](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1124.md) | Draft | Not assigned |
+| [TIP-1209: Disallow self-grants](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1209.md) | Draft | T16 (proposed) |
 
 [TIP-0000: TIP Process](https://github.com/tempoxyz/tempo/blob/main/tips/tip-0000.md) defines the proposal lifecycle and isn't part of a network upgrade. Browse [all proposals](https://tips.sh/) for ongoing work.
 
