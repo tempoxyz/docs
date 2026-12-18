@@ -110,7 +110,7 @@ pub struct SelectorRule {
 
 ### Signature Types
 
-Four signature schemes are supported. The signature type is determined by length and type identifier:
+Five signature formats are supported. The signature type is determined by length and type identifier:
 
 #### secp256k1 (65 bytes)
 ```rust
@@ -157,11 +157,25 @@ pub struct WebAuthnSignature {
 pub struct KeychainSignature {
     typeId: u8,                     // 0x04 (Keychain V2)
     user_address: Address,          // 20 bytes - root account address
-    signature: PrimitiveSignature   // Inner signature (Secp256k1, P256, or WebAuthn)
+    signature: AccountSignature
 }
 ```
 **Format**: Type identifier `0x04` + user_address (20 bytes) + inner signature. The inner signature signs `keccak256(0x04 || transaction_signature_hash || user_address)`, binding it to the root account. The legacy `0x03` format is rejected from T1C onward. Use the SDK encoder rather than wrapping an ordinary transaction signature.
-**Purpose**: Allows an access key to sign on behalf of a root account. The handler validates that `user_address` has authorized the access key in the AccountKeychain precompile.
+**Purpose**: Allows an access key to sign on behalf of `user_address`. The inner signature is either primitive or a configurable-account signature over the Keychain V2 digest. A configurable delegate uses its account address as the key ID. The handler validates the grant in Account Keychain. Nested Keychain envelopes are invalid.
+
+#### Configurable account
+
+```text
+signature = 0x05 || rlp([account, config, approvals])
+config    = [salt, version, threshold, owners]
+owner     = [address, weight]
+```
+
+`salt` is 32 bytes; `version` is a uint64; `threshold` and each `weight` are uint8. A configuration MUST contain 1–48 unique nonzero owners in ascending address order, each with positive weight. Total weight MUST be at most 255. The threshold MUST be nonzero and reachable by the eight heaviest owners.
+
+The approvals list MUST contain 1–8 primitive signatures of up to 2,049 bytes each, in ascending order by recovered owner address. Each owner signs `keccak256("tempo:configurable-account:signature" || inner_digest || account || uint64(version))`, concatenating raw bytes with the version in big-endian order. The sum MUST reach the threshold, and removing any one included approval MUST bring it below the threshold. The RLP MUST be canonical and contain no trailing fields.
+
+For a direct transaction, `inner_digest` is the transaction signing hash. For a configurable access key, it is the Keychain V2 digest. For a configurable account granting a key, it is the unsigned grant's signing hash. The configuration MUST match the account's commitment, or be the version-zero configuration that derives the named address when no commitment is stored. On Tempo, the first included use registers an unregistered signing account before calls run, and registration persists if the calls revert. See [TIP-1107](https://tips.sh/1107) and [TIP-1111](https://tips.sh/1111) for derivation, commitment and access-key rules.
 
 ### Address Derivation
 
@@ -198,7 +212,7 @@ pub struct TempoSignedAuthorization {
 
 Each authorization in the list:
 - Delegates an account to a specified implementation contract
-- Is signed by the account's authority using any supported signature type
+- Is signed by the account's authority; configurable-account signatures, including inside a Keychain wrapper, are not accepted
 - Follows EIP-7702 semantics for delegation and execution
 
 #### Validation
@@ -286,12 +300,18 @@ Existing nonce streams and new nonce streams have different costs. New streams c
    - First byte `0x01` + 129 bytes = P256 (total 130 bytes)
    - First byte `0x02` + variable data = WebAuthn (total 129-2049 bytes)
    - First byte `0x04` + 20 bytes + inner signature = Keychain V2 (legacy `0x03` is rejected from T1C)
+   - First byte `0x05` followed by the configurable-account RLP witness (the 65-byte secp256k1 format takes precedence)
    - Otherwise invalid
 2. Apply appropriate verification:
    - secp256k1: Standard `ecrecover`
    - P256: P256 curve verification with provided public key (sha256 pre-hash if flag set)
    - WebAuthn: Parse clientDataJSON, verify challenge and type, then P256 verify
-   - Keychain: Verify inner signature, then validate access key authorization via AccountKeychain precompile
+   - Keychain: Verify the inner signature, then validate the access-key grant in Account Keychain
+   - Configurable account: Check the named account, validate its configuration against state and verify its owner approvals
+
+A primitive signature MUST NOT act as the sender, grant signer, fee payer, or access key if the signing address has a nonzero configuration commitment. This fails with `RootKeyRetired` ([TIP-1113](https://tips.sh/1113)). A configurable sender can be sponsored; a sponsor must use a secp256k1 signature from an address with no configuration commitment.
+
+P256 and WebAuthn ECDSA signatures MUST use low-s form: `0 < s <= floor(n / 2)`, where `n` is the P256 curve order.
 
 Optional `valid_before`, `valid_after`, and key-authorization `expiry` values MUST be nonzero when present. JSON-RPC requests with an explicit zero timestamp MUST be rejected during deserialization. An absent transaction bound is unconstrained on that side; an absent key expiry means non-expiring. The transaction timestamp MUST be strictly less than `valid_before` and greater than or equal to `valid_after` when those bounds are present.
 
@@ -406,7 +426,7 @@ fee_payer_hash = keccak256(0x78 || rlp([  // Note: 0x78 magic byte
 #### Validation Rules
 
 **Signature Requirements:**
-- Sender signature MUST be valid (secp256k1, P256, or WebAuthn depending on signature length)
+- Sender signature MUST be valid under the [signature rules](#signature-validation)
 - If `fee_payer_signature` present:
   - MUST be recoverable via secp256k1 (only secp256k1 supported for fee payers)
   - Recovery MUST succeed, otherwise transaction is invalid
@@ -462,7 +482,7 @@ The transaction is RLP encoded as follows:
     fee_payer_signature,     // 0x80 if None, RLP list [v, r, s] if Some
     aa_authorization_list,   // EIP-7702 style authorization list with AA signatures
     key_authorization?,      // Only encoded if present (backwards compatible)
-    sender_signature         // TempoSignature bytes (secp256k1, P256, WebAuthn, or Keychain)
+    sender_signature         // TempoSignature bytes (secp256k1, P256, WebAuthn, Keychain, or configurable account)
 ])
 ```
 
@@ -479,7 +499,7 @@ Use the [signed key authorization format](#key-authorization-encoding), includin
 - Optional fields encode as `0x80` (EMPTY_STRING_CODE) when `None`
 - The `key_authorization` field is truly optional - when `None`, no bytes are encoded (backwards compatible)
 - The `calls` field is a list that must contain at least one Call (empty calls list is invalid)
-- The `sender_signature` field is the final field and contains the TempoSignature bytes (secp256k1, P256, WebAuthn, or Keychain)
+- The `sender_signature` field is the final field and contains the TempoSignature bytes (secp256k1, P256, WebAuthn, Keychain, or configurable account)
 - KeyAuthorization uses RLP trailing field semantics for optional `expiry`, `limits`, `allowed_calls`, `witness`, `is_admin`, and `account`
 
 ### WebAuthn Signature Verification
@@ -936,14 +956,15 @@ Different signature types incur different base transaction costs to reflect thei
 | **secp256k1** | 21,000 | Standard | Includes 3,000 gas for ecrecover precompile |
 | **P256** | 26,000 | 21,000 + 5,000 | Base 21k + additional 5k for P256 verification |
 | **WebAuthn** | 26,000 + variable data cost | 26,000 + (calldata gas for `authenticatorData \|\| clientDataJSON`) | Base P256 cost plus variable cost for the concatenated WebAuthn data |
-| **Keychain** | Inner signature + 3,000 | primitive_sig_cost + 3,000 | Inner signature cost + key validation overhead (2,100 SLOAD + 900 buffer) |
+| **Keychain** | Inner signature + 3,000 | inner signature cost + 3,000 | Adds key validation overhead |
+| **Configurable account** | Variable | 21,000 + quorum verification gas − 3,000 | Charges primitive approvals, witness calldata, and hashing; account accesses and first-use derivation or registration are separate |
 
 **Rationale:**
 - The base 21,000 gas for standard transactions already includes the cost of secp256k1 signature verification via ecrecover (3,000 gas)
 - [EIP 7951](https://eips.ethereum.org/EIPS/eip-7951) sets P256 verification cost at 6,900 gas. We add 1,100 gas to account for the additional 65 bytes of signature size (129 bytes total vs 64 bytes for secp256k1), giving 8,000 gas total. Since the base 21k already includes 3,000 gas for ecrecover (which P256 doesn't use), the net additional cost is 8,000 - 3,000 = **5,000 gas**.
 - WebAuthn signatures require additional computation to parse and validate the clientDataJSON structure. We cap the total signature size at 2kb. The whole `webauthn_data` (`authenticatorData || clientDataJSON`) is also charged using the same gas schedule as calldata (16 gas per non-zero byte, 4 gas per zero byte) to prevent the use of this signature space from spam.
-- Keychain signatures wrap a primitive signature and are used by access keys. They add 3,000 gas to cover key validation during transaction validation (cold SLOAD to verify key exists + processing overhead).
-- Individual per-signature-type gas costs allow us to add more advanced verification methods in the future like multisigs, which could have dynamic gas pricing.
+- Keychain signatures wrap a primitive or configurable-account signature and are used by access keys. They add 3,000 gas to cover key validation during transaction validation (cold SLOAD to verify key exists + processing overhead).
+
 
 <span id="nonce-key-gas-schedule" />
 <span id="case-1-protocol-nonce-key-0" />
