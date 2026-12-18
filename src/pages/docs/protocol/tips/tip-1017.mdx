@@ -137,6 +137,8 @@ interface IValidatorConfigV2 {
     /// @param backtrace Additional error context.
     error NotIp(string input, string backtrace);
 
+    error InvalidIp(string input, string reason);
+
     /// @notice Ingress IP is already in use by an active validator.
     /// @param ingress Conflicting ingress address.
     error IngressAlreadyExists(string ingress);
@@ -312,6 +314,8 @@ Each validator entry includes a `feeRecipient` that can differ from the validato
 #### Network And Ownership Operations
 
 - `setIpAddresses`: updates ingress and egress for an active validator, enforcing address format and ingress uniqueness among active entries.
+
+Under [TIP-1152](https://tips.sh/1152), `addValidator`, `rotateValidator`, and `setIpAddresses` validate ingress before egress. Each endpoint MUST be at most 255 bytes and MUST NOT be an IPv4-mapped IPv6 address. Either violation reverts with `InvalidIp(input, reason)`; other malformed inputs revert with `NotIpPort` (ingress) or `NotIp` (egress). Stored endpoints aren't revalidated.
 - `setFeeRecipient`: updates the destination address that receives network fees from block proposing.
 - `transferValidatorOwnership`: rebinds a validator entry to a new address provided the address is not used by another active entry.
 
@@ -388,7 +392,7 @@ This read switch is implemented in CL logic. V2 does not proxy reads to V1.
 **Validator addition and deactivation**: there is no warmup or cooldown in V2. Added validators are added to the DKG player set on the next epoch; deactivated validators leave on the next epoch.
 (both in the case of successful DKG rounds; on failure DKG still falls back to its previous state, which might include validators that are marked inactive as per the contract).
 
-**Fee recipients**: Fee recipients are included now to be used in the future in a not yet determined hardfork.
+**Fee recipients**: Block builders use the proposer's registered `feeRecipient`. Under [TIP-1152](https://tips.sh/1152), block execution resolves this entry from parent state and rejects a missing entry or a beneficiary that doesn't match it. Fees credited to a registered zero address are not distributable.
 
 #### DKG Player Selection
 
