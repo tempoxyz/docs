@@ -1319,7 +1319,6 @@ export default defineConfig({
                 link: '/docs/protocol/blockspace/payment-lane-specification',
               },
               { text: 'Consensus and finality', link: '/docs/protocol/blockspace/consensus' },
-              { text: 'TIPs', link: 'https://tips.sh/' },
             ],
           },
           {
