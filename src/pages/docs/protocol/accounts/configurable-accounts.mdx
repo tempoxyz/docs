@@ -1,0 +1,407 @@
+---
+title: Configurable Accounts Specification
+seoTitle: "Configurable Accounts Specification: Configuration, 0x05 Signatures, Upgrades | Tempo Docs"
+description: Protocol rules for configurable accounts on Tempo, including configuration validity, address derivation, 0x05 signature validation, registration, commitment storage, configuration updates, in-place upgrades, and gas.
+---
+
+import { docsSpecificationMeta } from '../../../../styles/surfaces.styles'
+
+import { Badge } from '../../../../components/Badge'
+import { Link } from 'waku'
+
+<div className={`docs-specification-meta ${docsSpecificationMeta().className}`}>
+  <Link to="/docs/protocol"><Badge>Specification</Badge></Link>
+</div>
+
+# Configurable Accounts Specification
+
+**Precompile:** `0xAACC000000000000000000000000000000000000` · **Active from:** [T14](/docs/protocol/upgrades/t14) on mainnet and testnet
+
+## Configurable account overview
+
+A configurable account is a native Tempo account controlled by up to 48 weighted owners and a threshold. Its address stays fixed while owners and threshold change. Tempo stores only a 32-byte commitment to the configuration, in the account's trie leaf. Every authorization carries the full configuration, and Tempo checks it against that commitment.
+
+An account becomes configurable in one of two ways:
+
+- **New account:** The address is derived from a version-0 configuration. Its first included transaction registers it.
+- **Existing account:** The account's original key calls `upgradeAccount`, which installs a version-1 configuration at the same address and retires that key on Tempo.
+
+This page specifies the protocol rules from [TIP-1107](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1107.md) and [TIP-1113](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1113.md). [Access keys for configurable accounts](/docs/protocol/transactions/AccountKeychain#configurable-account-keys) ([TIP-1111](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1111.md)) and [configurable accounts on Zones](/docs/protocol/zones/accounts#configurable-accounts) ([TIP-1154](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1154.md)) are specified with those systems. For integration guidance, read the [configurable accounts guide](/docs/development/configurable-accounts).
+
+All hashes on this page concatenate raw bytes, with no RLP, ABI padding, or chain ID. Domain strings are raw ASCII. Salts and digests are 32 bytes, addresses 20 bytes, each `uint8` one byte, and each `uint64` eight bytes big-endian. Owners are hashed in sorted order.
+
+## Account configuration
+
+A configuration has four fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `salt` | `bytes32` | Fixed for the account's lifetime |
+| `version` | `uint64` | `0` for a derived account, `1` for an upgraded account, then `+1` per update |
+| `threshold` | `uint8` | Total owner weight an approval must reach |
+| `owners` | `(address, uint8 weight)[]` | Owner addresses and weights |
+
+A configuration MUST satisfy every rule:
+
+- It has 1 to 48 owners.
+- Owner addresses are nonzero, unique, and in ascending order.
+- Each weight is at least 1, and all weights add up to at most 255.
+- The threshold is 1 to 255.
+- The eight largest weights add up to at least the threshold, so a quorum is reachable with eight signatures.
+
+Each owner is the address of a secp256k1, P256, or WebAuthn key. An owner can't itself be a configurable account.
+
+## Address derivation
+
+A derived account's address is the last 20 bytes of a hash of its version-0 configuration:
+
+```text
+account = last20(keccak256(
+  "tempo:configurable-account:account" || salt || uint8(threshold) || uint8(owner_count) ||
+  owner[0].address || uint8(owner[0].weight) || ...
+))
+```
+
+The derivation has no chain ID, so the address is the same on every chain. Only the version-0 owners can register it. The configuration MUST NOT list its own derived address as an owner. Tempo rejects a derived address that is zero, a virtual address, an active precompile, a TIP-20 token, or a `ZonePortal` contract.
+
+`deriveAccount(salt, threshold, owners)` on the precompile returns the address without a transaction. A derived address can receive funds before registration.
+
+<span id="counterfactual-funding" />
+
+### Counterfactual funding risk
+
+Whoever chooses the salt can search, in roughly 2^80 work, for a secp256k1 key whose address matches the derived address. Before registration, that key controls the address. It can take funds sent there, create access keys and token allowances that survive registration, and upgrade the address with owners of its choosing. Registration stops the key acting on Tempo from then on.
+
+Register an account and verify its committed owners, weights, and threshold onchain before it receives high-value funds. Don't fund a derived address whose salt or configuration someone else chose.
+
+## Configurable-account signature
+
+A configurable-account signature is type byte `0x05` followed by an RLP list:
+
+```text
+signature = 0x05 || rlp([account, config, approvals])
+config    = [salt, version, threshold, owners]
+owner     = [address, weight]
+```
+
+`approvals` holds 1 to 8 primitive Tempo signatures (secp256k1, P256, or WebAuthn), each at most 2,049 bytes. Each owner signs:
+
+```text
+configurable_account_digest(inner_digest, account, version) =
+  keccak256("tempo:configurable-account:signature" || inner_digest || account || uint64(version))
+```
+
+For a direct transaction, `inner_digest` is the transaction signature hash. Binding `account` and `version` means an approval can't be replayed on another account or after a configuration update.
+
+Decoding rules:
+
+- RLP MUST be canonical, with no trailing fields.
+- Tempo rejects a signature over the approval count or size limits before verifying any approval.
+- A 65-byte approval is decoded as secp256k1, whatever its first byte.
+- An approval MUST NOT be a configurable-account signature or a keychain signature.
+- Tempo rejects type `0x05` in every context before T14.
+
+The [Tempo Transaction specification](/docs/protocol/transactions/spec-tempo-transaction#signature-types) covers how `0x05` fits with the other signature types.
+
+## Authorization
+
+Tempo checks each configurable-account signature in two steps. Both MUST pass.
+
+**1. Quorum check.** This step reads no account state:
+
+1. Recover each approval's signer from the digest.
+2. Require signers in strictly ascending address order.
+3. Require every signer to be an owner in the signature's configuration.
+4. Require the total weight to reach the threshold.
+5. Reject the quorum if the total minus the smallest approval weight still reaches the threshold, so every approval is needed.
+
+**2. Configuration check.** This step reads the account at the transaction's position in the block:
+
+1. With a zero commitment, the account's `codeHash` MUST be `keccak256("")`. With a nonzero commitment, it MUST be `keccak256(0xef)`, the [account code marker](#account-code-marker). Tempo rejects any other code hash, including an EIP-7702 delegation.
+2. If the commitment is zero, the configuration MUST be version 0, MUST derive `account`, and MUST hash to a nonzero commitment.
+3. If the commitment is nonzero, the configuration's hash MUST equal it.
+
+The quorum check alone doesn't establish authority over the account. Offchain software that authenticates an account, such as an RPC sign-in, MUST also run the configuration check and the [original key retirement check](#original-key-retirement).
+
+## Registration
+
+Registration writes a derived account's version-0 commitment, installs the account code marker, and emits `ConfigurableAccountConfigUpdated` with version 0. It runs after validation and fee collection, before any call. It covers every configurable account that signed the transaction and still has a zero commitment, including accounts that grant or use access keys.
+
+Registration happens outside the transaction's rollback checkpoint, like an inline `key_authorization`:
+
+| Outcome | Registration and its event | Call changes |
+| --- | --- | --- |
+| Transaction invalid | Not written | Not run |
+| Included, calls succeed | Kept | Kept |
+| Included, calls revert or halt | Kept | Rolled back, including configuration updates |
+
+If a configuration update in the same transaction rolls back, the commitment returns to the version-0 hash, never to zero.
+
+Receiving funds, deriving an address, or verifying a signature doesn't register an account. An account with an existing balance, storage, or nonce can still register. Events from an inline `key_authorization` come first. Registration events follow in role order: the transaction signer, then the `key_authorization` signer. An account in several roles registers once.
+
+## Commitment storage
+
+The commitment is:
+
+```text
+commitment = keccak256(
+  "tempo:configurable-account:config" || salt || uint64(version) ||
+  uint8(threshold) || uint8(owner_count) ||
+  owner[0].address || uint8(owner[0].weight) || ...
+)
+```
+
+Tempo stores it as an optional fifth field of the account trie leaf:
+
+```text
+not registered: rlp([nonce, balance, storageRoot, codeHash])
+registered:     rlp([nonce, balance, storageRoot, codeHash, 0x00 || commitment])
+```
+
+The fifth field is exactly 33 bytes: layout tag `0x00`, then a nonzero 32-byte hash. An unregistered account keeps the four-field encoding byte for byte. Decoders MUST reject any other tag, a zero hash, malformed fields, extra fields, and the five-field form before T14.
+
+- **Writers:** Only registration, configuration updates, and upgrades write the commitment. Storage writes, contract creation, delegation, and account clearing can't change or clear it.
+- **Permanence:** No execution path returns a nonzero commitment to zero. A registered account is never deleted as empty.
+- **State proofs:** State roots, proofs, witnesses, snapshots, replay, and reorgs preserve the commitment for the selected state.
+
+JSON-RPC exposes the commitment without changing existing fields:
+
+- `eth_getAccount` and `eth_getAccountInfo` return an optional `extension` field, `0x00 || commitment`, omitted when the commitment is zero. `debug_accountAt` and `debug_accountInfoAt` follow the same rule where exposed.
+- `eth_getProof` and `eth_getMultiProof` include the fifth field in leaf proof nodes.
+- `getConfigCommitment(account)` on the precompile returns the commitment, or zero for an unregistered account.
+
+## Configuration updates
+
+`updateConfig(current, threshold, owners)` replaces the caller's owners and threshold:
+
+- The transaction MUST be signed directly by the account's current quorum with a `0x05` signature.
+- The call MUST be one of the transaction's top-level calls, with `msg.sender == tx.origin`. Access keys, contracts, and fee payer signatures can't authorize an update.
+- The precompile checks `current` against the commitment at call time, keeps the salt, and sets the version to `current.version + 1`. It validates the new configuration, stores its hash, and emits `ConfigurableAccountConfigUpdated`.
+- A batch can contain several updates. Each checks the configuration the previous one left, so versions stay consecutive. If any top-level call reverts or halts, every update and its event roll back.
+- An update preserves the address, balances, nonce state, and access-key grants. Revoke grants separately.
+
+`updateConfig` fails with the first error that applies:
+
+| Condition | Error |
+| --- | --- |
+| Caller isn't a top-level call signed by the current quorum | `UnauthorizedConfigurableAccountCaller` |
+| Stale `current`, zero hash, or version overflow | `InvalidConfig` |
+| Empty owner list | `InvalidConfigurableAccountOwner` |
+| More than 48 owners | `TooManyOwners` |
+| Threshold outside 1–255 | `InvalidThreshold` |
+| Zero owner address | `InvalidConfigurableAccountOwner` |
+| Zero weight | `InvalidWeight` |
+| Duplicate owner | `DuplicateOwner` |
+| Owners out of order | `InvalidOwnerOrder` |
+| Weights add up to more than 255 | `InvalidWeight` |
+| Threshold not reachable with eight owners | `InvalidThreshold` |
+
+The checks after the first two follow the order of the [configuration rules](#account-configuration).
+
+## Account upgrades
+
+`upgradeAccount(threshold, owners)` makes an existing account configurable at its current address ([TIP-1113](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1113.md)). Balances, storage, approvals, roles, nonce state, and access keys stay in place.
+
+Eligibility:
+
+- `upgradeAccount` MUST be a top-level call with `msg.sender == tx.origin == tx.from`. It can appear at any position in a batch.
+- The transaction MUST carry an ordinary secp256k1, P256, or WebAuthn signature from the original key. Access-key signatures are invalid.
+- The transaction MUST NOT carry an authorization list. Fee sponsorship is allowed.
+- The account MUST have no code, no EIP-7702 delegation, and a zero commitment.
+
+The precompile builds a version-1 configuration:
+
+```text
+salt   = keccak256("tempo:configurable-account:upgrade" || account)
+config = (salt, version = 1, threshold, owners)
+```
+
+It validates the configuration, stores its nonzero hash as the commitment, installs the account code marker, and emits `AccountUpgraded`. The new owners don't co-sign. The configuration can list the original key as an owner, which then signs inside `0x05` signatures with its weight. Calls earlier in the batch run under the original key. Later calls see the new commitment and marker.
+
+A failed upgrade, or a failure of any other call in the batch, rolls back the commitment, marker, and event. A `key_authorization` grant in the same transaction persists. `upgradeAccount` fails with the first error that applies:
+
+| Condition | Error |
+| --- | --- |
+| Not a top-level call, or an authorization list is present | `UpgradeMustBeDirectCall` |
+| Outer signature isn't an ordinary signature from the original key | `PrimitiveRootRequired` |
+| Account has code or a delegation | `AccountHasCode` |
+| Account already has a commitment | `AccountAlreadyConfigurable` |
+| Invalid configuration | `InvalidConfig` |
+
+## Original key retirement
+
+Once an account's commitment is nonzero, its original key is retired on Tempo. This covers upgraded accounts and the colliding key of a derived account. Tempo reads the commitment before accepting an ordinary signature as account authority:
+
+- **Transactions:** Tempo rejects a sender, `key_authorization` signer, or separate fee payer with `RootKeyRetired(account)`, reading the commitment at the transaction's position in the block.
+- **Access keys:** Tempo rejects an ordinary inner signature the same way when the signing key ID has a nonzero commitment.
+- **Authorization lists:** Tempo skips an EIP-7702 or Tempo authorization list entry whose authority has a nonzero commitment.
+- **TIP-20 `permit`:** Reverts with `RootKeyRetired(account)`, reading the commitment at call time.
+- **Keychain helpers:** `verifyKeychain` and `verifyKeychainAdmin` return `false`, and `isAdminKey(account, account)` returns `false`.
+- **Payment channels:** `open` and nonzero `topUp` revert with `RootKeyRetired(account)` when the voucher signer is retired. Settlement doesn't check retirement, so vouchers for deposits made before the upgrade stay redeemable by that channel's payee.
+
+The check applies only to ordinary signatures. An original key that is also an owner still signs inside `0x05` signatures. Pure signature functions (`ecrecover`, `SignatureVerifier.recover`, and `verify`) still report who signed, so code that treats their result as account authority MUST check `getConfigCommitment` itself.
+
+Retirement doesn't reach other chains, Zones that haven't imported the Tempo block with the change, or applications that call `ecrecover` without checking for code.
+
+## Account code marker
+
+A registered or upgraded configurable account carries one byte of code, `0xef`, with `codeHash = keccak256(0xef)`. Tempo already installs this marker at precompile addresses, and EIP-3541 stops ordinary contract creation from deploying it. Contracts that check for code therefore route the account's signatures to ERC-1271.
+
+- **Installation:** Registration and upgrades install the marker with the commitment, under the same rollback rules. Configuration updates leave it unchanged. Contract creation, delegation, `SELFDESTRUCT`, and account clearing can't change it.
+- **Code reads:** `EXTCODESIZE` returns 1, `EXTCODEHASH` returns `keccak256(0xef)`, and `EXTCODECOPY` copies `0xef`.
+- **Collisions:** `CREATE` and `CREATE2` to the address fail under EIP-684. Authorization list entries for the account are skipped.
+- **Type:** The commitment, not the code, identifies a configurable account, since precompiles carry the same code.
+
+A call to a registered configurable account runs in the account's context and can't write state:
+
+| Calldata | Result |
+| --- | --- |
+| `isValidSignature(bytes32 hash, bytes signature)` | Runs `verifyConfigurableAccount(address(this), hash, signature)`. Returns `0x1626ba7e` for `true` and `0xffffffff` for `false`, and propagates its reverts. |
+| `onERC721Received(address, address, uint256, bytes)` | Returns `0x150b7a02` |
+| Empty | Succeeds with empty return data |
+| Anything else | Reverts with empty data |
+
+`DELEGATECALL` and `CALLCODE` to the account run the same table in the caller's context, so `isValidSignature` fails unless the caller is that account.
+
+## Verification from contracts
+
+The `SignatureVerifier` precompile at `0x5165300000000000000000000000000000000000` adds `verifyConfigurableAccount(account, hash, signature)`. It runs both authorization steps against state at call time, with owners signing `configurable_account_digest(hash, account, version)`. It never writes state or registers an account, and it works under `STATICCALL`.
+
+| Outcome | Result |
+| --- | --- |
+| Account mismatch, commitment mismatch, derivation failure, or code other than empty (unregistered) or the marker (registered) | Returns `false` |
+| Encoding or configuration error | Reverts with `InvalidFormat()` |
+| Quorum error | Reverts with `InvalidSignature()` |
+| Valid | Returns `true` |
+
+The caller supplies `hash`, so the application handles domain separation, chain scope, and replay protection. The stateless `recover` and `verify` functions don't accept `0x05`.
+
+## Supported signing contexts
+
+From T14, Tempo accepts a configurable-account signature in three places:
+
+- **Transaction signature:** The account is `tx.from`, `tx.origin`, and the top-level `msg.sender`. The quorum authorizes every call in the batch.
+- **Access keys:** A configurable parent signs `key_authorization`, and a configurable access key signs inside a keychain signature. The [Account Keychain specification](/docs/protocol/transactions/AccountKeychain#configurable-account-keys) defines both.
+- **Contract verification:** `verifyConfigurableAccount` and ERC-1271 `isValidSignature`.
+
+Tempo rejects it everywhere else:
+
+- **Fee payers:** A separate fee payer signs with secp256k1. A configurable account can pay its own fees or be sponsored, but it can't sponsor others.
+- **Authorization lists:** A `0x05` entry, directly or inside a keychain signature, makes the transaction invalid.
+- **Permits and vouchers:** There's no `0x05` format for TIP-20 `permit`. Until [T15](/docs/protocol/upgrades/t15), a configurable account that opens a payment channel names an ordinary `authorizedSigner` for vouchers.
+- **Zones:** A Zone accepts `0x05` against the commitment in its latest imported Tempo block, and rejects `updateConfig` and `upgradeAccount` with `UnsupportedOnZone()`.
+
+A transaction carries at most two configurable-account signatures: its own signature and a `key_authorization` signature.
+
+## Configurable account gas
+
+Hashing `n` bytes costs `K(n) = 30 + 6 × ceil(n / 32)`. Checking a configurable-account signature costs:
+
+```text
+V = calldata_gas(rlp(account) || rlp(config))
+  + configuration_proof_cost
+  + K(96)
+  + Σ approval_cost
+```
+
+- **`configuration_proof_cost`:** `K(75 + 21 × owner_count)` for a registered account. An unregistered account adds `K(68 + 21 × owner_count)` for address derivation.
+- **`approval_cost`:** 3,000 for secp256k1 and 8,000 for P256 or WebAuthn. WebAuthn also pays its data calldata charge.
+- **Transaction signature:** Adds `V − 3,000` to intrinsic gas, since the base already includes one 3,000-gas signature.
+- **Other authority accounts:** Each distinct authority account other than the sender, such as a separate fee payer or access key, costs one account access: 2,600 gas cold, 100 warm.
+- **Registration:** Adds 250,000 gas for the commitment and `2,405 + 512 × owner_count` for its event, once per account. It also adds the new-account cost when registration creates the account.
+- **Configuration update:** The commitment write costs 5,000 gas. Commitment writes don't use or create storage credits and have no clearing refund.
+- **Upgrade:** Pays precompile, input, and event costs, the salt and commitment hashes, one account access, and 250,000 gas for the commitment write. With a 2D or expiring nonce, it also pays the new-account cost when the sender is still empty.
+- **`verifyConfigurableAccount`:** Charges precompile input and account access costs plus `V`, without the 3,000 subtraction or any registration cost.
+
+Tempo computes intrinsic gas and fee affordability before checking any signature. Unpaid verification work per transaction is at most 16 approvals across two quorums, plus one secp256k1 fee payer signature.
+
+## Configurable account interface
+
+```solidity
+interface IConfigurableAccount {
+    struct ConfigurableAccountOwner {
+        address owner;
+        uint8 weight;
+    }
+
+    struct ConfigurableAccountConfig {
+        bytes32 salt;
+        uint64 version;
+        uint8 threshold;
+        ConfigurableAccountOwner[] owners;
+    }
+
+    /// Returns a derived account's address from its version-0 configuration.
+    function deriveAccount(bytes32 salt, uint8 threshold, ConfigurableAccountOwner[] calldata owners)
+        external pure returns (address account);
+
+    /// Returns the account's commitment. Zero means not configurable or not registered.
+    function getConfigCommitment(address account) external view returns (bytes32 commitment);
+
+    /// Replaces msg.sender's owners and threshold.
+    function updateConfig(
+        ConfigurableAccountConfig calldata current,
+        uint8 threshold,
+        ConfigurableAccountOwner[] calldata owners
+    ) external;
+
+    /// Makes msg.sender configurable at version 1 and retires its original key.
+    function upgradeAccount(uint8 threshold, ConfigurableAccountOwner[] calldata owners)
+        external returns (bytes32 commitment);
+
+    /// Emitted at registration (version 0) and on every configuration update.
+    event ConfigurableAccountConfigUpdated(
+        address indexed account,
+        bytes32 salt,
+        uint64 version,
+        uint8 threshold,
+        ConfigurableAccountOwner[] owners
+    );
+
+    /// Emitted on a successful upgrade.
+    event AccountUpgraded(
+        address indexed account,
+        bytes32 indexed commitment,
+        bytes32 salt,
+        uint8 threshold,
+        ConfigurableAccountOwner[] owners
+    );
+
+    error InvalidAccount();
+    error InvalidConfig();
+    error InvalidThreshold();
+    error InvalidConfigurableAccountOwner();
+    error InvalidWeight();
+    error TooManyOwners();
+    error DuplicateOwner();
+    error InvalidOwnerOrder();
+    error UnauthorizedConfigurableAccountCaller();
+    error PrimitiveRootRequired();
+    error UpgradeMustBeDirectCall();
+    error AccountAlreadyConfigurable();
+    error AccountHasCode();
+    error UnsupportedOnZone();
+}
+
+/// Raised by the retirement check.
+error RootKeyRetired(address account);
+```
+
+`deriveAccount` reverts with the configuration errors for an invalid configuration, or `InvalidAccount` for a reserved address.
+
+## Reading the current configuration
+
+Tempo doesn't store the configuration, so wallets MUST keep it. To rebuild it from chain history:
+
+1. Take the starting configuration from the version-0 `ConfigurableAccountConfigUpdated` event, the first transaction's `0x05` signature, or `AccountUpgraded`.
+2. Apply each later `ConfigurableAccountConfigUpdated` event.
+3. Check the result against `getConfigCommitment` at the chosen block.
+
+A reverted transaction can still register an account, so execution status alone doesn't show registration. A failed batch leaves no update events beyond registration's.
+
+## Transaction pool revalidation
+
+A pending transaction stays valid only while every configurable account it depends on keeps the commitment it was validated against. After each block, and after a reorg, clients MUST:
+
+- Find every account whose commitment changed, by comparing state. Events aren't enough, because a reorg can restore an earlier commitment without emitting one.
+- Revalidate or evict every pending transaction in which a changed account is the sender, the fee payer, the `key_authorization` signer, or the access key whose signature authorizes it.

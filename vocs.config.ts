@@ -1167,6 +1167,10 @@ export default defineConfig({
               { text: 'Account Keychain', link: '/docs/development/account-keychain' },
               { text: 'Integrate a wallet', link: '/docs/quickstart/wallet-developers' },
               {
+                text: 'Configurable account specification',
+                link: '/docs/protocol/accounts/configurable-accounts',
+              },
+              {
                 text: 'Keychain specification',
                 link: '/docs/protocol/transactions/AccountKeychain',
               },
