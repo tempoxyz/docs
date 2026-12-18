@@ -17,6 +17,12 @@ Tempo uses Simplex Consensus, implemented by [Commonware](https://www.commonware
 
 Validators target about 550 ms between blocks under normal network conditions. The block builder adapts its build time to hit that target while reserving at least 50 ms for propagation, voting, and validation, and raises that reservation when it observes slower network conditions. Proposer selection uses a VRF (Verifiable Random Function) for random leader election, providing DoS protection and MEV resistance. Once a block is finalized, it cannot be reverted.
 
+### Deferred Verification
+
+From [T14](/docs/protocol/upgrades/t14), validators use deferred verification. Before voting to notarize a proposal, a validator checks only that the block is available and that its consensus context matches the round. It executes and validates the block in the background. Before voting to finalize, it waits for that result, so Tempo never finalizes an invalid block. This overlaps block execution with the wait for a notarization quorum.
+
+Before T14, validators fully executed and validated a block before voting to notarize it.
+
 ### Deterministic Finality
 
 Tempo provides deterministic finality rather than probabilistic finality. When a block is marked as finalized, transactions in that block are guaranteed to remain in the canonical chain. There is no reorg risk after finality.
@@ -35,6 +41,14 @@ Simplex BFT tolerates Byzantine validators up to a threshold:
 - The network maintains liveness as long as at least two-thirds of validators are honest and online
 
 With 4 validators, the network tolerates 1 Byzantine validator. With 10 validators, the network tolerates 3 Byzantine validators.
+
+### Fee Recipients
+
+Each validator registers a fee recipient in the `ValidatorConfigV2` precompile. From T14, Tempo rejects a block whose beneficiary isn't its proposer's registered fee recipient, or whose proposer has no entry. The [block beneficiary rule](/docs/protocol/blockspace/overview#block-beneficiary) gives the exact check.
+
+### Validator Endpoints
+
+From T14, `addValidator`, `rotateValidator`, and `setIpAddresses` revert with `InvalidIp(string input, string reason)` when an ingress or egress address is longer than 255 bytes. They also revert for an IPv4-mapped IPv6 address, such as `::ffff:192.0.2.1`, which must use its IPv4 form. Tempo doesn't recheck endpoints registered before T14. Within the length limit, a malformed ingress still reverts with `NotIpPort` and a malformed egress with `NotIp`.
 
 ## Distributed Validation
 
