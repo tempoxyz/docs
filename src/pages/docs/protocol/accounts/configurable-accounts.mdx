@@ -26,7 +26,7 @@ An account becomes configurable in one of two ways:
 - **New account:** The address is derived from a version-0 configuration. Its first included transaction registers it.
 - **Existing account:** The account's original key calls `upgradeAccount`, which installs a version-1 configuration at the same address and retires that key on Tempo.
 
-This page specifies the protocol rules from [TIP-1107](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1107.md) and [TIP-1113](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1113.md). [Access keys for configurable accounts](/docs/protocol/transactions/AccountKeychain#configurable-account-keys) ([TIP-1111](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1111.md)) and [configurable accounts on Zones](/docs/protocol/zones/accounts#configurable-accounts) ([TIP-1154](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1154.md)) are specified with those systems. For integration guidance, read the [configurable accounts guide](/docs/development/configurable-accounts).
+This page specifies the protocol rules from [TIP-1107](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1107.md) and [TIP-1113](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1113.md). [Access keys for configurable accounts](/docs/protocol/transactions/AccountKeychain) ([TIP-1111](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1111.md)) and [configurable accounts on Zones](/docs/protocol/zones/accounts) ([TIP-1154](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1154.md)) are specified with those systems. For integration guidance, read the [configurable accounts guide](/docs/development/configurable-accounts).
 
 All hashes on this page concatenate raw bytes, with no RLP, ABI padding, or chain ID. Domain strings are raw ASCII. Salts and digests are 32 bytes, addresses 20 bytes, each `uint8` one byte, and each `uint64` eight bytes big-endian. Owners are hashed in sorted order.
 
@@ -281,7 +281,7 @@ The caller supplies `hash`, so the application handles domain separation, chain 
 From T14, Tempo accepts a configurable-account signature in three places:
 
 - **Transaction signature:** The account is `tx.from`, `tx.origin`, and the top-level `msg.sender`. The quorum authorizes every call in the batch.
-- **Access keys:** A configurable parent signs `key_authorization`, and a configurable access key signs inside a keychain signature. The [Account Keychain specification](/docs/protocol/transactions/AccountKeychain#configurable-account-keys) defines both.
+- **Access keys:** A configurable parent signs `key_authorization`, and a configurable access key signs inside a keychain signature. The [Account Keychain specification](/docs/protocol/transactions/AccountKeychain) defines both.
 - **Contract verification:** `verifyConfigurableAccount` and ERC-1271 `isValidSignature`.
 
 Tempo rejects it everywhere else:
