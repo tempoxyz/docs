@@ -61,7 +61,7 @@ Importantly, note that the `amount` field in this case is sent in full. So, if t
 
 #### Consideration 3: The fallback in the case of a non-TIP-20 contract
 
-If neither an account preference nor contract-specific inference applies, the EVM transaction defaults to pathUSD. Eligible Stablecoin DEX swap calls instead infer their input token. Thus, in order to send transactions to non-TIP-20 contracts, the wallet must hold some balance of pathUSD, or set an account fee token such as [OUSD](/docs/guide/ousd) with `setUserToken` on the FeeManager so it can pay fees in OUSD instead.
+If neither an account preference nor contract-specific inference applies, the protocol tries pathUSD, the first fallback fee token. It tries [OUSD](/docs/guide/ousd) if the fee payer's pathUSD balance can't cover the maximum fee. Eligible Stablecoin DEX swap calls instead infer their input token. To select a fee token at the account level, call `setUserToken` on the FeeManager.
 
 On the Tempo Testnet, pathUSD is available from the [faucet](/docs/quickstart/faucet).
 

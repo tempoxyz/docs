@@ -45,6 +45,7 @@ describe('AI documentation navigation', () => {
     )
     expect(output).toMatch(/## Tempo EVM[\s\S]*\[Keys\]/)
     expect(output).toMatch(/## API reference[\s\S]*\[API reference\]/)
+    expect(output).toContain('[React setup](/docs/sdk/typescript.md)')
     expect(output).toContain('Earn is in beta')
     expect(output).toContain('Routes is in beta')
     expect(renderAiIndex(output)).toBe(output)

@@ -12,7 +12,7 @@ This skill is read-only. It may retrieve and explain documentation, but it must 
 
 ## Choose the documentation section
 
-All links below use the canonical docs mount at `https://tempo.com/developers`.
+Use the canonical `tempo.com` links below.
 
 | Section | Start here when the reader wants to… |
 | --- | --- |
@@ -38,7 +38,7 @@ Use current Zones pages before the earlier `/docs/guide/private-zones` sandbox w
 
 ## Find and read the evidence
 
-Prefer the hosted MCP server at `https://mcp.tempo.xyz` when available:
+Prefer the hosted MCP server at `https://tempo.com/api/mcp/` when available:
 
 | Tool | Use it to… |
 | --- | --- |
@@ -49,8 +49,8 @@ Prefer the hosted MCP server at `https://mcp.tempo.xyz` when available:
 
 Read the relevant pages before answering or changing code. If MCP is unavailable, read pages from `https://tempo.com/developers` directly. The hosted MCP index can lag a branch or deployment: if a section is missing or the result uses older navigation, fetch the documentation from the site being reviewed. A missing search result does not mean a product is unavailable.
 
-- [Documentation index](https://tempo.com/developers/llms.txt): every page grouped by the current navigation.
-- [Full documentation](https://tempo.com/developers/llms-full.txt): links one full-text file per section (each under 1 MB) with every exported page, its section, and source URL. Prefer individual pages for focused questions.
+- [Documentation index](https://tempo.com/docs/llms.txt): every page grouped by the current navigation.
+- [Full documentation](https://tempo.com/docs/llms-full.txt): all exported docs pages in one file, with the source URL for each page. Prefer individual pages for focused questions.
 - Markdown pages: append `.md` to a page URL, for example `https://tempo.com/developers/docs/accounts/access-keys.md`. Strip a trailing slash first. Use the HTTP or browsing tool available in your environment.
 
 For MPP behavior, cross-check [MPP documentation](https://mpp.dev/llms.txt). For exact SDK methods, read the relevant Viem, Wagmi, or Accounts reference returned by MCP or linked from the page.
@@ -59,7 +59,7 @@ For MPP behavior, cross-check [MPP documentation](https://mpp.dev/llms.txt). For
 
 - Check network, availability, authentication, supported operations, and response shapes on the relevant page. A product plan or earlier sandbox example is not evidence of current availability.
 - Tempo Mainnet uses chain ID `4217`. Moderato is Tempo Testnet, with chain ID `42431`. Read RPC and explorer URLs from [Network details](https://tempo.com/developers/docs/quickstart/connection-details.md). Use Mainnet for production examples and Testnet only when the reader asks or the workflow requires it; when the network is unclear, name the one you chose.
-- `pathUSD` is live on Tempo Mainnet. Faucet-issued `pathUSD` on Tempo Testnet shares its address but is testnet money; do not confuse it with a mainnet balance or asset.
+- `pathUSD` is the root quote token on the Stablecoin DEX and the protocol's first fallback fee token on Mainnet. Faucet-issued `pathUSD` on Tempo Testnet shares its address but is testnet money; do not confuse it with a mainnet balance or asset.
 - An API key authenticates API requests. Account signing keys and access keys authorize onchain transactions. They are not interchangeable.
 - Keep access-key expiry, spending limits, and call scopes as narrow as the task allows. Access keys cannot sign a top-level contract creation.
 - Transfer memos are 32 bytes, not 32 characters. Use them for short reconciliation references such as invoice or order IDs.
