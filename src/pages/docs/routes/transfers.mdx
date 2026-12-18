@@ -47,21 +47,86 @@ Send an [idempotency key](/docs/routes/api-setup#set-idempotency-keys) in the `i
 
 <OpenApi.Playground operationId="createRoutesTransfer" anchors={false} />
 
-Save the returned transfer `id` (`rtr_…`) and keep its `action`, the unsigned source-chain calls the sender signs. Review the returned terms before requesting a signature. Only this create response includes `action`; later transfer reads don't return it.
+Save the returned transfer `id` (`rtr_…`) and keep its `action`, the unsigned source-chain calls the sender signs. Only this create response includes `action`; later transfer reads don't return it.
+
+<span id="check-the-source-calls" />
+<span id="verify-the-action" />
+<span id="check-the-action" />
+
+### Check the action
+
+Routes prepares the action, so check it before the sender signs. Pass values your application already holds, not other fields of the same response.
+
+**Orders.** An `evm:typedData` action is an order the sender authorizes by signing typed data. `Routes.verify` from `viem/tempo` verifies it against the transfer you asked for. Pass the request you made, the lowest destination amount you accept, and the escrow and filler for the source network from your own configuration.
+
+```ts
+import { Routes } from 'viem/tempo'
+
+const order = Routes.verify(transfer.action, {
+  amount: 100_000_000n,
+  chainId: 8453,
+  destinationChainId: 4217,
+  destinationToken: '0x20c0000000000000000000006a37DA5C996874BE',
+  escrow: '0x1234567890123456789012345678901234567890',
+  filler: '0xF111111111111111111111111111111111111111',
+  minimumReceived: 99_500_000n,
+  recipient: '0xcafebabecafebabecafebabecafebabecafebabe',
+  sender: account.address,
+  sourceToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+})
+```
+
+`Routes.verify` rebuilds the typed data from the order and requires an exact match. A verified order pulls `amount` of the source token from the sender into the escrow, pays the recipient at least `minimumReceived` of the destination token on Tempo, and expires.
+
+**Calls.** An `evm:calls` action is a list of calls the sender submits. `Routes.assertCalls` allows only calls that match [call scopes](https://viem.sh/tempo/utilities/Scopes) for the contracts you expect this route to call.
+
+```ts
+import { Routes, Scopes } from 'viem/tempo'
+
+Routes.assertCalls(transfer.action, {
+  scopes: [
+    Scopes.tip20(sourceToken).approve({ recipients: [bridge] }),
+    Scopes.target(bridge).selector('depositWithId(address,uint256,uint256)'),
+  ],
+  sender: account.address,
+})
+```
+
+Allowed calls:
+
+- **Contracts.** Each call targets a contract and function in your scopes.
+- **Approvals.** Each approval names a spender in your scopes.
+- **Value.** The calls send no native value, unless you set `maxValue`.
+- **Account control.** No call targets the sender's own address. On Tempo, no call targets the AccountKeychain or ConfigurableAccount precompile.
+
+`Routes.assertCalls` is an allowlist. It doesn't check amounts or other call arguments, so also compare the amounts you can decode with your request.
+
+If a check fails, don't sign. Reconcile the transfer before creating another.
 
 <span id="sign-and-submit-the-source-calls" />
 
 ### Sign and submit
 
-Use the source account's signer to submit the calls in `action` in order. Calls can include token approvals, and each call can be its own transaction. `action.type` names the call format, such as `evm:calls`. Handle it using the [EVM or Tron action format](/docs/api/routes/transfers).
+Use the source account's signer to submit the calls in `action` in order. `action.type` names the call format, such as `evm:calls`. Handle it using the [EVM or Tron action format](/docs/api/routes/transfers).
 
-For an `evm:calls` action, pass each call's `to`, `data`, and `value` to your source-chain wallet client. Wait for successful execution before the next call, and retain all hashes as `transactionHashes`. If submission stops partway through, inspect the transactions already sent before resuming.
+When the source network is Tempo, send every call as one transaction, so the sender signs once and the calls succeed or fail together. Set `validBefore` a few seconds ahead so an unsent signature expires.
 
-When the source network is Tempo, [Tempo Wallet](/docs/accounts/wallets#connect-tempo-wallet) instead submits every call as one atomic transaction, so the sender signs once. [Try a route](/docs/routes/test) to compare one-call-at-a-time and atomic submission.
+```ts
+const receipt = await client.sendTransactionSync({
+  calls: transfer.action.calls.map(({ data, to }) => ({ data, to })),
+  nonceKey: 'expiring',
+  validBefore: Math.floor(Date.now() / 1000) + 25,
+})
+const transactionHash = receipt.transactionHash
+```
+
+[Tempo Wallet](/docs/accounts/wallets#connect-tempo-wallet) submits the calls the same way. [Try a route](/docs/routes/test) to compare one-call-at-a-time and atomic submission.
+
+On other EVM networks, pass each call's `to`, `data`, and `value` to your source-chain wallet client. Wait for successful execution before the next call, and retain all hashes as `transactionHashes`. If submission stops partway through, inspect the transactions already sent before resuming. Don't ask for a new signature until you know the earlier one wasn't used.
 
 ### Register the source transactions
 
-Send the transfer `id` from creation, and the hashes your signer produced in the request body's `transactionHashes` array (up to 10). For a single source transaction, send the `transactionHash` string field instead.
+Send the transfer `id` from creation, and the hashes your signer produced in the request body's `transactionHashes` array (up to 10). Register the hashes your own signer or wallet returned, not hashes from another source. For a single source transaction, send the `transactionHash` string field instead.
 
 <OpenApi.Playground operationId="registerRoutesTransferSourceTransaction" anchors={false} />
 

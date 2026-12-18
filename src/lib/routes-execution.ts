@@ -386,7 +386,8 @@ export function routesAccessKey(options: {
   ] as `0x${string}`[]
   return {
     chainId: options.chainId,
-    expiry: '1h',
+    // The key exists for this one batch, so it expires soon after.
+    expiry: '10m',
     limits: [
       {
         token: options.token,
@@ -396,6 +397,29 @@ export function routesAccessKey(options: {
     ],
     scopes: addresses.map((address) => ({ address })),
   } as const
+}
+/** Tempo precompiles that change who controls an account: access keys and owners. */
+const accountAuthorityPrecompiles = [
+  '0xaaaaaaaa00000000000000000000000000000000',
+  '0xaacc000000000000000000000000000000000000',
+]
+/**
+ * Refuses a Tempo batch that sends native value or could change who controls the sender: a call
+ * to the sender itself runs any code delegated to it, and the precompiles add keys and owners.
+ *
+ * FIXME: Replace with `Routes.assertCalls` from `viem/tempo` once a viem release includes it, and
+ * pass call scopes for the contracts each route is expected to call instead of deriving them
+ * from the batch.
+ */
+export function assertTempoRouteCalls(calls: readonly TempoCall[], sender: string) {
+  const self = sender.toLowerCase()
+  for (const call of calls) {
+    const to = call.to.toLowerCase()
+    if (call.value !== 0n || to === self || accountAuthorityPrecompiles.includes(to))
+      throw new Error(
+        `This transfer includes a call the sender shouldn't sign, to ${call.to}. Nothing was sent.`,
+      )
+  }
 }
 export type TempoSendCalls = (parameters: {
   calls: TempoCall[]
@@ -432,6 +456,7 @@ export async function submitTempoCalls(
     data: data as `0x${string}`,
     value: BigInt(value),
   }))
+  assertTempoRouteCalls(calls, options.sender)
   await options.simulate(calls)
   await options.authorize?.(calls)
   options.onBroadcast?.()
