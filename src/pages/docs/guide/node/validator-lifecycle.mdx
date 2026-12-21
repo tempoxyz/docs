@@ -75,11 +75,17 @@ tempo consensus set-validator-fee-recipient <address/pubkey/index> \
 
 Choose the token your validator receives fees in with `tempo consensus set-validator-token`, available from [v1.12.0](https://github.com/tempoxyz/tempo/releases/tag/v1.12.0). This is optional. If you don't set a preference, you keep receiving pathUSD.
 
-The token must be a USD-denominated [TIP-20 token](/docs/protocol/tip20/overview) deployed on your network. [OUSD](/docs/guide/ousd) is available on mainnet and testnet. Testnet OUSD has no real-world value.
+The token must be a USD-denominated [TIP-20 token](/docs/protocol/tip20/overview) deployed on your network, such as:
 
-When users pay fees in a different token, the [Fee AMM](/docs/protocol/fees/spec-fee-amm) converts those fees into your chosen token. Each conversion needs a funded pool between the two tokens. Choosing a token doesn't create or fund pools. Before choosing a token other than pathUSD or OUSD, ask Tempo in your validator support channel whether its pools are funded.
+| Token | Networks | Address | Before you switch |
+| --- | --- | --- | --- |
+| pathUSD | Mainnet, testnet | `0x20c0000000000000000000000000000000000000` | Nothing. It's the default. |
+| [OUSD](/docs/guide/ousd) | Mainnet, testnet | `0x20c0000000000000000000006a37da5c996874be` | Nothing. Testnet OUSD has no real-world value. |
+| YLDS | Mainnet only | `0x20c0000000000000000000003337951a5a9d94b2` | Onboard your fee-recipient address with Figure. Ask Tempo to confirm pools are funded. |
 
-YLDS is a mainnet-only option. It's a [registered security](https://www.figure.com/blog/ylds-explained-first-sec-registered-yield-bearing-stablecoin/). Before switching, complete onboarding with Figure for your fee-recipient address. Ask Tempo to confirm the required pools are funded before you submit the change.
+YLDS is a [registered security](https://www.figure.com/blog/ylds-explained-first-sec-registered-yield-bearing-stablecoin/). Only addresses onboarded with Figure can receive it.
+
+When users pay fees in a different token, the [Fee AMM](/docs/protocol/fees/spec-fee-amm) converts those fees into your chosen token. Each conversion uses a funded pool, either direct or through the fee token's quote token, such as pathUSD. Choosing a token doesn't create or fund pools. Before choosing a token other than pathUSD or OUSD, ask Tempo in your validator support channel whether its pools are funded.
 
 #### List tokens on your network
 
@@ -98,7 +104,7 @@ tempo consensus set-validator-token --list --rpc-url https://rpc.testnet.tempo.x
 
 Submit from your **fee-recipient address**, which can differ from your validator operator address. The FeeManager stores the preference for the transaction sender. Fund that address with enough of a supported fee token to pay the transaction fee. On testnet, request test tokens from the [faucet](/docs/quickstart/faucet).
 
-OUSD uses `0x20c0000000000000000000006a37da5c996874be` on both networks. Preview the call without signing or sending:
+Preview the call without signing or sending:
 
 ::::code-group
 ```bash [Mainnet]
@@ -115,7 +121,7 @@ tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
 
 The preview prints the target contract and calldata. It doesn't simulate execution or check liquidity.
 
-Remove `--dry-run` and add the [signer flag](/docs/guide/node/validator-keys#validator-operator-address-custody) for your fee-recipient address. The following commands assume a Ledger controls that address. For other signing methods, replace `--ledger` with `--aws` or `--wallet-key <PATH>` as appropriate.
+Remove `--dry-run` and add the [signer flag](/docs/guide/node/validator-keys#validator-operator-address-custody) for your fee-recipient address. The following commands assume a Ledger controls that address. `--ledger` signs with the first Ledger Live account on the device. For other signing methods, replace `--ledger` with `--trezor`, `--aws`, `--gcp`, or `--wallet-key <PATH>`.
 
 ::::code-group
 ```bash [Mainnet]
@@ -132,7 +138,7 @@ tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
 
 To choose another eligible token, replace the OUSD address with its address on your network. Current CLI releases also accept a symbol or name from `--list`. For raw addresses, `--no-fetch-verified-tokens` skips the metadata lookup. The FeeManager still validates the token onchain.
 
-If the transaction reverts with `CannotChangeWithinBlock`, its sender was that block's fee recipient. Resubmit so another validator proposes the block. For other errors, check the error details or contact Tempo through your validator support channel.
+If the transaction reverts with `CannotChangeWithinBlock`, its sender was that block's fee recipient. Resubmit it. It succeeds in a block another validator proposes. For other errors, check the error details or contact Tempo through your validator support channel.
 
 #### Verify the selected token
 
