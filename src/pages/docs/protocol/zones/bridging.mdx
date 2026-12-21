@@ -64,7 +64,7 @@ If the Tempo transfer fails, the portal records `refunds(token, owner)`. The rec
 
 ## Withdrawals
 
-A withdrawal moves tokens from a Zone back to Tempo. It starts with a request to `ZoneOutbox`, which burns the Zone-side amount and records the public recipient. The sequencer includes the request in a batch before the portal can deliver the tokens on Tempo.
+A withdrawal moves tokens from a Zone back to Tempo. It starts with a request to `ZoneOutbox`, which burns the Zone-side amount and records the public recipient. The sequencer includes the request in a batch before the portal can deliver the tokens on Tempo. `requestWithdrawal` rejects a zero amount with `ZeroAmountWithdrawal()` and a zero fallback recipient with `InvalidFallbackRecipient()`.
 
 <ZoneDiagram
   name="protocol-withdrawal"
