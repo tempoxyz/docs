@@ -79,6 +79,8 @@ The token must be a USD-denominated [TIP-20 token](/docs/protocol/tip20/overview
 
 When users pay fees in a different token, the [Fee AMM](/docs/protocol/fees/spec-fee-amm) converts those fees into your chosen token. Each conversion needs a funded pool between the two tokens. Choosing a token doesn't create or fund pools. Before choosing a token other than pathUSD or OUSD, ask Tempo in your validator support channel whether its pools are funded.
 
+YLDS is a mainnet-only option. It's a [registered security](https://www.figure.com/blog/ylds-explained-first-sec-registered-yield-bearing-stablecoin/). Before switching, complete onboarding with Figure for your fee-recipient address. Ask Tempo to confirm the required pools are funded before you submit the change.
+
 #### List tokens on your network
 
 Use a current [node CLI release](/docs/guide/node/installation) to list verified token names and addresses. This read-only command needs no signer:
@@ -113,7 +115,7 @@ tempo consensus set-validator-token 0x20c0000000000000000000006a37da5c996874be \
 
 The preview prints the target contract and calldata. It doesn't simulate execution or check liquidity.
 
-Remove `--dry-run` and add the [signer flag](/docs/guide/node/validator-keys#validator-operator-address-custody) for your fee-recipient address. For example, with a Ledger controlling that address. Use `--aws` or `--wallet-key <PATH>` for other custody:
+Remove `--dry-run` and add the [signer flag](/docs/guide/node/validator-keys#validator-operator-address-custody) for your fee-recipient address. The following commands assume a Ledger controls that address. For other signing methods, replace `--ledger` with `--aws` or `--wallet-key <PATH>` as appropriate.
 
 ::::code-group
 ```bash [Mainnet]
