@@ -158,7 +158,7 @@ Sets the default fee token preference for the caller (user). Requires token to b
 function setValidatorToken(address token) external
 ```
 
-Sets the fee token preference for the caller (validator). Requires token to be a USD TIP-20 token. Cannot be called during a block built by that validator. Emits `ValidatorTokenSet` event. Access: Direct calls only (not via delegatecall).
+Sets the fee token preference for the caller (validator). Requires token to be a USD TIP-20 token. Reverts with `CannotChangeWithinBlock()` if the caller is the current block beneficiary. Emits `ValidatorTokenSet` event. Access: Direct calls only (not via delegatecall).
 
 Fee collection and refund are internal execution-handler hooks. They are not exposed through the FeeManager ABI and cannot be invoked by calling the precompile with a special sender. Before execution, the handler collects the maximum fee and validates conversion liquidity. After execution, it refunds the unused amount, executes any conversion, and records fees for the block's fee recipient.
 
