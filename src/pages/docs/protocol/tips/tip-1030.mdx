@@ -3,7 +3,7 @@ id: TIP-1030
 title: Allow same-tick flip orders
 description: Relaxes the placeFlip validation to allow flipTick to equal tick, enabling flip orders that flip to the same price.
 authors: Dan Robinson
-status: Draft
+status: Mainnet
 related: TIP-1002
 protocolVersion: T5
 supersedes: TIP-1002
@@ -18,7 +18,7 @@ Relaxes the `placeFlip` validation to allow `flipTick == tick`, enabling flip or
 
 ## Motivation
 
-Currently, `placeFlip` requires `flipTick` to be strictly on the opposite side of `tick` (e.g., for a bid, `flipTick > tick`). This prevents use cases like instant token convertibility, where someone wants to place flip orders on both sides at the same tick to create a stable two-sided market that automatically replenishes when orders are filled.
+Requiring `flipTick` to be strictly on the opposite side of `tick` (e.g., for a bid, `flipTick > tick`) prevents use cases like instant token convertibility, where someone wants to place flip orders on both sides at the same tick to create a stable two-sided market that automatically replenishes when orders are filled.
 
 ---
 
@@ -26,10 +26,7 @@ Currently, `placeFlip` requires `flipTick` to be strictly on the opposite side o
 
 ### Modified behavior
 
-The `placeFlip` validation is relaxed to allow `flipTick == tick`:
-
-- **Current behavior**: For bids, `flipTick > tick` required; for asks, `flipTick < tick` required
-- **New behavior**: For bids, `flipTick >= tick` required; for asks, `flipTick <= tick` required
+`placeFlip` allows `flipTick == tick`. For bids, `flipTick >= tick` is required; for asks, `flipTick <= tick` is required. A flip tick on the wrong side reverts with `InvalidFlipTick()`.
 
 ### Events
 
