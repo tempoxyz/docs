@@ -514,7 +514,7 @@ Memo functions `transferWithMemo`, `transferFromWithMemo`, `mintWithMemo`, and `
 ## TIP-403 Transfer Policies
 Transfers and memo transfers require the source to pass `isAuthorizedSender` and the resolved destination to pass `isAuthorizedRecipient`. Minting checks `isAuthorizedMintRecipient` for the resolved destination, in addition to issuer-role, pause, and supply-cap checks. A failed policy check reverts with `PolicyForbids`.
 
-`burn` and `burnWithMemo` burn the issuer's own balance without a TIP-403 policy check. `burnBlocked` requires the source to fail the sender-policy check. `burnAt(from, amount)` MUST require `BURN_AT_ROLE` and an unpaused token. It ignores transfer-policy authorization, debits `from`, reduces total supply, and emits both `Transfer(from, address(0), amount)` and `BurnAt(msg.sender, from, amount)`. Insufficient balance and protected sources revert. If `from == tx.origin`, the burn also consumes the transaction access key's spending limit, including when a contract invokes the burn.
+`burn` and `burnWithMemo` burn the issuer's own balance without a TIP-403 policy check. `burnBlocked` requires the source to fail the sender-policy check. `burnAt(from, amount)` MUST require `BURN_AT_ROLE` and an unpaused token. It ignores transfer-policy authorization, debits `from`, reduces total supply, and emits both `Transfer(from, address(0), amount)` and `BurnAt(msg.sender, from, amount)`. Insufficient balance and protected sources revert. If `from == tx.origin`, the burn also consumes the transaction access key's spending limit, including when a contract invokes the burn. On a Zone, `burnAt` and `burnBlocked` revert with `Unauthorized()`.
 
 ### Receiver-policy holds
 
