@@ -12,7 +12,7 @@ import { MermaidDiagram } from '../../../../components/MermaidDiagram'
 
 Keep selling over [x402](https://x402.org) and get paid in stablecoins on Tempo. Point your x402 middleware at Tempo's facilitator: buyers pay USDC on Base as usual, and each payment arrives as OUSD at your Tempo address.
 
-- **Bound to your payout address.** `tempoX402()` routes ask buyers to sign your payout address into each payment, which `mppx` clients do automatically. Turn it off to accept any x402 client, such as `@x402/fetch`: see [Payout binding](#payout-binding).
+- **Any x402 client.** `tempoX402()` routes accept payments from any x402 client, such as `@x402/fetch` or purl. To make buyers sign your payout address into each payment, see [Payout binding](#payout-binding).
 - **No registration.** An API key and a payout address in `extra.tempoSettlement` are all you need.
 - **No minimum.** Price routes at any amount above 0, up to the maximum per payment that Tempo sets.
 
@@ -227,8 +227,8 @@ async def weather(request: Request, credential: Credential, receipt: Receipt) ->
 
 Every seller shares Tempo's deposit address on Base, so a plain x402 payment doesn't say who gets paid on Tempo. With payout binding, the buyer signs your payout address into the payment's nonce, so nobody else can settle it to another address.
 
-- `tempoX402()` turns it on: routes carry `extra.tempoSettlementBinding: 'nonce-v1'`, and the facilitator refuses payments to them that don't sign it (`unbound_tempo_settlement`). `mppx` clients sign it automatically.
-- To accept any x402 client, such as `@x402/fetch`, pass `tempoX402({ binding: false })` (mppx 0.23.3 or later). Routes that leave `tempoSettlementBinding` out of `extra`, like the mppx and Python tabs above, accept unbound payments.
+- `tempoX402()` leaves it off (mppx 0.23.7 or later), so any x402 client, such as `@x402/fetch` or purl, can pay. Routes that leave `tempoSettlementBinding` out of `extra`, like the mppx and Python tabs above, also accept unbound payments.
+- To turn it on, pass `tempoX402({ binding: true })`: routes carry `extra.tempoSettlementBinding: 'nonce-v1'`, and the facilitator refuses payments to them that don't sign it (`unbound_tempo_settlement`). `mppx` clients sign it automatically; most other x402 clients can't.
 
 ### Check your key at startup
 
