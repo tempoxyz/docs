@@ -126,8 +126,6 @@ senderTag = keccak256(abi.encodePacked(sender, txHash, fallbackNonce))
 
 The `txHash` acts as a blinding factor, a secret value that hides `sender` inside the commitment. Only the sender and sequencer know it. The sender can selectively disclose their identity by revealing `txHash` to any party. That party verifies it against the `senderTag` using the withdrawal's public `fallbackNonce`.
 
-For automated disclosure, the sender can specify a `revealTo` public key. The sequencer encrypts `(sender, txHash)` to that key using ECDH. This populates the `encryptedSender` field in the Tempo-facing withdrawal struct. The destination Zone's sequencer can then attribute incoming cross-Zone deposits automatically.
-
 ## Related
 
 <Cards>
