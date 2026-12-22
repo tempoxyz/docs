@@ -12,7 +12,7 @@ T15 adds post-quantum signatures to Tempo accounts and ships Enterprise Zones.
 T15 is planned to activate on testnet on **January 7, 2027** and on mainnet on **January 12, 2027**. These are target dates. The T15 release is expected around January 4, 2027, and sets the exact activation times and timestamps.
 :::
 
-**Integration note:** T15 adds two post-quantum signature types, `0x06` and `0x0a`, with signatures thousands of bytes long. If you parse or verify Tempo transaction signatures yourself, read the [integration impact](#integration-impact).
+**Integration note:** T15 adds two post-quantum signature types, `0x06` and `0x0a`, and changes several Zone calls and events. Transaction parsers and Zone integrations [need updates before mainnet activation](#integration-impact).
 
 ## Timeline
 
@@ -52,7 +52,7 @@ Read the [T15 meta TIP](https://tips.sh/1158) for the full list of changes, incl
 
 #### Post-quantum signature types
 
-T15 adds two post-quantum key types. Both derive a normal 20-byte Tempo address and work as a standalone account, an access key, or a signer on a [configurable account](/docs/development/configurable-accounts). Tempo recommends SLH-DSA-SHAKE-128s.
+T15 adds two post-quantum key types. Both derive a normal 20-byte Tempo address and work as a standalone account, an access key, or a signer on a [configurable account](/docs/development/configurable-accounts). Tempo recommends SLH-DSA-SHAKE-128s. Neither type can sign as a transaction's fee payer in T15.
 
 If you have a single-key account, upgrade it to a configurable account at the same address. Add a post-quantum signer and make sure classical keys alone can't meet the signing threshold. Revoke and replace any classical access keys.
 
@@ -115,7 +115,67 @@ Read the [specification](https://tips.sh/1171).
 
 ## Integration impact
 
-| Integration | What to do |
-|---|---|
-| Indexers, explorers, custodians and analytics | If you parse or verify Tempo transaction signatures yourself, support `0x06` (7,889 bytes) and `0x0a` (5,262 bytes). Test on testnet after January 7. |
-| Wallets and SDKs | Integrate [configurable accounts](/docs/development/configurable-accounts) so users can add a post-quantum signer at their existing address. Support `0x06` and `0x0a` signing, and estimate network fees with the real signature instead of fixed limits. |
+Test on testnet from January 7 and finish before mainnet activation on January 12. Existing accounts, keys and signature types keep working.
+
+| Integration | What changes | What to do |
+|---|---|---|
+| Indexers, explorers and analytics | Transactions can carry `0x06` and `0x0a` signatures, thousands of bytes long. | Decode both types with the [signature layout](#signature-data) and raise any signature size limits. |
+| Custodians, wallets and SDKs | Accounts, access keys and configurable account signers can use post-quantum keys. | Accept both types where you parse or verify signatures. To offer them, integrate [configurable accounts](/docs/development/configurable-accounts) so users can add a post-quantum signer at their existing address, and estimate network fees with the real signature. |
+| Fee sponsors | You can sponsor transactions from post-quantum accounts. A post-quantum key can't sign as the fee payer in T15. | Keep a secp256k1 fee payer key. |
+| Payment channels | A configurable account can sign its own vouchers. Opening such a channel also emits `OpeningCommitmentRecorded`. | Existing channels need no change. To adopt it, follow the [voucher steps](#configurable-account-voucher-signers). |
+| Zone apps and operators | Some contracts, withdrawal options, events and deposit costs change. | Update your calls, event indexing and gas limits for the [Zone changes](#zone-changes). |
+| Node operators | T15 is a required upgrade. | Install the T15 release before each network activates. It's expected around January 4. |
+
+If you only send or receive TIP-20 transfers on Tempo and don't parse signatures, you don't need to change anything.
+
+### Signature data
+
+Both signatures are the type byte, then the public key, then the signature. All parts have fixed lengths.
+
+| Type byte | RPC `type` | Public key | Signature | Total | `signatureType` in `KeyAuthorized` |
+|---|---|---|---|---|---|
+| `0x06` | `slhDsa128s` | 32 bytes | 7,856 bytes | 7,889 bytes | `4` |
+| `0x0a` | `mlDsa65` | 1,952 bytes | 3,309 bytes | 5,262 bytes | `5` |
+
+RPC responses return the parts as separate fields. This example shows the `signature` object of a `0x76` transaction, with the signature shortened:
+
+```json
+{
+  "signature": {
+    "type": "slhDsa128s",
+    "publicKey": "0x07070707070707070707070707070707dfaa8de70dc502996e73dd8b196ca672",
+    "signature": "0xe3969f4f1b..."
+  }
+}
+```
+
+Both types can also appear inside other signatures. Decode them inside `0x04` access key signatures and `0x05` [multisig signatures](/docs/development/configurable-accounts#multisig-signature-format).
+
+Payment-channel indexers can add this event, which the channel reserve emits when a channel opens with a configurable account signer:
+
+```solidity
+event OpeningCommitmentRecorded(
+    bytes32 indexed channelId,
+    address indexed signer,
+    bytes32 commitment
+);
+```
+
+### Zone changes
+
+These changes apply on Zones or to deposits into them:
+
+- **Permit2 and Multicall3 removed.** Both contracts lose their code on every Zone. Existing Permit2 approvals on a Zone stop working. Replace batched Multicall3 reads with separate calls.
+- **`revealTo` rejected.** `requestWithdrawal` reverts with `InvalidRevealTo` when `revealTo` isn't empty. Stop using authenticated withdrawals (`requestVerifiableWithdrawalSync` in the SDK) before the upgrade.
+- **Bounce-back event changed.** `WithdrawalBounceBackProcessed` adds an indexed `uint64 fallbackNonce` as its second field, so its topic hash changes. Index both versions to keep history.
+- **Deposits need more gas.** Set a gas limit of 1,500,000. Unused gas isn't charged. A deposit below the 900,000 gas minimum reverts with `DepositGasFloorNotMet`.
+- **Org rules cover deposits and withdrawals.** Once an operator turns on identity enforcement, each org must allow its members' deposit and withdrawal addresses.
+- **Restricted views.** `pendingWithdrawalsCount`, `getPendingWithdrawals` and `refunds` no longer accept the sequencer as caller. Operators read them through the operator RPC. Owners can still read their own refunds.
+
+### Test before mainnet
+
+1. **Decode both signature types.** From January 7, send testnet transactions signed by each type. Viem 2.58.15 creates the accounts with `Account.fromSlhDsa128` and `Account.fromMlDsa65`.
+2. **Decode nested signatures.** Repeat with a post-quantum access key and a post-quantum signer on a configurable account.
+3. **Check size limits.** A single `0x06` signature is 7,889 bytes. A `0x05` multisig signature can carry eight of them, about 64 KB in total. Confirm that your database columns, message queues and API responses hold both.
+4. **Check network fees.** Each `0x06` signature uses up to 254,224 gas and each `0x0a` signature up to 124,192 gas, so fixed gas limits can fail.
+5. **Test Zone flows.** If you use Zones, run a deposit, a withdrawal and a bounce-back against the new behavior.
