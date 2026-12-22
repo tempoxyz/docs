@@ -1,43 +1,55 @@
 ---
-title: "Vaults"
-seoTitle: "Earn vaults | Tempo Docs"
-description: "Select an Earn vault by asset, strategy, access rules, and supported deposit and withdrawal operations."
+title: "Choose a vault"
+seoTitle: "Choose an Earn Platform vault | Tempo Docs"
+description: "Select an Earn Platform vault by accepted stablecoin, strategy, costs, access rules, and withdrawal behavior."
 interactive: true
 ogImage: /og/2026-q4/og_2026-q4_docs_earn-vaults_title-f5_v03.png
 ---
 
+import { Cards, Card, OpenApi } from 'vocs'
 import { EarnStrategyCard, EarnStrategyCards } from '../../../components/EarnIllustration'
 import { EarnVaultDemo } from '../../../components/guides/EarnVaultDemo'
 
 <span id="choose-a-vault" />
 
-# Vaults
+# Choose a vault
 
-Choose a vault that accepts the stablecoin your customers hold and supports the access and withdrawal requirements of your product.
+Select a vault that accepts your customers' stablecoin and meets your product's access and withdrawal needs.
 
-An Earn [vault](/docs/earn/how-it-works) is a contract that accepts one stablecoin and issues vault shares, units that represent each account's position. The vault earns from one underlying strategy.
+A [vault](/docs/earn/how-it-works) accepts one stablecoin, earns from one strategy, and issues vault shares to each depositing account. Tempo agrees the vaults for your program. [Contact Tempo](https://tempo.com/contact) to discuss which vaults fit.
 
 <span id="available-vaults" />
+<span id="find-a-vault" />
 
-## Find a vault
+## Check a vault before you offer it
 
-Use the vault address and network agreed for your integration; [contact Tempo](https://tempo.com/contact) to discuss which vaults fit. Evaluate where its returns come from, what customers net, how they exit, and who can deposit. A vault's `verified` flag is `true` when the vault is in Tempo's curated Earn registry. It doesn't describe the strategy's risk or guarantee a return.
+Answer five questions for each vault:
+
+1. **What does it accept?** The vault's `assetToken` must match the stablecoin your customers hold.
+2. **Where do its returns come from?** Read the strategy and what moves its value.
+3. **What do customers net?** Some costs are in the observed rate and some aren't.
+4. **How do customers exit?** Immediate redemption, a queue, or both.
+5. **Who can deposit?** An open share token, or one allowlisted to approved holders.
 
 <span id="inspect-the-selected-vault" />
 
 ### Inspect a vault
 
-The demo starts with the Sentora pathUSD vault on Tempo mainnet. Switch to [Moderato](/docs/quickstart/connection-details), Tempo's testnet, to inspect the pathUSD test vault. Each network lists only its approved demo vault, with live configuration from the [Earn API](/docs/api/earn).
+The demo reads a verified vault from the [Earn Platform API](/docs/api/earn). It starts with the Sentora pathUSD vault on mainnet. Switch to Moderato, Tempo's testnet, to read the pathUSD test vault.
 
 <EarnVaultDemo />
 
-Read your vault's configuration with the Earn API `GET /v1/earn/vaults/{vaultId}` endpoint. Add `include=access,apy,capabilities` to return the access, rate, and operation fields this page uses. Save the vault's `id`, its lowercase contract address, together with its network; the same address on another network is a different contract.
+Read your vault with `GET /v1/earn/vaults/{vaultId}`. Add `include=access,apy,capabilities` for the fields on this page. The request builder starts with the testnet vault.
+
+<OpenApi.Playground operationId="getEarnVault" anchors={false} />
+
+Save the vault's `id` together with its network. The `id` is the vault's contract address in lowercase.
 
 <span id="where-yield-comes-from" />
 
 ## How vaults generate returns
 
-Each vault earns from one strategy. Strategies fall into three categories by the assets they hold:
+Each vault earns from one strategy. Strategies have three categories, set by the assets they hold:
 
 <EarnStrategyCards>
   <EarnStrategyCard strategy="treasuries" title="U.S. Treasuries" description="Tokenized U.S. Treasury bonds and sovereign debt products." />
@@ -45,56 +57,75 @@ Each vault earns from one strategy. Strategies fall into three categories by the
   <EarnStrategyCard strategy="lending" title="Collateralized lending" description="Onchain lending pools. Rates move with borrow demand." />
 </EarnStrategyCards>
 
-An engine is the contract that connects an Earn vault to its underlying strategy. The vault configuration reports its `engine` and accepted asset (`assetToken`); available strategies vary by network. Engines connect to their source in one of three ways:
+The vault's engine connects it to the strategy. The API returns the engine's address, its `type`, and its `venue`. Engines connect in one of three ways:
 
-| Source | How it connects to Earn |
+| Connection | How the engine connects |
 | --- | --- |
-| **Lending** | An engine deposits into an underlying lending vault. |
-| **Managed strategies** | An engine connects to a provider-managed vault that allocates funds across its strategy. |
-| **Tokenized assets** | An engine accesses an asset, such as tokenized treasuries or private credit, through a supported liquidity pool. |
+| **Lending** | The engine deposits into an underlying lending vault. |
+| **Managed strategy** | The engine deposits into a provider-managed vault that allocates funds across its strategy. |
+| **Tokenized asset** | The engine holds an asset, such as tokenized treasuries or private credit, through a supported liquidity pool. |
+
+<span id="what-changes-a-positions-value" />
 
 ## What changes a position's value
 
-A vault share's value moves with its strategy's returns, losses, and fees. A `verified` vault carries these risks too.
+A share's value moves with its strategy's returns, losses, and fees. A verified vault carries these risks too.
 
 | Strategy | What moves value |
 | --- | --- |
 | **U.S. Treasuries** | Interest rates, and the tokenized product's issuer and redemption terms. |
 | **Institutional credit** | Borrower repayment. A default reduces value. |
-| **Collateralized lending** | Borrow demand sets the rate. A loan whose collateral falls short can cause a loss. |
+| **Collateralized lending** | Borrow demand sets the rate. A loan with too little collateral can cause a loss. |
+
+<span id="what-customers-net" />
 
 ## What customers net
 
-The vault's `apy` object reports observed rates, measured over a past window. Its `apy.vault` rate already reflects [Earn fees](/docs/earn/how-it-works#fees-and-revenue-share), the share of returns a vault pays to fee recipients such as your platform, and the underlying venue's fees. Show the remaining costs before the account deposits:
+The vault's `apy` object reports observed rates over a past measurement window. The `apy.vault` rate already includes Earn Platform fees and the venue's fees. Show the other costs before the account deposits:
 
 | Cost | Where it appears |
 | --- | --- |
-| **Earn fees** | Already in the share price and `apy.vault`. The vault's `state.feesActive` field reports whether it charges them. |
-| **Underlying venue fees** | Already in the engine's reported value. |
-| **Provider deposit, management, and withdrawal fees** | Read them from the strategy provider's terms before presenting a rate. |
-| **Network fees** | Each deposit and withdrawal transaction. |
-| **Moving funds from another network** | Each [Routes](/docs/routes) quote, in and out. Routes moves stablecoins between Tempo and other networks. |
-| **Rewards** | Reported separately in the `apy` object, under temporary terms. |
+| **Earn Platform fees** | In the share price and `apy.vault`. `state.feesActive` reports whether the vault charges them. See [Fees and revenue share](/docs/earn/fees). |
+| **Venue fees** | In the engine's reported value. |
+| **Provider deposit, management, and withdrawal fees** | In the strategy provider's terms. Read them before you show a rate. |
+| **Network fees** | On each deposit and withdrawal transaction. |
+| **Moving funds from another network** | On each [Routes](/docs/routes) quote, in and out. |
+| **Rewards** | In the `apy` object, separate from the vault rate. Rewards have temporary terms. |
 
-An observed APY describes a measurement window; it is not a promised return.
+An observed APY describes a past window. It isn't a promised return.
 
 <span id="liquidity-and-fees" />
+<span id="how-customers-exit" />
 
 ## How customers exit
 
 Check withdrawal support in the vault's `capabilities` object before the first deposit:
 
-| Path | Vault support | Settlement | When liquidity is short |
+| Path | Capability | Settlement | When liquidity is short |
 | --- | --- | --- | --- |
-| **Immediate redemption** | `capabilities.redeem` | In the redemption transaction | Fails; it does not enter a queue. |
-| **Queued withdrawal** | `capabilities.asyncRedeem` | A request, then a later claim | Waits in the queue. |
+| **Immediate redemption** | `capabilities.redeem` | In the redemption transaction | The transaction reverts. It doesn't enter a queue. |
+| **Exact-amount withdrawal** | `capabilities.exactWithdraw` | In the withdrawal transaction | The transaction reverts. |
+| **Queued withdrawal** | `capabilities.asyncRedeem` | A request, then a later claim | The request waits in the queue. |
 
-The vault's `instantLiquidity` field is the amount, in asset base units, that the strategy would release right now across the whole vault. It isn't a quote for one account, and `null` means the engine can't report a reliable value. [Withdraw](/docs/earn/withdraw) covers the exit flow.
+The vault's `instantLiquidity` field is the amount that the strategy can release now, in asset base units. It isn't a quote for one account. A `null` value means the engine can't report a reliable amount. [Withdraw](/docs/earn/withdraw) explains each path.
 
 <span id="eligibility-and-risk" />
+<span id="who-can-deposit" />
 
 ## Who can deposit
 
-A vault accepts one stablecoin, and `access.status` reports whether its share token is `open` or `allowlisted` to approved holders. Before enabling a deposit, check the accepted asset, the access status, `state.depositsPaused`, and the operations listed in `capabilities`. The Earn API only reads data; submit deposits and withdrawals with [Viem's Earn actions](/docs/earn/integrate#deposit-into-a-vault) or a direct contract call.
+Check these fields before you turn on deposits:
 
-Continue with [Deposit](/docs/earn/integrate).
+- **`access.status`.** `open` accepts any holder. `allowlisted` accepts only approved holders.
+- **`capabilities.deposit`.** Must be `true`.
+- **`state.depositsPaused`.** Must be `false`.
+
+An allowlisted vault uses a TIP-403 policy on its share token. Only approved accounts can receive shares. Holders can always send or redeem the shares they hold. The [partner overview](/docs/earn/providers#access-controls) explains this policy.
+
+## Related
+
+<Cards>
+  <Card title="Deposit" description="Use for depositing stablecoins into the vault you chose." to="/docs/earn/integrate" icon="lucide:arrow-down-left" />
+  <Card title="Fees and revenue share" description="Covers fee types, the high-water mark, and fee accruals." to="/docs/earn/fees" icon="lucide:percent" />
+  <Card title="Private positions" description="Use for vaults that route Zone balances privately." to="/docs/earn/private" icon="lucide:lock" />
+</Cards>

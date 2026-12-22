@@ -1,15 +1,15 @@
 ---
-title: "How Earn works"
-seoTitle: "How Earn works | Tempo Docs"
-description: "Understand how deposits become vault shares, how shares are valued, how fees share returns, and what is available to withdraw."
+title: "How it works"
+seoTitle: "How the Tempo Earn Platform works | Tempo Docs"
+description: "How deposits become vault shares, how shares get their value, who operates each part of a vault, and what an account can withdraw."
 ogImage: /og/2026-q4/og_2026-q4_docs_earn-how-it-works_title-f5_v02.png
 ---
 
 import { EarnIllustration } from '../../../components/EarnIllustration'
 
-# How Earn works
+# How it works
 
-When your application deposits stablecoins into a vault, the account receives shares representing its position. Use the shares' current asset value to display an earning balance, and the vault's withdrawal interface to return stablecoins to the account.
+A Tempo Earn Platform vault turns a stablecoin deposit into vault shares that earn from one strategy.
 
 <EarnIllustration
   name="flow"
@@ -17,42 +17,82 @@ When your application deposits stablecoins into a vault, the account receives sh
   caption="Each vault connects to one strategy through its engine."
 />
 
-| Component | Role |
+<span id="vault-components" />
+
+## Parts of a vault
+
+A vault is a set of contracts on Tempo. Each part has one job:
+
+| Part | Job |
 | --- | --- |
-| **Vault** | Accepts deposits and accounts for positions. |
-| **Vault shares** | Units representing an account's position in the vault. Check the selected vault's share token and contract interface. |
-| **Engine** | Connects the vault to a lending market, managed strategy, or liquidity pool. |
+| **Vault** (`EarnVault`) | Accepts deposits of one stablecoin, issues shares, and processes withdrawals. |
+| **Vault shares** (`EarnShare`) | A TIP-20 token. Each share is a unit of an account's position in the vault. |
+| **Engine** | Connects the vault to its strategy, such as a lending market, a managed strategy, or a liquidity pool. It reports the value of the vault's assets. |
+| **Fees** (`EarnFees`) | Calculates fees on returns and holds the fee shares that each fee recipient claims. |
 
-A share is not necessarily worth one stablecoin. Its value changes with the underlying strategy's returns, losses, and fees. An account's **position value** is the asset value of all its shares; **earnings** are returns over a period, separate from deposits and withdrawals.
+The [Earn Platform API](/docs/api/earn) returns the vault's accepted asset (`assetToken`), share token, engine, accounting state, and supported operations.
 
-The account that deposits holds the shares: each customer's account, or a company account that your ledger allocates.
+<span id="who-does-what" />
 
-The [Earn API](/docs/api/earn) exposes the vault's engine, share token, accepted asset, accounting state, and supported operations.
+## Who does what
 
-## Keep value and liquidity separate
+| Role | Responsibility |
+| --- | --- |
+| **Account** | Holds stablecoins, signs the deposit, and holds the shares. This is a customer account, or a company account that your ledger allocates. |
+| **Platform** | Your application. It shows vaults, builds deposits and withdrawals, and shows balances. It can be a fee recipient. |
+| **Vault operator** | Deploys and configures the vault: its fees, deposit cap, access policy, and emergency roles. |
+| **Strategy provider** | Runs the underlying venue, such as a lending market or a tokenized treasury product. |
+| **Tempo** | Publishes reviewed Earn Platform contract releases, curates the verified vault registry, and runs the Earn Platform API. |
 
-A position's value isn't necessarily the amount the account can withdraw immediately. Read the vault's withdrawal methods and current terms before showing funds as available.
+The [partner overview](/docs/earn/providers) explains the operator and provider roles in detail.
 
-A vault's `verified` flag marks a curated listing, not a risk rating or a guaranteed return. [Choose a vault](/docs/earn/vaults) based on its accepted asset, access rules, strategy, and withdrawal behavior.
+<span id="deposit-lifecycle" />
 
-## Fees and revenue share
+## Deposit to withdrawal
 
-A vault can pay a share of its returns to fee recipients, such as your platform. Earn fees apply only to returns above the vault's previous high in value per share, never to deposited principal.
+1. **Deposit.** The account approves the vault and calls `deposit`. The vault moves the stablecoins into the strategy through its engine.
+2. **Issue shares.** The vault issues shares to the account. The number of shares depends on the current share price.
+3. **Earn.** The strategy earns returns. The share price moves with returns, losses, and fees.
+4. **Withdraw.** The account redeems shares. The vault returns stablecoins at the current share price, immediately or through a queue.
 
-<EarnIllustration
-  name="revenue-share"
-  alt="Illustrative split of $100.00 in returns: 20%, or $20.00, to your business as a fee recipient and 80%, or $80.00, to your customers."
-/>
+A transfer of stablecoins to the vault address doesn't create a position. Only a `deposit` call issues shares.
 
-| Fee | How it is calculated | Example on a 5% return |
-| --- | --- | --- |
-| **Fixed fee** | A percentage of positive returns, paid to one recipient. A vault supports up to four. | A 20% fee leaves customers 4% and pays the recipient 1%. |
-| **Excess-return fee** | A percentage of returns above a target rate for customers, paid to one recipient. | A 4% target with a 100% fee leaves customers 4% and pays the recipient the remaining 1%. |
+<span id="share-value" />
 
-At 1%, $10 million in balances earns the fee recipient $100,000 a year. Returns vary, so the fee amount does too.
+## Shares and value
 
-The vault takes fees by issuing new shares for its fee recipients, so the share price and the observed `apy.vault` already reflect them. Fees charged by the underlying venue are reflected in the engine's reported value. See [what customers net](/docs/earn/vaults#what-customers-net) for the costs outside the observed rate.
+A share isn't necessarily worth one stablecoin. Its value is the share price, which changes with the strategy's results.
 
-Fee terms are set per vault; `state.feesActive` reports whether a vault charges Earn fees. [Contact Tempo](https://tempo.com/contact) to configure fee recipients for your Earn program.
+Keep these amounts distinct in your app:
 
-Continue with [Deposit](/docs/earn/integrate), then [show balances and earnings](/docs/earn/balances). If you operate a yield strategy, see [Connect a strategy](/docs/earn/providers).
+- **Share balance.** The number of shares the account holds, in share base units. It isn't a stablecoin amount.
+- **Position value.** The share balance multiplied by the share price, in the vault's stablecoin.
+- **Earnings.** The change in value over a period. Deposits, withdrawals, and share transfers aren't earnings.
+- **Available to withdraw.** The amount the vault can return now, through a supported withdrawal path.
+
+<span id="keep-value-and-liquidity-separate" />
+
+## Value and liquidity
+
+Position value isn't always the amount that the account can withdraw now. The vault pays withdrawals from the liquidity that its strategy can release. A lending market with high utilization can release less than the total value of the vault.
+
+A vault supports one or both withdrawal paths:
+
+- **Immediate redemption.** The account receives stablecoins in the redemption transaction. The transaction reverts when liquidity is short.
+- **Queued withdrawal.** The account requests a withdrawal, then claims the stablecoins when the vault settles it.
+
+Read the vault's `capabilities` before you show funds as available. [Withdraw](/docs/earn/withdraw) explains both paths.
+
+<span id="fees-and-revenue-share" />
+
+## Fees on returns
+
+A vault can charge fees on its returns and pay them to fee recipients, such as your platform. Fees apply only to returns above the vault's previous high share price. They never apply to deposited principal.
+
+The vault takes fees as new shares, so the share price already includes them. [Fees and revenue share](/docs/earn/fees) explains fee types, the high-water mark, and how to read fee accruals.
+
+<span id="verified-vaults" />
+
+## Verified vaults
+
+The Earn Platform API reads any compatible vault from chain state. A vault's `verified` flag is `true` when the vault is in Tempo's curated Earn Platform registry. The flag isn't a risk rating, and it doesn't guarantee a return. [Choose a vault](/docs/earn/vaults) on its asset, strategy, access rules, and withdrawal behavior.

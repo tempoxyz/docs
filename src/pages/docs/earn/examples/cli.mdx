@@ -1,0 +1,165 @@
+---
+title: "CLI example"
+seoTitle: "Earn Platform CLI example | Tempo Docs"
+description: "Run a complete testnet deposit, position read, and withdrawal against a verified Earn Platform vault from a terminal with Foundry's Cast."
+---
+
+import { Cards, Card } from 'vocs'
+
+<span id="earn-cli-example" />
+
+# CLI example
+
+Run every step of a testnet deposit and withdrawal from a terminal with Cast.
+
+[Deposit](/docs/earn/integrate) and [Withdraw](/docs/earn/withdraw) explain each step. This page keeps the commands together, with shell variables for every input. It uses testnet funds only.
+
+<span id="set-up-the-cli" />
+
+## Set up the CLI
+
+:::::steps
+
+### Install the tools
+
+Install the [current Foundry release with Tempo support](/docs/sdk/foundry), and Python 3 for integer math. The write commands use `--tempo.fee-token` to pay network fees in pathUSD.
+
+### Create a test keystore
+
+Create a keystore for testnet only. Cast asks for its password when it signs. Don't use this account for real funds.
+
+```bash [Terminal]
+cast wallet new ~/.foundry/keystores tempo-earn-test
+```
+
+### Set the variables
+
+```bash [Terminal]
+set -euo pipefail
+KEYSTORE=tempo-earn-test
+TEMPO_RPC_URL=https://rpc.moderato.tempo.xyz
+VAULT=0x20147491b5701dea880263241c335caca9be326d
+ASSET_TOKEN=0x20c0000000000000000000000000000000000000 # pathUSD
+SHARE_TOKEN=0x20c0000000000000000000006ac30cbdea0747fa # Test vault shares
+ASSET_AMOUNT=1000000 # 1 pathUSD, 6 decimals
+ACCOUNT=$(cast wallet address --account "$KEYSTORE")
+
+# Sets a minimum output 0.5% below a quote, in integer math.
+minimum_output() {
+  python3 - "$1" <<'PYTHON'
+import sys
+amount = int(sys.argv[1])
+if amount <= 0:
+    raise ValueError("The quote must be positive")
+print(max(1, amount * 9950 // 10000))
+PYTHON
+}
+```
+
+### Check the network and the vault
+
+Confirm that the chain ID is `42431`. Confirm that the asset and share token match the variables, and that deposits aren't paused.
+
+```bash [Terminal]
+cast chain-id --rpc-url "$TEMPO_RPC_URL"
+cast call "$VAULT" 'asset()(address)' --rpc-url "$TEMPO_RPC_URL"
+cast call "$VAULT" 'earnShare()(address)' --rpc-url "$TEMPO_RPC_URL"
+cast call "$VAULT" 'depositsPaused()(bool)' --rpc-url "$TEMPO_RPC_URL"
+```
+
+### Fund the account
+
+Request testnet funds. Wait for the faucet transactions to confirm before you continue.
+
+```bash [Terminal]
+cast rpc tempo_fundAddress "$ACCOUNT" --rpc-url "$TEMPO_RPC_URL"
+```
+
+:::::
+
+<span id="deposit" />
+
+## Deposit
+
+:::::steps
+
+### Approve the stablecoins
+
+```bash [Terminal]
+cast erc20 approve "$ASSET_TOKEN" "$VAULT" "$ASSET_AMOUNT" \
+  --rpc-url "$TEMPO_RPC_URL" --account "$KEYSTORE" \
+  --tempo.fee-token "$ASSET_TOKEN"
+```
+
+### Quote the shares
+
+```bash [Terminal]
+QUOTED_SHARES=$(cast call "$VAULT" \
+  'deposit(uint256,address,uint256)(uint256)' \
+  "$ASSET_AMOUNT" "$ACCOUNT" 1 --from "$ACCOUNT" \
+  --rpc-url "$TEMPO_RPC_URL" --json | \
+  python3 -c 'import json,sys; print(json.load(sys.stdin)[0])')
+MIN_SHARES=$(minimum_output "$QUOTED_SHARES")
+```
+
+### Make the deposit
+
+```bash [Terminal]
+cast send "$VAULT" 'deposit(uint256,address,uint256)' \
+  "$ASSET_AMOUNT" "$ACCOUNT" "$MIN_SHARES" \
+  --rpc-url "$TEMPO_RPC_URL" --account "$KEYSTORE" \
+  --tempo.fee-token "$ASSET_TOKEN"
+```
+
+### Read the share balance
+
+The withdrawal redeems this full balance. For a partial withdrawal, set a smaller positive `SHARE_AMOUNT`.
+
+```bash [Terminal]
+SHARE_AMOUNT=$(cast erc20 balance "$SHARE_TOKEN" "$ACCOUNT" \
+  --rpc-url "$TEMPO_RPC_URL")
+```
+
+:::::
+
+<span id="withdraw" />
+
+## Withdraw
+
+:::::steps
+
+### Quote the output
+
+```bash [Terminal]
+ASSET_QUOTE=$(cast call "$VAULT" 'previewRedeem(uint256)(uint256)' \
+  "$SHARE_AMOUNT" --rpc-url "$TEMPO_RPC_URL" --json | \
+  python3 -c 'import json,sys; print(json.load(sys.stdin)[0])')
+MIN_ASSETS=$(minimum_output "$ASSET_QUOTE")
+```
+
+### Approve the shares and redeem
+
+```bash [Terminal]
+cast erc20 approve "$SHARE_TOKEN" "$VAULT" "$SHARE_AMOUNT" \
+  --rpc-url "$TEMPO_RPC_URL" --account "$KEYSTORE" \
+  --tempo.fee-token "$ASSET_TOKEN"
+cast send "$VAULT" 'redeem(uint256,address,uint256)' \
+  "$SHARE_AMOUNT" "$ACCOUNT" "$MIN_ASSETS" \
+  --rpc-url "$TEMPO_RPC_URL" --account "$KEYSTORE" \
+  --tempo.fee-token "$ASSET_TOKEN"
+```
+
+### Confirm the balance
+
+```bash [Terminal]
+cast erc20 balance "$ASSET_TOKEN" "$ACCOUNT" --rpc-url "$TEMPO_RPC_URL"
+```
+
+:::::
+
+## Related
+
+<Cards>
+  <Card title="Viem example" description="Use for running the same flow from one TypeScript script." to="/docs/earn/example" icon="lucide:file-code" />
+  <Card title="Balances and earnings" description="Use for reading positions and earnings through the API." to="/docs/earn/balances" icon="lucide:chart-line" />
+</Cards>
