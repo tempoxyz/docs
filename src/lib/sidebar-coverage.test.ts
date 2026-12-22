@@ -68,9 +68,7 @@ describe('documentation sidebar coverage', () => {
       expect(linkedRoutes, `${parent} links to the supporting page`).toContain(route)
       return
     }
-    // Historical local proposals use the canonical TIP directory linked under Network.
-    const navigationRoute = route.startsWith('/docs/protocol/tips/tip-') ? 'https://tips.sh' : route
-    expect(sidebarLinks(route).has(navigationRoute), route).toBe(true)
+    expect(sidebarLinks(route).has(route), route).toBe(true)
   })
 })
 

@@ -236,6 +236,8 @@ describe('docs routing redirects', () => {
       '/developers/docs/protocol/tips',
       '/docs/protocol/tips',
       '/protocol/tips',
+      '/developers/docs/protocols/tips',
+      '/docs/protocols/tips',
     ])('redirects %s to tips.sh at the edge', (source) => {
       expect(findRedirect(source)).toMatchObject({
         source,
