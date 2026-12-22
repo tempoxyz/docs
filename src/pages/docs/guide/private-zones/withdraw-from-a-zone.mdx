@@ -47,7 +47,7 @@ A direct withdrawal moves `OUSD` test tokens from **Zone A** back to your public
 
 These snippets assume a signed-in `rootClient` on Tempo, a derived `zoneAClient`, and the usual token constants in scope. The calls target the sandbox's SDK interfaces.
 
-Standard withdrawals omit an encrypted sender disclosure. Authenticated withdrawals attach sender details encrypted to the holder of the `revealTo` public key. Both flows keep the public recipient and amount visible.
+Use **Standard** from [T15](/docs/protocol/upgrades/t15#zone-changes) onward. It calls `requestWithdrawalSync`, which leaves `revealTo` empty. Both modes make the recipient and amount public on Tempo.
 
 <Tabs stateKey="zone-withdrawal-example-mode">
   <Tab title="Standard">
@@ -71,7 +71,9 @@ console.log(receipt.blockNumber)
 ```
 
   </Tab>
-  <Tab title="Authenticated">
+  <Tab title="Authenticated (pre-T15 only)">
+
+Before T15, the sequencer encrypts the sender's details to the `revealTo` public key. From T15, the outbox rejects this request with `InvalidRevealTo`.
 
 ```ts
 import { parseUnits } from 'viem'
