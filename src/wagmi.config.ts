@@ -25,6 +25,7 @@ import {
   useConnectors,
   webSocket,
 } from 'wagmi'
+import { coinbaseWallet, metaMask, walletConnect } from 'wagmi/connectors'
 import { paymentToken } from './components/guides/tokens'
 import { demoWalletAuthorization } from './lib/demo-wallet-authorization'
 import { passkey } from './lib/passkeyConnector'
@@ -61,7 +62,11 @@ export const routesSourceChains = [mainnet, base, polygon, bsc, monad, hyperEvm]
 export const tempoChainIds: ReadonlySet<number> = new Set([chain.id, tempo.id])
 
 export function getConfig(options: getConfig.Options = {}) {
-  const { multiInjectedProviderDiscovery = false, accessKey = true } = options
+  const {
+    multiInjectedProviderDiscovery = false,
+    accessKey = true,
+    walletConnectors = false,
+  } = options
   const e2e = import.meta.env.VITE_E2E === 'true'
   const wallet = tempoId({
     // In a browser, the page's origin is the client ID. Prerendering has no page, and never signs in.
@@ -104,7 +109,11 @@ export function getConfig(options: getConfig.Options = {}) {
       : [tempo, chain, ...routesSourceChains],
     // The private Zone guides sign Zone transactions with a passkey account's root key, which
     // Tempo's access keys can't do, so they use a passkey connector.
-    connectors: [wallet, passkey({ rpId })],
+    connectors: [
+      wallet,
+      passkey({ rpId }),
+      ...(walletConnectors && typeof window !== 'undefined' ? browserWalletConnectors() : []),
+    ],
     multiInjectedProviderDiscovery,
     storage: createStorage<Record<string, unknown>>({
       // Pages that move real funds keep wallet connections, and the addresses in them, for the
@@ -146,6 +155,41 @@ export function getConfig(options: getConfig.Options = {}) {
   })
 }
 
+/** The WalletConnect Cloud project of the docs site. Project IDs are public. */
+export const walletConnectProjectId = 'ba7804e457fbb5f1375cbdc14e679617'
+
+/**
+ * The connect dialog's wallets: MetaMask and Coinbase Wallet through their own SDKs, and
+ * WalletConnect for any other mobile wallet. Each SDK loads only when the reader picks it. The
+ * docs render their own QR codes from each connector's `display_uri` message, so the SDKs run
+ * without their modals.
+ */
+function browserWalletConnectors() {
+  const dapp = {
+    name: 'Tempo Docs',
+    url: globalThis.location.origin,
+    iconUrl: `${globalThis.location.origin}/icon-light.png`,
+  }
+  return [
+    metaMask({ dapp, ui: { headless: true } }),
+    coinbaseWallet({
+      appName: dapp.name,
+      appLogoUrl: dapp.iconUrl,
+      preference: { options: 'all' },
+    }),
+    walletConnect({
+      projectId: walletConnectProjectId,
+      showQrModal: false,
+      metadata: {
+        name: dapp.name,
+        description: 'Try Tempo Routes in your browser.',
+        url: dapp.url,
+        icons: [dapp.iconUrl],
+      },
+    }),
+  ]
+}
+
 export namespace getConfig {
   export type Options = Partial<Pick<CreateConfigParameters, 'multiInjectedProviderDiscovery'>> & {
     /**
@@ -154,6 +198,11 @@ export namespace getConfig {
      * which requests a short-lived mainnet access key instead.
      */
     accessKey?: boolean
+    /**
+     * Add the connect dialog's MetaMask, Coinbase Wallet and WalletConnect connectors. Defaults to
+     * false.
+     */
+    walletConnectors?: boolean
   }
 }
 
