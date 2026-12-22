@@ -3,7 +3,7 @@ id: TIP-1031
 title: Embed consensus context in the block Header
 description: Embed consensus context into the block header
 authors: Hamdi, Janis
-status: Approved
+status: Mainnet
 related: N/A
 protocolVersion: T4
 ogImage: /og/2026-q4/og_2026-q4_docs_protocol-tips-tip-1031_title-f5_v02.png
@@ -26,13 +26,13 @@ By embedding the context into the header, Tempo blocks can implement the require
 
 ## Specification
 
-When activated, a new field, `Option<Context>` is added as the **last** field of `TempoHeader`, which must be set on every subsequent block containing consensus metadata. The field follows the trailing‑optional pattern used by Ethereum's fork‑activated header fields (e.g. `base_fee_per_gas`, `blob_gas_used`): when `None`, it is omitted entirely from the RLP stream, preserving existing block hashes for pre‑activation headers.
+`TempoHeader` carries an `Option<TempoConsensusContext>` as its **last** field. Each non-genesis block produced on Mainnet MUST set it. The field follows the trailing‑optional pattern used by Ethereum's fork‑activated header fields (e.g. `base_fee_per_gas`, `blob_gas_used`): when `None`, it is omitted entirely from the RLP stream, preserving existing block hashes for pre‑activation headers.
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, RlpEncodable, RlpDecodable)]
 #[cfg_attr(feature = "reth-codec", derive(reth_codecs::Compact))]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct Context {
+pub struct TempoConsensusContext {
   pub epoch: u64,
   pub view: u64,
   pub parent_view: u64,
@@ -40,7 +40,7 @@ pub struct Context {
 }
 ```
 
-The `Context` adds 4 fields: 3 `u64` values and one 32-byte `Ed25519PublicKey`, totaling 56 bytes raw. The field required to construct the [context required by simplex](https://github.com/commonwarexyz/monorepo/blob/main/consensus/src/simplex/types.rs#L22), not present in this struct can be computed using properties of the block, `parent_hash` -&gt; `parent_digest`.
+The `TempoConsensusContext` contains 4 fields: 3 `u64` values and one 32-byte `Ed25519PublicKey`, totaling 56 bytes raw. The field required to construct the [context required by simplex](https://github.com/commonwarexyz/monorepo/blob/main/consensus/src/simplex/types.rs#L22), not present in this struct can be computed using properties of the block, `parent_hash` -&gt; `parent_digest`.
 
 **RLP**: Each `u64` encodes to at most 9 bytes (1‑byte prefix + 8 bytes); the proposer public key encodes to 33 bytes (1‑byte prefix + 32 bytes). The context payload is at most 60 bytes, plus a 2-byte RLP list header. Decoding also validates that the proposer bytes form an Ed25519 public key. Pre‑activation headers incur zero overhead.
 
@@ -48,20 +48,11 @@ The `Context` adds 4 fields: 3 `u64` values and one 32-byte `Ed25519PublicKey`, 
 
 ### Block Production
 
-When activated the proposals must:
-
-1. Construct the `Context` from the information provided from the consensus engine.
-2. **MUST** set the context field on the header.
-
-If not activated, the context field **MUST** be `None`.
+The proposer **MUST** construct the `TempoConsensusContext` from the consensus engine’s round information and set it on the header.
 
 ### Block Verification
 
-During `Automaton::verify()` step:
-
-1. If not activated, the context **MUST** be `None`.
-2. If activated, the context **MUST** be set and match the information provided by the consensus engine.
-3. Continue with verification as-is. 
+Validators **MUST** reject a proposal whose header has no consensus context or whose context doesn't match the consensus round.
 
 Important to note the immediate switch to `Deferred` is __not strictly required__. For example a validator can choose an implementation that preserves synchronous verification. This validator simply does not contribute to the reduced latency in forming the notarization certificate.
 
@@ -73,7 +64,7 @@ The Genesis block MUST have the consensus context set to `None`.
 
 ## Invariants
 
-1. **Context presence**: Every block beyond genesis when activated has a set `Context`.
+1. **Context presence**: Every current non-genesis block has a set `TempoConsensusContext`.
 
 2. **Context correctness**: The encoded context MUST exactly match the `Context` provided by the consensus engine when the block was proposed. Validators MUST reject blocks where the embedded context does not match.
 
