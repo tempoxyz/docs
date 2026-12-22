@@ -101,14 +101,15 @@ describe('docs SEO metadata', () => {
     expect(auditedPages.length).toBeGreaterThanOrEqual(115)
 
     for (const { file, source } of auditedPages) {
+      const h1 = authoredH1(source)
       const title = frontmatterString(source, 'title')
       const seoTitle = frontmatterString(source, 'seoTitle')
 
       expect(title, file).toBeTruthy()
-      expect(authoredH1(source), file).toBe(title)
+      expect(h1, file).toBe(title)
       expect(seoTitle, file).toBeTruthy()
       expect(seoTitle, file).not.toContain('—')
-      expect(authoredH1(source), file).not.toContain('—')
+      expect(h1, file).not.toContain('—')
     }
   })
 
