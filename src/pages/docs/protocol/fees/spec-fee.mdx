@@ -56,13 +56,14 @@ Before the execution of each transaction, the protocol takes the following steps
 
 * Determine the [`fee_payer`](#fee-payer) of the transaction.
 * Determine the `fee_token` of the transaction, according to the [rules for fee token preferences](#fee-token-preferences). If the fee token cannot be determined, the transaction is invalid.
-* Compute the `max_fee` of the transaction as `ceil(gas_limit * gas_price / 10^12)` in token base units, using the effective gas price.
-* Deduct `max_fee` from the `fee_payer`'s balance of `fee_token`. If `fee_payer` does not have sufficient balance in `fee_token`, the transaction is invalid.
-* Check that the [fee AMM](/docs/protocol/fees/spec-fee-amm) can convert `max_fee` from `fee_token` to the validator's preferred fee token: the pool must hold at least `floor(max_fee * 0.9970)` of the validator token (on a two-hop route, each hop's output is rounded down in turn). If there is insufficient liquidity, the transaction is invalid. That output is reserved in each pool on the route for the rest of the transaction.
+* Require the `fee_payer`'s balance of `fee_token` to cover `ceil(gas_limit * max_fee_per_gas / 10^12)` in token base units (`gasPrice` for legacy transactions). If the balance is insufficient, the transaction is invalid.
+* Compute the `upfront_fee` of the transaction as `ceil(gas_limit * gas_price / 10^12)` in token base units, using the effective gas price.
+* Deduct `upfront_fee` from the `fee_payer`'s balance of `fee_token`. If `fee_payer` does not have sufficient balance in `fee_token`, the transaction is invalid.
+* Check that the [fee AMM](/docs/protocol/fees/spec-fee-amm) can convert `upfront_fee` from `fee_token` to the validator's preferred fee token: the pool must hold at least `floor(upfront_fee * 0.9970)` of the validator token (on a two-hop route, each hop's output is rounded down in turn). If there is insufficient liquidity, the transaction is invalid. That output is reserved in each pool on the route for the rest of the transaction.
 
 After the execution of each transaction:
 
-* Compute the actual fee as `ceil(gas_used * gas_price / 10^12)` in token base units, using the effective gas price. Compute `refund_amount` as `max_fee` minus this rounded actual fee.
+* Compute the actual fee as `ceil(gas_used * gas_price / 10^12)` in token base units, using the effective gas price. Compute `refund_amount` as `upfront_fee` minus this rounded actual fee.
 * Credit the `fee_payer`'s address with `refund_amount` of `fee_token`.
 * Log a `Transfer` event from the user to the [fee manager contract](/docs/protocol/fees/spec-fee-amm) for the net amount of the fee payment.
 
@@ -125,7 +126,7 @@ The protocol checks for token preferences in five ways, with this order of prece
 The protocol checks preferences at each of these levels, stopping at the first one at which a preference is specified. At that level, the protocol performs the following checks. If any of the checks fail, the transaction is invalid (without looking at any further levels):
 
 * The token must be a TIP-20 token whose currency is USD.
-* The user must have sufficient balance in that token to pay the `gasLimit` on the transaction at the transaction's `gasPrice`.
+* The fee payer must have sufficient balance in that token to cover `ceil(gasLimit * maxFeePerGas / 10^12)` base units (`gasPrice` for legacy transactions).
 * There must be sufficient liquidity on the [fee AMM](/docs/protocol/fees/spec-fee-amm), as discussed in that specification.
 
 If no preference is specified at the transaction, account, or contract level, the protocol falls back to [pathUSD](#pathusd). From T13, the fallback is an [ordered list](#ordered-fallback-from-t13).
