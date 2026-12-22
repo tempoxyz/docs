@@ -7,7 +7,7 @@ ogImage: /og/2026-q4/og_2026-q4_docs_guide-private-zones-withdraw-from-a-zone_ti
 ---
 
 import * as Demo from '../../../../components/guides/Demo.tsx'
-import { Card, Cards, Tab, Tabs } from 'vocs'
+import { Card, Cards } from 'vocs'
 import { WithdrawFromZone } from '../../../../components/guides/zones/WithdrawFromZone.tsx'
 
 export const withdrawalZoneBalances = [{ label: 'Zone A', token: Demo.ousd, zone: 6 }]
@@ -45,12 +45,7 @@ A direct withdrawal moves `OUSD` test tokens from **Zone A** back to your public
 
 ## Code Examples
 
-These snippets assume a signed-in `rootClient` on Tempo, a derived `zoneAClient`, and the usual token constants in scope. The calls target the sandbox's SDK interfaces.
-
-Standard withdrawals omit an encrypted sender disclosure. Authenticated withdrawals attach sender details encrypted to the holder of the `revealTo` public key. Both flows keep the public recipient and amount visible.
-
-<Tabs stateKey="zone-withdrawal-example-mode">
-  <Tab title="Standard">
+This example assumes a signed-in `rootClient` on Tempo, a derived `zoneAClient`, and the usual token constants in scope. The calls target the sandbox's SDK interfaces. The recipient and amount are public on Tempo.
 
 ```ts
 import { parseUnits } from 'viem'
@@ -69,32 +64,6 @@ const { receipt } = await zoneAClient.zone.requestWithdrawalSync({
 
 console.log(receipt.blockNumber)
 ```
-
-  </Tab>
-  <Tab title="Authenticated">
-
-```ts
-import { parseUnits } from 'viem'
-
-const withdrawalAmount = parseUnits('100', 6)
-const revealTo = '0x031dc147467e8f106eb22850fef549dc74b8f6634aeac554ebdd4ab896b67cdf68' // [!code focus]
-
-await zoneAClient.zone.signAuthorizationToken({ zoneId: 6 })
-
-const { receipt } = await zoneAClient.zone.requestVerifiableWithdrawalSync({ // [!code focus]
-  account: rootClient.account,
-  feeToken: ousd,
-  amount: withdrawalAmount,
-  revealTo, // [!code focus]
-  token: ousd,
-  to: rootClient.account.address,
-})
-
-console.log(receipt.blockNumber)
-```
-
-  </Tab>
-</Tabs>
 
 <span id="what-a-direct-withdrawal-does" />
 

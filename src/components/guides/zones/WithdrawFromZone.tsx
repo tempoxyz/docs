@@ -22,16 +22,12 @@ import * as ui from './WithdrawFromZone.recipes'
 
 const ZONE_LABEL = 'Zone A'
 const ZONE_ID = 6 as const
-const AUTHENTICATED_WITHDRAWAL_REVEAL_TO =
-  '0x031dc147467e8f106eb22850fef549dc74b8f6634aeac554ebdd4ab896b67cdf68' as const
 const WITHDRAWAL_AMOUNT = parseUnits('100', 6)
 const ZONE_GAS_BUFFER = parseUnits('1', 6)
 
 const tip20TransferEvent = parseAbiItem(
   'event Transfer(address indexed from, address indexed to, uint256 value)',
 )
-
-type WithdrawalMode = 'standard' | 'authenticated'
 
 type ZoneClientLike = {
   token: {
@@ -41,15 +37,6 @@ type ZoneClientLike = {
     }) => Promise<{ amount: bigint; decimals: number; formatted: string }>
   }
   zone: {
-    requestVerifiableWithdrawalSync: (parameters: {
-      account: unknown
-      amount: bigint
-      feeToken: Hex
-      revealTo: Hex
-      timeout: number
-      to: Hex
-      token: Hex
-    }) => Promise<{ receipt: { blockNumber: bigint; transactionHash: Hex } }>
     requestWithdrawalSync: (parameters: {
       account: unknown
       amount: bigint
@@ -66,7 +53,6 @@ type ZoneClientLike = {
 
 export function WithdrawFromZone() {
   const { address } = useConnection()
-  const [mode, setMode] = React.useState<WithdrawalMode>('standard')
   const connected = Boolean(address)
 
   return (
@@ -80,19 +66,17 @@ export function WithdrawFromZone() {
         title="Create or use a passkey account on the public chain."
       />
 
-      <WithdrawalModeSelector mode={mode} onChange={setMode} />
-
       {address ? (
-        <ConnectedZoneFlow key={address} address={address as Hex} mode={mode} />
+        <ConnectedZoneFlow key={address} address={address as Hex} />
       ) : (
-        <DisconnectedZoneFlow mode={mode} />
+        <DisconnectedZoneFlow />
       )}
     </>
   )
 }
 
-function ConnectedZoneFlow(props: { address: Hex; mode: WithdrawalMode }) {
-  const { address, mode } = props
+function ConnectedZoneFlow(props: { address: Hex }) {
+  const { address } = props
   const queryClient = useQueryClient()
   const publicClient = usePublicClient()
   const { data: connectorClient } = useConnectorClient()
@@ -234,29 +218,14 @@ function ConnectedZoneFlow(props: { address: Hex; mode: WithdrawalMode }) {
         token: ousd,
       })
       const anchorBlock = await publicClient.getBlockNumber()
-      const receipt =
-        mode === 'authenticated'
-          ? (
-              await zoneClient.zone.requestVerifiableWithdrawalSync({
-                account: rootWebAuthnAccount,
-                amount: WITHDRAWAL_AMOUNT,
-                feeToken: ousd,
-                revealTo: AUTHENTICATED_WITHDRAWAL_REVEAL_TO,
-                timeout: zoneRpcSyncTimeout,
-                to: address,
-                token: ousd,
-              })
-            ).receipt
-          : (
-              await zoneClient.zone.requestWithdrawalSync({
-                account: rootWebAuthnAccount,
-                amount: WITHDRAWAL_AMOUNT,
-                feeToken: ousd,
-                timeout: zoneRpcSyncTimeout,
-                to: address,
-                token: ousd,
-              })
-            ).receipt
+      const { receipt } = await zoneClient.zone.requestWithdrawalSync({
+        account: rootWebAuthnAccount,
+        amount: WITHDRAWAL_AMOUNT,
+        feeToken: ousd,
+        timeout: zoneRpcSyncTimeout,
+        to: address,
+        token: ousd,
+      })
 
       return {
         anchorBlock,
@@ -271,10 +240,6 @@ function ConnectedZoneFlow(props: { address: Hex; mode: WithdrawalMode }) {
       await withdrawalConfirmationQuery.refetch()
     },
   })
-
-  React.useEffect(() => {
-    withdrawMutation.reset()
-  }, [mode])
 
   const withdrawalConfirmationQuery = useQuery({
     enabled: Boolean(
@@ -476,7 +441,7 @@ function ConnectedZoneFlow(props: { address: Hex; mode: WithdrawalMode }) {
         actions={stepFourAction}
         error={withdrawMutation.error}
         number={4}
-        title={getWithdrawalSubmitStepTitle(mode)}
+        title={`Submit the withdrawal back from ${ZONE_LABEL}.`}
       />
 
       <Step
@@ -495,9 +460,7 @@ function ConnectedZoneFlow(props: { address: Hex; mode: WithdrawalMode }) {
   )
 }
 
-function DisconnectedZoneFlow(props: { mode: WithdrawalMode }) {
-  const { mode } = props
-
+function DisconnectedZoneFlow() {
   return (
     <>
       <Step
@@ -522,7 +485,7 @@ function DisconnectedZoneFlow(props: { mode: WithdrawalMode }) {
         actions={undefined}
         error={undefined}
         number={4}
-        title={getWithdrawalSubmitStepTitle(mode)}
+        title={`Submit the withdrawal back from ${ZONE_LABEL}.`}
       />
       <Step
         active={false}
@@ -533,52 +496,6 @@ function DisconnectedZoneFlow(props: { mode: WithdrawalMode }) {
         title="Wait for OUSD to settle back to your public balance."
       />
     </>
-  )
-}
-
-function WithdrawalModeSelector(props: {
-  mode: WithdrawalMode
-  onChange: (mode: WithdrawalMode) => void
-}) {
-  const { mode, onChange } = props
-
-  return (
-    <div {...ui.withdrawalModeSelectorLayout()}>
-      <div {...ui.withdrawalModeSelectorLayout2()}>
-        <div {...ui.withdrawalModeSelectorLayout3()}>
-          <p {...ui.withdrawalModeSelectorDescription()}>Withdrawal mode</p>
-          <p {...ui.withdrawalModeSelectorDescription2()}>
-            Authenticated withdrawals add sender details encrypted to the reveal key. The
-            destination and amount are public in both modes.
-          </p>
-        </div>
-        <div {...ui.withdrawalModeSelectorLayout4()}>
-          {[
-            ['standard', 'Standard'],
-            ['authenticated', 'Authenticated'],
-          ].map(([value, label]) => {
-            const selected = mode === value
-
-            return (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={selected}
-                className={[
-                  ui.withdrawalModeSelectorButtonState().className,
-                  selected
-                    ? ui.withdrawalModeSelectorButtonState2().className
-                    : ui.withdrawalModeSelectorButtonState3().className,
-                ].join(' ')}
-                onClick={() => onChange(value as WithdrawalMode)}
-              >
-                {label}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-    </div>
   )
 }
 
@@ -600,12 +517,6 @@ function getWithdrawalActionLabel(parameters: { isPending: boolean; isSuccess: b
   if (isSuccess) return 'Withdrawal submitted'
 
   return 'Withdraw 100 OUSD'
-}
-
-function getWithdrawalSubmitStepTitle(mode: WithdrawalMode) {
-  return mode === 'authenticated'
-    ? `Submit the authenticated withdrawal back from ${ZONE_LABEL}.`
-    : `Submit the withdrawal back from ${ZONE_LABEL}.`
 }
 
 function DetailLine(props: { label: string; value: string; dataTestId?: string | undefined }) {

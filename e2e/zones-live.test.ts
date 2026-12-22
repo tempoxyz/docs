@@ -139,9 +139,8 @@ test('Zones demos complete using an isolated faucet-funded passkey', async ({ pa
         .click({ timeout: 45_000 })
       await completed(page, 'Confirm the credited pathUSD balance in Zone B.')
     })
-    await test.step('Authenticated withdrawal settles to the public chain', async () => {
+    await test.step('A repeat withdrawal settles after a Zone A top-up', async () => {
       await page.goto('/docs/guide/private-zones/withdraw-from-a-zone')
-      await page.getByRole('button', { name: 'Authenticated', exact: true }).click()
       await page
         .getByRole('button', { name: 'Approve + top up Zone A', exact: true })
         .click({ timeout: 45_000 })
