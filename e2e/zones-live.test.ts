@@ -141,7 +141,7 @@ test('Zones demos complete using an isolated faucet-funded passkey', async ({ pa
     })
     await test.step('Authenticated withdrawal settles to the public chain', async () => {
       await page.goto('/docs/guide/private-zones/withdraw-from-a-zone')
-      await page.getByRole('button', { name: 'Authenticated', exact: true }).click()
+      await page.getByRole('button', { name: 'Authenticated (pre-T15 only)', exact: true }).click()
       await page
         .getByRole('button', { name: 'Approve + top up Zone A', exact: true })
         .click({ timeout: 45_000 })
