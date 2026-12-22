@@ -548,8 +548,8 @@ function WithdrawalModeSelector(props: {
         <div {...ui.withdrawalModeSelectorLayout3()}>
           <p {...ui.withdrawalModeSelectorDescription()}>Withdrawal mode</p>
           <p {...ui.withdrawalModeSelectorDescription2()}>
-            Authenticated withdrawals add sender details encrypted to the reveal key. The
-            destination and amount are public in both modes.
+            Authenticated withdrawals encrypt sender details and only work before T15. Both modes
+            show the recipient and amount on Tempo.
           </p>
         </div>
         <div {...ui.withdrawalModeSelectorLayout4()}>

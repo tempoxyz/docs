@@ -46,7 +46,9 @@ Read `calculateWithdrawalFee(gasLimit)` from the deployed outbox. `gasLimit` is 
 
 ### Submit the Withdrawal
 
-Submit the withdrawal to the outbox with the SDK or contract interface the operator supports for your deployment. Interfaces differ between deployments. Save the source transaction hash and the withdrawal's `senderTag`. Tempo shows the `senderTag` instead of the sender's address, which keeps the sender private. You use it to look up the withdrawal in [Track the Withdrawal](#track-the-withdrawal). Its [derivation](/docs/protocol/zones/bridging#verifiable-withdrawals) uses the sender, the transaction hash, and a per-withdrawal `fallbackNonce`.
+Use the SDK or contract interface your Zone operator supports. From [T15](/docs/protocol/upgrades/t15#zone-changes), pass empty bytes (`0x`) for `revealTo` when calling `ZoneOutbox.requestWithdrawal`. In Viem, `requestWithdrawalSync` sets this value for you.
+
+Save the Zone transaction hash and the withdrawal's `senderTag` to [track the withdrawal](#track-the-withdrawal). Tempo shows this tag instead of the sender's address. Its [derivation](/docs/protocol/zones/bridging#verifiable-withdrawals) uses the sender, the transaction hash, and a per-withdrawal `fallbackNonce`.
 
 <span id="track-settlement-on-tempo" />
 <span id="track-delivery" />

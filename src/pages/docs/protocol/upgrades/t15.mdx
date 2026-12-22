@@ -166,7 +166,7 @@ event OpeningCommitmentRecorded(
 These changes apply on Zones or to deposits into them:
 
 - **Permit2 and Multicall3 removed.** Both contracts lose their code on every Zone. Existing Permit2 approvals on a Zone stop working. Replace batched Multicall3 reads with separate calls.
-- **`revealTo` rejected.** `requestWithdrawal` reverts with `InvalidRevealTo` when `revealTo` isn't empty. Stop using authenticated withdrawals (`requestVerifiableWithdrawalSync` in the SDK) before the upgrade.
+- **`revealTo` must be empty.** `ZoneOutbox.requestWithdrawal` reverts with `InvalidRevealTo` for any nonempty `revealTo`. In Viem, switch from `requestVerifiableWithdrawalSync` to `requestWithdrawalSync` before the upgrade.
 - **Bounce-back event changed.** `WithdrawalBounceBackProcessed` adds an indexed `uint64 fallbackNonce` as its second field, so its topic hash changes. Index both versions to keep history.
 - **Deposits need more gas.** Set a gas limit of 1,500,000. Unused gas isn't charged. A deposit below the 900,000 gas minimum reverts with `DepositGasFloorNotMet`.
 - **Org rules cover deposits and withdrawals.** Once an operator turns on identity enforcement, each org must allow its members' deposit and withdrawal addresses.
