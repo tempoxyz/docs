@@ -18,7 +18,9 @@ describe('mainnet guidance', () => {
 
     expect(pathUsd).toContain('`pathUSD` is live on Tempo Mainnet.')
     expect(pathUsd).toContain('Testnet balances have no relationship to production pathUSD')
-    expect(faucet).toContain('https://explore.testnet.tempo.xyz/address/')
+    expect(
+      faucet.match(/https:\/\/tempo\.com\/explorer\/address\/0x[\da-f]{40}\/\?chain=testnet/g),
+    ).toHaveLength(2)
     expect(faucet).not.toContain('https://explore.tempo.xyz/address/')
   })
 })
