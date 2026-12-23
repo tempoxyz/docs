@@ -112,6 +112,16 @@ The same client includes standard Viem methods such as `getBlockNumber`, `getTra
 
 ## Wagmi SDK for Tempo
 
+Use `wagmi` for wallet-connected React apps. Import the Tempo-specific hooks and connectors from `wagmi/tempo`.
+
+Install the React dependencies:
+
+```bash
+npm install wagmi viem@2.x @tanstack/react-query
+```
+
+Configure a Tempo chain and transport with `createConfig` from `wagmi`. Wrap the app in `WagmiProvider` and `QueryClientProvider`. The [Wagmi setup guide](https://wagmi.sh/tempo/getting-started) shows the provider configuration.
+
 <Cards>
   <Card
     description="Wagmi React Hooks for building apps on Tempo"

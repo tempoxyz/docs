@@ -1,11 +1,13 @@
 ---
 title: "pathUSD on Tempo Mainnet and quote tokens"
 seoTitle: "pathUSD on Tempo Mainnet | Tempo Docs"
-description: Understand live mainnet pathUSD, its role as an optional quote token on Tempo's DEX, and how it differs from testnet faucet tokens.
+description: Understand pathUSD as the Stablecoin DEX root quote token and first fallback fee token, distinct from testnet faucet tokens.
 ogImage: /og/2026-q4/og_2026-q4_docs_protocol-exchange-quote-tokens_title-f5_v02.png
 ---
 
 # pathUSD on Tempo Mainnet and quote tokens
+
+pathUSD is the root quote token on the Stablecoin DEX and the protocol's first [fallback fee token](/docs/protocol/fees/spec-fee#pathusd).
 
 Each USD TIP-20 on Tempo can choose any other USD TIP-20 as its quote token—the token it is paired against on the native decentralized exchange. This guarantees that there is one path between any two tokens, which reduces fragmentation of liquidity and simplifies routing.
 
@@ -17,7 +19,7 @@ Looking for a stablecoin to hold, pay, or settle with? Use [OUSD](/docs/guide/ou
 
 ## pathUSD
 
-On Tempo Mainnet, pathUSD is a USD-denominated stablecoin that can be used as a quote token on Tempo's decentralized exchange. It is the first stablecoin deployed to the chain, and is used as a fallback gas token when the user or validator does not specify a gas token. Use of pathUSD is optional. For balances and payments, most integrations should use OUSD and set it as their fee token. See [OUSD on Tempo](/docs/guide/ousd).
+On Tempo Mainnet, pathUSD is the root quote token on the Stablecoin DEX. It is also the protocol's first [fallback fee token](/docs/protocol/fees/spec-fee#ordered-fallback-from-t13), before OUSD. For balances and payments, use [OUSD](/docs/guide/ousd) and set it as your fee token.
 
 ### Issuance & Backing
 
@@ -29,9 +31,7 @@ Tempo Testnet (Moderato, chain ID `42431`) provides faucet-issued pathUSD for de
 
 ### Why pathUSD?
 
-Tempo is designed to be neutral across stablecoin issuers. Rather than defaulting to any single issuer's stablecoin as the quote token, pathUSD provides a neutral option that any token can pair against on Tempo's DEX. This ensures that no single stablecoin issuer has a privileged position in Tempo's liquidity graph and guarantees stablecoin interoperability.
-
-pathUSD is not meant to compete as a consumer-facing stablecoin. For that role, Tempo recommends [OUSD](/docs/guide/ousd). Use of pathUSD is optional, and tokens are able to list any other token as their quote token if they choose. pathUSD can also be accepted as a fee token by validators.
+pathUSD anchors the DEX's USD quote-token tree. A USD token can pair directly with pathUSD or use another USD TIP-20 as its immediate quote token. The quote-token relationships still connect it to the same root.
 
 ### Contract
 
@@ -87,4 +87,4 @@ The tree structure guarantees a single path between any two USD stablecoins. Thi
 3. The DEX atomically routes the payment: USDX to pathUSD to OUSD.
 4. This happens in a single transaction with no manual swaps required.
 
-The user and merchant never hold pathUSD directly. It exists only as routing infrastructure.
+The user and merchant don't need to hold pathUSD to complete the swap.

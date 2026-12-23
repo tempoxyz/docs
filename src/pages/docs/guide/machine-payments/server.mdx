@@ -13,15 +13,17 @@ import { Card, Cards } from 'vocs'
 
 Add payment verification to an API endpoint. Use the `mppx` middleware for your framework, or call `mppx/server` with the Fetch API.
 
-Every server needs three settings:
+<span id="set-the-server-secret" />
 
-- **`MPP_SECRET_KEY`**: a secret that authenticates payment challenges.
-- **`currency`**: the TIP-20 token to charge in, such as [OUSD](/docs/guide/ousd) (`0x20c0000000000000000000006a37da5c996874be`) on Tempo Mainnet.
-- **`recipient`**: the address that receives payments.
+## Configure the MPP server
 
-## Set the server secret
+Before adding a route, set these required values:
 
-`Mppx.create()` requires a server secret to authenticate payment challenges. Generate one before starting the server:
+- **`currency`.** Pass the TIP-20 contract address to `tempo()`. For [OUSD](/docs/guide/ousd) on Tempo Mainnet, use `0x20c0000000000000000000006a37da5c996874be`.
+- **`recipient`.** Pass the address that receives payments to `tempo()`.
+- **`MPP_SECRET_KEY`.** Set this environment variable before starting the server so `Mppx.create()` can authenticate payment challenges.
+
+Generate the server secret:
 
 ```bash
 export MPP_SECRET_KEY="$(openssl rand -base64 32)"
@@ -31,7 +33,7 @@ Store this value in your deployment's secret manager and reuse it across server 
 
 ## MPP server framework middleware
 
-Use the framework-specific middleware from `mppx` to integrate payment into your server. Each middleware handles the `402` challenge/credential flow and attaches receipts automatically.
+The framework examples use `mppx.charge({ amount: '0.1' })` to charge 0.1 OUSD per request. The middleware handles the `402` challenge and attaches receipts automatically.
 
 :::code-group
 
