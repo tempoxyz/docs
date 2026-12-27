@@ -25,7 +25,7 @@ Tempo Transactions support EIP-7702 style delegation through the `aa_authorizati
 
 EIP-7702 on Ethereum only supports secp256k1 signatures for the authorization.
 
-Tempo extends this to support all Tempo signature types. Authorizations can be signed with secp256k1, P256, or WebAuthn. This enables delegation from passkey-based accounts.
+Tempo also supports P256 and WebAuthn authorizations, enabling delegation from passkey-based accounts. A configurable-account signature can't authorize EIP-7702 delegation, even inside a Keychain wrapper.
 
 ### Native Features Beyond Delegation
 
