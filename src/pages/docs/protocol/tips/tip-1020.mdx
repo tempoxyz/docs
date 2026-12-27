@@ -3,7 +3,7 @@ id: TIP-1020
 title: Signature Verification Precompile
 description: A precompile for verifying Tempo signatures onchain.
 authors: Jake Moxey (@jxom), Tanishk Goyal (@legion2002), Howy (@howydev)
-status: Testnet
+status: Mainnet
 related: Tempo Transaction Spec
 protocolVersion: T3
 ogImage: /og/2026-q4/og_2026-q4_docs_protocol-tips-tip-1020_title-f5_v03.png
@@ -50,6 +50,12 @@ interface ISignatureVerifier {
     /// @param signature The encoded signature (see Tempo Transaction spec for formats)
     /// @return True if the input address signed, false otherwise. Reverts on invalid signatures.
     function verify(address signer, bytes32 hash, bytes calldata signature) external view returns (bool);
+
+    function verifyKeychain(address account, bytes32 hash, bytes calldata signature) external view returns (bool);
+
+    function verifyKeychainAdmin(address account, bytes32 hash, bytes calldata signature) external view returns (bool);
+
+    function verifyConfigurableAccount(address account, bytes32 hash, bytes calldata signature) external view returns (bool);
 }
 ```
 
@@ -71,13 +77,18 @@ The precompile MUST use the same verification logic as Tempo transaction signatu
 
 `recover` and `verify` MUST reject signatures with a Keychain type prefix (`0x03` or `0x04`). Keychain signatures are multi-step, stateful verification flows that cannot be reduced to a single pure cryptographic check. Thus, if a Keychain prefix is detected, `recover` and `verify` MUST revert with `InvalidFormat()`.
 
-At T6, [TIP-1049](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1049.md) added `verifyKeychain` and `verifyKeychainAdmin`. They accept V2 Keychain signatures (`0x04`) and check the recovered access key against the AccountKeychain precompile. They revert with `InvalidFormat()` on V1 Keychain signatures (`0x03`).
+### Stateful verification
 
-Contracts that need to verify Keychain-based signatures can do so by composing this precompile with the AccountKeychain precompile: first, use the AccountKeychain precompile to resolve and validate the access key for the account, then use this precompile to verify the inner signature against the resolved key. This two-step pattern separates key management (stateful, account-scoped) from cryptographic verification (stateless, type-scoped), allowing each precompile to remain single-purpose.
+- `verifyKeychain` checks a V2 Keychain signature (`0x04`) against an active grant for the named account. It returns `false` for an account mismatch, an inactive grant, a primitive signer with a retired key, or a signature type the grant doesn't accept. A configurable delegate can use its owner's quorum through a configurable grant or through its original primitive grant after migrating.
+- `verifyKeychainAdmin` accepts only a V2 Keychain signature with a primitive inner signature. It returns `true` only if the embedded account matches and its non-retired root key signed. An access-key grant confers no admin authority.
+- `verifyConfigurableAccount` accepts the `0x05` format. It returns `false` on an account, code, or configuration mismatch. It reverts with `InvalidSignature()` if the supplied approvals fail quorum verification.
+- The stateful methods revert with `InvalidFormat()` for malformed encodings or unsupported formats, including V1 Keychain (`0x03`).
+
+See [TIP-1107](https://tips.sh/1107), [TIP-1111](https://tips.sh/1111), and [TIP-1137](https://tips.sh/1137).
 
 ### Calldata Limits
 
-The precompile MUST enforce strict size limits on the `signature` argument **before** any decoding or copying occurs. If the signature exceeds the limit for its type, the precompile MUST revert with `InvalidFormat()`.
+Primitive signatures must meet the bounds below. `verifyKeychain` and `verifyConfigurableAccount` can accept larger configurable-account witnesses, bounded by the [owner and approval limits](/docs/protocol/transactions/spec-tempo-transaction#configurable-account).
 
 | Type | Exact / Max Length |
 |------|-------------------|
@@ -97,7 +108,7 @@ All calls pay 30 gas per 32-byte word (rounded up) on the full ABI-encoded input
 | P256 | 8,000 |
 | WebAuthn | 8,000 |
 
-Total gas = `input_cost(calldata_len)` + verification gas for the signature type.
+Primitive recovery costs the input charge plus the verification gas for that type. Stateful methods also charge for their state reads. Configurable-account checks add quorum verification, including witness calldata and hashing, and address derivation when the commitment is zero.
 
 ## Compatibility
 
@@ -135,4 +146,4 @@ It is expected that this precompile will be updated when other account types are
 | **SV4** | Revert on failure | On any invalid signature, invalid encoding, or unsupported type, the precompile MUST revert. |
 | **SV5** | Gas schedule consistency | Gas charged MUST follow the gas schedule listed above. |
 | **SV6** | Signature type disambiguation | Exactly 65 bytes MUST be interpreted as secp256k1 (no prefix). Any non-65-byte signature MUST be interpreted using the leading type byte. Unknown type identifiers MUST revert. |
-| **SV7** | Keychain signature rejection | Signatures with a Keychain type prefix (`0x03` or `0x04`) MUST be rejected. Keychain verification is achieved by composing the AccountKeychain precompile (key resolution) with this precompile (inner signature verification). |
+| **SV7** | Keychain signature handling | `recover` and `verify` MUST reject Keychain type prefixes (`0x03` or `0x04`). `verifyKeychain` and `verifyKeychainAdmin` accept V2 (`0x04`) Keychain signatures and validate their AccountKeychain state. |
