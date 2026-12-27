@@ -58,7 +58,7 @@ The encryption uses ECIES with secp256k1:
 
 The inbox verifies a Chaum–Pedersen proof of the ECDH shared secret before decrypting. Ciphertext authentication can fail, or the Zone can be unable to mint to the recipient. In either case, the inbox queues a refund to `tempoRefundRecipient` on Tempo. The refund deducts the configured bounce-back fee when that fee can be collected.
 
-If the Tempo transfer fails, the portal records `refunds(token, owner)`. The recipient recovers it through `claimRefund(token)` once the applicable restrictions permit it.
+If the Tempo transfer fails, the portal records `refunds(token, owner)`. The recipient recovers it through `claimRefund(token)` once the applicable restrictions permit it. From T14, a paused portal rejects refund claims.
 
 <span id="withdrawals-zone--tempo" />
 

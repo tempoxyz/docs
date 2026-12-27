@@ -88,6 +88,22 @@ The current permissioned runtime moves tokens only through deposits and withdraw
 
 `ZoneInbox` minting, `ZoneOutbox` burning, and fee collection don't call these public functions, so they don't pay these charges.
 
+## Account Access Gas
+
+From T14, a Zone charges 10,000 more gas for each cold account access than Tempo does. Each access can read the account's configuration commitment from Tempo, which adds an account proof to the batch witness ([TIP-1154](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1154.md#gas)).
+
+| Charge | Tempo | Zone |
+|--------|-------|------|
+| Cold account access | 2,600 | 12,600 |
+| Access list address | 2,400 | 12,400 |
+
+- **Sender:** Every Zone transaction pays a full cold access (12,600) in intrinsic gas for its sender.
+- **First Call Target:** Pays 10,000 in intrinsic gas, unless it's the sender, a precompile, or an address that can't be an account.
+- **Later Batch Calls:** Each call after the first pays a cold access only for a target that's outside the warm set and that no earlier call reached. Every other call pays 100.
+- **Fixed TIP-20 Charges:** The [fixed 100,000 gas](#fixed-gas-costs) charge replaces every access cost inside those calls.
+
+System transactions pay no gas and read no commitments. Tempo's own gas schedule doesn't change.
+
 ## Contract Creation Disabled
 
 Contract creation is restricted to deployers on a protocol allowlist. The allowlist is currently empty, so users can't submit deployment transactions or execute `CREATE` or `CREATE2`. Each Zone runs only its fixed [system contracts and predeploys](/docs/protocol/zones/architecture#zone-predeploys).

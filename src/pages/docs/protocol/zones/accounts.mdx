@@ -49,6 +49,16 @@ Public views like `totalSupply()`, `name()`, `symbol()`, and `decimals()` remain
 - `NonceManager` nonces.
 - `AccountKeychain` key and spending-limit reads.
 
+## Configurable Accounts
+
+From T14, a [configurable account](/docs/development/configurable-accounts) works on a Zone at the same address, with the same signers and threshold as on Tempo ([TIP-1154](https://github.com/tempoxyz/tempo/blob/main/tips/tip-1154.md)). A Zone reads each account's configuration commitment from the latest Tempo block it has imported. Zone state never stores a commitment, and the prover checks every read against that Tempo block.
+
+- **Changes Apply on Import:** A signer change on Tempo applies on a Zone once the Zone imports the Tempo block that contains it. Until then, a removed signer keeps its authority on that Zone.
+- **Tempo-Only Updates:** `updateConfig` and `upgradeAccount` revert on a Zone with `UnsupportedOnZone()`. Register, update, and upgrade accounts on Tempo.
+- **Unregistered Accounts:** A Zone checks an account that isn't registered on Tempo by address derivation, as Tempo does, and doesn't register it.
+- **Access Keys Per Zone:** Each Zone keeps its own access keys. A signer change doesn't revoke them, so revoke unwanted keys on each Zone.
+- **Contract Verification:** Zones run the `SignatureVerifier` precompile, so `verifyConfigurableAccount` and ERC-1271 checks work as on Tempo.
+
 <span id="related-specifications" />
 
 <span id="related-execution-rules" />
