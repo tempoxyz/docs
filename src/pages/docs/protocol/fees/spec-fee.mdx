@@ -185,7 +185,7 @@ Validators can set a default fee token preference that determines which stableco
 
 ### Setting validator preference
 
-To set their preference, validators call the `setValidatorToken` function on the FeeManager precompile:
+The validator’s registered fee recipient sets its preference by calling `setValidatorToken` on the FeeManager precompile. The call reverts with `CannotChangeWithinBlock()` if that address is the current block beneficiary:
 
 ```solidity
 // Set your preferred fee token
