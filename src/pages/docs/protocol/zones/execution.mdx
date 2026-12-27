@@ -88,6 +88,10 @@ The current permissioned runtime moves tokens only through deposits and withdraw
 
 `ZoneInbox` minting, `ZoneOutbox` burning, and fee collection don't call these public functions, so they don't pay these charges.
 
+## Configuration-Read Gas
+
+A Zone charges 12,600 gas of intrinsic account-access cost for the sender. It charges an additional 10,000 gas for the first call target if it can be a configurable account and isn't the sender or a precompile. The Zone gas schedule adds 10,000 gas to other cold account accesses and each access-list address, even if that address doesn't require a Tempo commitment read. See [TIP-1154](https://tips.sh/1154).
+
 ## Contract Creation Disabled
 
 Contract creation is restricted to deployers on a protocol allowlist. The allowlist is currently empty, so users can't submit deployment transactions or execute `CREATE` or `CREATE2`. Each Zone runs only its fixed [system contracts and predeploys](/docs/protocol/zones/architecture#zone-predeploys).

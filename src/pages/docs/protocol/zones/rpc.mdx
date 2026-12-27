@@ -17,7 +17,9 @@ The Zone RPC reads Zone data and submits transactions. Every request includes an
 
 ## Authorization Tokens
 
-Authorization tokens are credentials signed by the caller's Tempo account key. They expire after at most 30 days, or a shorter operator-configured limit. Tempo accounts support multiple signature types (secp256k1, P256, WebAuthn). Accounts with access keys via the `AccountKeychain` precompile can use those keys to authenticate.
+Authorization tokens are credentials signed by the caller's Tempo account key. They expire after at most 30 days, or a shorter operator-configured limit. Tempo accepts primitive signatures (secp256k1, P256, WebAuthn), Keychain V2 signatures from active access keys, and configurable-account signatures (`0x05`), either directly or as the delegate in a Keychain V2 envelope. Keychain V1 signatures aren't accepted.
+
+The Zone checks configurable signatures against the configuration commitment at its Tempo anchor. If no commitment exists, the version-zero configuration MUST derive the signing account. A primitive signature from an address with a nonzero commitment is rejected, including a primitive key inside a Keychain envelope. Open WebSocket sessions are revalidated against the anchor, so revoking a grant, retiring a key, or changing the signing configuration can end the session. See [TIP-1154](https://tips.sh/1154).
 
 The signed message includes:
 
