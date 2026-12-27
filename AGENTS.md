@@ -50,7 +50,7 @@ Use repo-local sources first:
 
 - `vocs.config.ts` - navigation, sidebar labels, redirects, SEO config
 - `src/pages/docs/protocol/` - protocol and technical references
-- `src/pages/docs/protocol/tips/` - Tempo Improvement Proposals
+- [Tempo Improvement Proposals](https://github.com/tempoxyz/tempo/tree/main/tips) - canonical proposal text and status
 - `src/pages/docs/api/` - hosted API and RPC docs
 - `src/pages/docs/guide/` - product workflows and integration guides
 - `src/snippets/` - shared MDX snippets and reusable reference content
@@ -110,7 +110,6 @@ Before finishing docs-only changes, run at least `pnpm check:types` when practic
 
 - `src/pages/` - Vocs file-based routes
 - `src/pages/docs/` - main docs site
-- `src/pages/docs/protocol/tips/` - TIP pages read by `TipsList`
 - `src/components/` - custom React components for docs and guides
 - `src/snippets/` - shared MDX content
 - `api/` - Vercel serverless functions, including OG image generation
@@ -352,20 +351,7 @@ Use one term for one concept. Adapted from the [Design System word list](https:/
 
 ## TIP Pages
 
-TIPs live in `src/pages/docs/protocol/tips/` with YAML frontmatter:
-
-```yaml
----
-title: TIP-X Title
-description: Short description
-status: Draft | Review | Accepted | Implemented
-type: Standards | Process | Informational
-authors:
-  - Author Name
----
-```
-
-`TipsList` reads TIP frontmatter via `import.meta.glob` and sorts by TIP number. Keep TIP pages standards-shaped unless the existing TIP format says otherwise.
+Maintain proposal text and status in [tempoxyz/tempo](https://github.com/tempoxyz/tempo/tree/main/tips), not in this repository. Link to `https://github.com/tempoxyz/tempo/blob/main/tips/tip-NNNN.md` for a proposal or `https://tips.sh/` for the directory.
 
 ## Blog Notes
 

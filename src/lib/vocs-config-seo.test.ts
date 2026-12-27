@@ -126,10 +126,10 @@ describe('vocs.config docs SEO controls', () => {
     expect(lastmod('/blog', { filePath: 'blog.tsx', lastmod: '2026-07-09' })).toBe(false)
   })
 
-  test('links the TIP index directly to tips.sh', () => {
+  test('keeps the TIP directory out of the sidebars', () => {
     const sidebar = JSON.stringify(vocsConfig.sidebar)
 
-    expect(sidebar).toContain('https://tips.sh/')
-    expect(sidebar).not.toContain('"/docs/protocol/tips"')
+    expect(sidebar).not.toContain('tips.sh')
+    expect(sidebar).not.toMatch(/\/docs\/protocols?\/tips/)
   })
 })
