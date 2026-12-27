@@ -131,6 +131,20 @@ forge test
 forge script script/Mail.s.sol
 ```
 
+### Test contracts against an upcoming network upgrade
+
+Foundry includes the rules of the next [network upgrade](/docs/protocol/upgrades) before it activates. Run your suite on the active and the upcoming hardfork, then compare failing tests and gas:
+
+```bash
+# T14 is active on mainnet
+forge test --hardfork tempo:T14
+
+# T15 is the next upgrade
+forge test --hardfork tempo:T15
+```
+
+A test that fails only on the upcoming hardfork shows a change your contracts depend on. To have Tempo run this comparison every night, [list your contracts](/docs/partners/join#list-your-contracts).
+
 ### Test and deploy with `forge` on Tempo Testnet
 
 ```bash

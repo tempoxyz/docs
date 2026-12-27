@@ -41,6 +41,19 @@ Build an integration for Tempo or find a provider for your application. Browse t
 
 Use the [partner directory](/docs/partners) to find providers by category, including wallets, payment providers, node infrastructure, data, and compliance.
 
+<span id="list-your-contracts" />
+
+## List your contracts and test them before upgrades
+
+Add your Tempo contracts to the public [integration registry](https://github.com/tempoxyz/integration-list) with one pull request. The registry gives you:
+
+- Labels and a project page in the [Tempo explorer](https://explore.tempo.xyz), with source links for verified contracts.
+- A nightly run of your public Foundry suite on the active hardfork and the next one, so you see new failures and gas changes before a [network upgrade](/docs/protocol/upgrades) activates.
+
+You need a manifest with your contract addresses and at least one GitHub owner. The test suite is optional. Follow [Register a project](https://github.com/tempoxyz/integration-list#register-a-project) for the format.
+
+To run the same comparison yourself, see [Test contracts against an upcoming network upgrade](/docs/sdk/foundry#test-contracts-against-an-upcoming-network-upgrade).
+
 ## Discuss your integration with Tempo
 
 [Contact the Tempo team](https://tempo.com/contact) with a short description of your integration. Include:
