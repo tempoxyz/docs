@@ -225,10 +225,10 @@ async def weather(request: Request, credential: Credential, receipt: Receipt) ->
 
 ### Payout binding
 
-Every seller shares Tempo's deposit address on Base, so a plain x402 payment doesn't say who gets paid on Tempo. With payout binding, the buyer signs your payout address into the payment's nonce, so nobody else can settle it to another address.
+All sellers share Tempo's deposit address on Base. A standard x402 payment doesn't specify who gets paid on Tempo. Payout binding lets the buyer sign your payout address into the payment nonce.
 
-- `tempoX402()` leaves it off (mppx 0.23.7 or later), so any x402 client, such as `@x402/fetch` or purl, can pay. Routes that leave `tempoSettlementBinding` out of `extra`, like the mppx and Python tabs above, also accept unbound payments.
-- To turn it on, pass `tempoX402({ binding: true })`: routes carry `extra.tempoSettlementBinding: 'nonce-v1'`, and the facilitator refuses payments to them that don't sign it (`unbound_tempo_settlement`). `mppx` clients sign it automatically; most other x402 clients can't.
+- **Accept any x402 client.** `tempoX402()` leaves binding off by default in mppx 0.23.7 and later. Clients like `@x402/fetch` and purl can pay. The mppx and Python examples above omit `extra.tempoSettlementBinding` and also accept unbound payments.
+- **Require payout binding.** Pass `tempoX402({ binding: true })`. The route sets `extra.tempoSettlementBinding` to `nonce-v1`. The facilitator rejects payments that don't sign your payout address with `unbound_tempo_settlement`. `mppx` clients sign it automatically, but not all x402 clients support it.
 
 ### Check your key at startup
 
