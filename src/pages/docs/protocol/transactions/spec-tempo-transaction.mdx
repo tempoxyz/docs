@@ -956,6 +956,10 @@ Different signature types incur different base transaction costs to reflect thei
 <span id="rationale" />
 <span id="reference-pseudocode" />
 
+### Batch call gas
+
+The first call's target access is covered by the base stipend. For each later call, the intrinsic cost is 100 gas if an earlier call used that target or transaction preparation already warmed it; otherwise it is 2,600 gas on Tempo. The warm set includes the sender, precompiles, access-list addresses and accounts loaded by configurable-account validation. The block beneficiary isn't warmed for this calculation just because it's the beneficiary. See [TIP-1152](https://tips.sh/1152).
+
 ### Nonce and key authorization gas
 
 The active fork's gas schedule determines nonce and access-key storage costs. The pre-T1B constants of 22,100 gas for a new nonce stream and 30,000 gas for a key authorization are historical and must not be used as current estimates.
