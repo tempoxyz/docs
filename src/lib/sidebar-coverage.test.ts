@@ -109,6 +109,7 @@ describe('specification navigation ownership', () => {
 
   it.each([
     ['/docs/protocol/transactions/AccountKeychain', 'developers', '/docs/development'],
+    ['/docs/protocol/accounts/configurable-accounts', 'developers', '/docs/development'],
     ['/docs/protocol/tip20/virtual-addresses', 'developers', '/docs/development'],
     ['/docs/protocol/tip403/receive-policies', 'developers', '/docs/development'],
     ...['', '/architecture', '/accounts', '/bridging', '/rpc', '/execution', '/proving'].map(
