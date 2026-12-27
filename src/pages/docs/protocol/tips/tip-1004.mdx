@@ -146,7 +146,7 @@ bytes32 digest = keccak256(abi.encodePacked(
 ));
 ```
 
-The signature `(v, r, s)` must be produced by signing `digest` with the private key of `owner`.
+The signature `(v, r, s)` must be produced by signing `digest` with the secp256k1 key of `owner`. The owner MUST NOT have a nonzero configuration commitment ([TIP-1113](https://tips.sh/1113)).
 
 ### Behavior
 
@@ -174,14 +174,15 @@ The `permit()` function does not perform TIP-403 authorization checks, consisten
 The implementation must:
 1. Verify that `block.timestamp <= deadline`, otherwise revert with `PermitExpired`
 2. Retrieve the current nonce for `owner` and use it to construct the `structHash` and `digest`
-3. Increment `nonces[owner]`
-4. Validate the signature:
+3. Validate the signature:
    - The `v` parameter must be `27` or `28`. Values of `0` or `1` are **not** normalized and will revert with `InvalidSignature`. Callers using signing libraries that produce `v ∈ {0, 1}` must add `27` before calling `permit`.
    - Use `ecrecover` to recover a signer address from the digest
    - If `ecrecover` returns a non-zero address that equals `owner`, the signature is valid (EOA case)
    - Otherwise, revert with `InvalidSignature`
-5. Set `allowance[owner][spender] = value`
-6. Emit an `Approval(owner, spender, value)` event
+4. Revert with `RootKeyRetired(owner)` if the owner has a nonzero configuration commitment.
+5. Increment `nonces[owner]`.
+6. Set `allowance[owner][spender] = value`.
+7. Emit an `Approval(owner, spender, value)` event.
 
 &gt; **Note**: The nonce is included in the signed digest, so nonce verification is implicit in signature validation — if the wrong nonce was signed, `ecrecover` will return a different address.
 
@@ -193,6 +194,8 @@ error PermitExpired();
 
 /// @notice The permit signature is invalid (wrong signer, malformed, or zero address recovered)
 error InvalidSignature();
+
+error RootKeyRetired(address account);
 ```
 
 ### New events
