@@ -41,7 +41,7 @@ Non-payment transactions in the proposer's lane can only fill up to `general_gas
 
 A transaction is classified as a **payment transaction** when:
 
-1. Every call in the transaction matches an allow-listed payment call shape.
+1. The transaction has at least one call. Every call matches an allow-listed payment call shape with exactly the ABI-encoded length; trailing bytes make it a general transaction.
 2. The transaction `access_list` is empty.
 3. The transaction `authorization_list` and `tempo_authorization_list` are empty.
 4. If `key_authorization` is present, `len(rlp(key_authorization)) <= 1024` bytes.
