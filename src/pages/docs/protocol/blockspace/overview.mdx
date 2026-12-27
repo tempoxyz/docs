@@ -53,6 +53,10 @@ Current non-genesis headers MUST contain `consensus_context`. It records the con
 ### Block body
 The block body in Tempo retains the canonical Ethereum block body structure. It MUST NOT contain system transactions. Its transactions are subject to `general_gas_limit` on non-payment transactions.
 
+### Block beneficiary
+
+From [T14](/docs/protocol/upgrades/t14), block execution MUST reject a block whose beneficiary differs from the proposer's `feeRecipient` in the `ValidatorConfigV2` precompile, or whose proposer has no `ValidatorConfigV2` entry. The fee recipient is read from the parent block's state. If the registered fee recipient is the zero address, the block's fees are burned.
+
 <span id="system-transactions" />
 
 ### Block system calls
