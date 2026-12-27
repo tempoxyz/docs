@@ -1,6 +1,11 @@
 import type { BrowserContext } from '@playwright/test'
 import { tempoModerato } from 'viem/chains'
 
+/** The Tempo API's keyed RPC proxy for a chain. It takes `authorization: Bearer <TEMPO_RPC_API_KEY>`. */
+export function tempoApiRpcUrl(chainId: number) {
+  return `https://api.tempo.xyz/rpc/${chainId}`
+}
+
 // The page keeps its public RPC URL. Only Node sees the key;
 // Playwright's request client would record it in uploaded traces.
 export async function installAuthenticatedRpc(
@@ -26,7 +31,7 @@ export async function installAuthenticatedRpc(
     try {
       // The Tempo API proxies keyed RPC to Moderato as an authenticated client,
       // which the per-IP connection limit on anonymous traffic does not apply to.
-      const response = await fetch(`https://api.tempo.xyz/rpc/${tempoModerato.id}`, {
+      const response = await fetch(tempoApiRpcUrl(tempoModerato.id), {
         method: 'POST',
         headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
         body: request.postData(),

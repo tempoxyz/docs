@@ -1,0 +1,86 @@
+name: Upgrade checks
+
+# Runs a network upgrade's feature checks against testnet or mainnet, such as 15 minutes after
+# activation. The job fails when a case fails. Blocked cases, such as funded mainnet cases
+# without UPGRADE_CHECKS_PRIVATE_KEY, don't fail it.
+on:
+  workflow_dispatch:
+    inputs:
+      upgrade:
+        description: Network upgrade to check
+        required: true
+        default: t14
+      network:
+        description: Network to check
+        required: true
+        type: choice
+        options: [testnet, mainnet]
+        default: testnet
+      mode:
+        description: post expects the upgrade's behavior to work; pre expects it to be rejected
+        required: true
+        type: choice
+        options: [post, pre]
+        default: post
+
+permissions: {}
+
+# Funded mainnet cases send from one key, so runs on a network don't overlap.
+concurrency:
+  group: upgrade-checks-${{ inputs.network }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: ${{ inputs.upgrade }} on ${{ inputs.network }} (${{ inputs.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Secure runner
+        uses: tempoxyz/gh-actions/actions/secure-runner@35019557465e3c38ee3468be171771fd73577584 # 2026-10-20T06-22-38Z-35019557
+
+      - name: Clone repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: tempoxyz/gh-actions/vendor/pnpm/action-setup@35019557465e3c38ee3468be171771fd73577584 # 2026-10-20T06-22-38Z-35019557
+        with:
+          run_install: false
+          version: 10.28.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run upgrade checks
+        env:
+          UPGRADE: ${{ inputs.upgrade }}
+          NETWORK: ${{ inputs.network }}
+          MODE: ${{ inputs.mode }}
+          # Sends RPC through the Tempo API as an authenticated client.
+          TEMPO_RPC_API_KEY: ${{ secrets.TEMPO_RPC_API_KEY }}
+          # Optional. Funds the mainnet cases that send transactions.
+          UPGRADE_CHECKS_PRIVATE_KEY: ${{ secrets.UPGRADE_CHECKS_PRIVATE_KEY }}
+          # Optional. The stablecoin that pays fees and test payments; defaults per network.
+          UPGRADE_CHECKS_TOKEN: ${{ vars.UPGRADE_CHECKS_TOKEN }}
+        run: pnpm upgrade-checks --upgrade "$UPGRADE" --network "$NETWORK" --mode "$MODE"
+
+      - name: Upload result
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: upgrade-checks-${{ inputs.upgrade }}-${{ inputs.network }}-${{ inputs.mode }}
+          path: upgrade-checks-result.json
+          if-no-files-found: error
+          retention-days: 30
