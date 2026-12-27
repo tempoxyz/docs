@@ -118,15 +118,17 @@ Delivery failures don't block subsequent withdrawals. Processing can still wait 
 
 ### Verifiable Withdrawals
 
-Zone transactions are private, so transaction data isn't published on Tempo. Withdrawal processing on Tempo replaces the plaintext `sender` with a commitment. This protects sender privacy:
+Tempo publishes `senderTag` instead of the sender's Zone address. This commitment uses the private Zone transaction hash (`txHash`) to hide the address:
 
 ```solidity
 senderTag = keccak256(abi.encodePacked(sender, txHash, fallbackNonce))
 ```
 
-The `txHash` acts as a blinding factor, a secret value that hides `sender` inside the commitment. Only the sender and sequencer know it. The sender can selectively disclose their identity by revealing `txHash` to any party. That party verifies it against the `senderTag` using the withdrawal's public `fallbackNonce`.
+To let someone verify that you sent a withdrawal, share your Zone address and `txHash` offchain. The verifier recomputes the tag using the withdrawal's public `fallbackNonce` and compares it with `senderTag` on Tempo.
 
-For automated disclosure, the sender can specify a `revealTo` public key. The sequencer encrypts `(sender, txHash)` to that key using ECDH. This populates the `encryptedSender` field in the Tempo-facing withdrawal struct. The destination Zone's sequencer can then attribute incoming cross-Zone deposits automatically.
+From [T15](/docs/protocol/upgrades/t15#zone-changes), both overloads of `ZoneOutbox.requestWithdrawal` require empty bytes (`0x`) for `revealTo`. The outbox rejects any nonempty value with `InvalidRevealTo`.
+
+Withdrawals requested from T15 onward finalize with an empty `encryptedSender`. For withdrawals queued with a `revealTo` key before T15, the sequencer still encrypts `(sender, txHash)` to that key.
 
 ## Related
 
