@@ -3,7 +3,7 @@ id: TIP-1006
 title: Burn At for TIP-20 Tokens
 description: The burnAt function for TIP-20 tokens, enabling authorized administrators to burn tokens from any address.
 authors: Dan Robinson
-status: In Review
+status: Mainnet
 related: N/A
 protocolVersion: T12
 ogImage: /og/2026-q4/og_2026-q4_docs_protocol-tips-tip-1006_title-f5_v02.png
@@ -82,7 +82,7 @@ function burnAt(address from, uint256 amount) external;
 
 The token must be unpaused. A zero amount is valid. When `from == tx.origin`, the burn also consumes the spending limit of the [access key](/docs/protocol/transactions/AccountKeychain) that signed the transaction. Access keys are secondary signing keys with per-token spending limits.
 
-These rules match the implementation that activated in [T12](/docs/protocol/upgrades/t12), a Tempo network upgrade. `burnAt` is available only on networks running T12 or later.
+These rules match the implementation that activated in [T12](/docs/protocol/upgrades/t12), a Tempo network upgrade. `burnAt` is live on Tempo Mainnet. On a Zone, it reverts with `Unauthorized()`.
 
 #### Interface Addition
 
