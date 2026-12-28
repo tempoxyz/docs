@@ -197,7 +197,7 @@ Always returns a large constant (`0x9612084f0316e0ebd5182f398e5195a51b5ca47667d4
 
 ### `eth_estimateGas`
 
-Gas estimation accounts for TIP-20 fee token balances instead of native ETH. The gas allowance is calculated from the effective fee payer's selected fee token balance.
+Gas estimation accounts for TIP-20 fee token balances instead of native ETH. When gas estimation limits the search by affordability, it divides the effective fee payer's selected fee token balance, scaled by `10^12`, by the transaction's maximum gas price and rounds down. If fee-token selection reaches the [ordered fallback](/docs/protocol/fees/spec-fee#ordered-fallback-from-t13) and neither token covers the initial gas bound, estimation uses the larger candidate balance to cap that bound. Balances are not combined.
 
 ### `eth_sendRawTransaction`
 
