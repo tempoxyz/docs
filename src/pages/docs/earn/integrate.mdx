@@ -1,60 +1,94 @@
 ---
 title: "Deposit"
-seoTitle: "Deposit into Earn | Tempo Docs"
-description: "Deposit stablecoins into a selected Earn vault and confirm the resulting share balance."
+seoTitle: "Deposit into an Earn Platform vault | Tempo Docs"
+description: "Check a vault, approve stablecoins, quote the shares, deposit, and confirm the resulting position."
 interactive: true
 ogImage: /og/2026-q4/og_2026-q4_docs_earn-integrate_title-f5_v03.png
 ---
 
-import { OpenApi } from 'vocs'
-import { EarnDepositDemo } from '../../../components/guides/EarnDepositDemo'
+import { Cards, Card, OpenApi } from 'vocs'
 
 <span id="deposit-funds" />
 
 # Deposit
 
-Deposit stablecoins from a funded Tempo account into an Earn vault, then read the resulting position.
+Deposit stablecoins from a funded Tempo account into a vault, then confirm the shares it received.
 
-A [vault](/docs/earn/how-it-works) is a contract that accepts one stablecoin and issues vault shares, units that represent the account's position. A share isn't necessarily worth one stablecoin, so the position's asset value is read separately from its share count.
+A deposit is a `deposit` call on the vault contract. The account that holds the stablecoins signs it, and the same account receives the vault shares. A plain transfer to the vault address doesn't create a position. The Earn Platform API reads data only. It doesn't submit deposits.
+
+<span id="try-a-deposit" />
+
+To see the flow first, [try a deposit](/docs/earn/test) in your browser on testnet.
 
 <span id="select-a-vault" />
 <span id="connect-deposits" />
-<span id="display-the-position" />
-<span id="handle-withdrawals" />
-<span id="build-the-earning-balance" />
 
-## Try a deposit
+## Prepare a deposit
 
-Create a passkey test account, get faucet funds, and deposit into a pathUSD test vault on [Moderato](/docs/quickstart/connection-details), Tempo's testnet. [pathUSD](/docs/protocol/exchange/quote-tokens#pathusd) is a Tempo stablecoin, and the vault is verified, meaning it's in Tempo's curated Earn registry. The amount starts at 1 pathUSD. The demo checks that the vault supports deposits and redemptions before enabling them. You can withdraw the test position afterward.
+Before you start, have:
 
-<EarnDepositDemo />
+- A client and a funded account from [Set up the Earn Platform](/docs/earn/setup).
+- A vault that you checked in [Choose a vault](/docs/earn/vaults). The signer and the vault must be on the same network.
+
+The examples deposit 1 pathUSD (`1000000` base units) into the verified test vault on Moderato. Set these values first. The Viem tab adds them to the `client.ts` file from setup.
+
+::::code-group
+
+```ts [Viem]
+const vault = '0x20147491b5701dea880263241c335caca9be326d'
+const assetToken = '0x20c0000000000000000000000000000000000000' // pathUSD
+const assetAmount = 1_000_000n // 1 pathUSD, 6 decimals
+```
+
+```bash [CLI (Cast)]
+set -euo pipefail
+KEYSTORE=tempo-earn-test # From `cast wallet new ~/.foundry/keystores tempo-earn-test`
+TEMPO_RPC_URL=https://rpc.moderato.tempo.xyz
+VAULT=0x20147491b5701dea880263241c335caca9be326d
+ASSET_TOKEN=0x20c0000000000000000000000000000000000000 # pathUSD
+ASSET_AMOUNT=1000000 # 1 pathUSD, 6 decimals
+ACCOUNT=$(cast wallet address --account "$KEYSTORE")
+
+# Sets a minimum output 0.5% below a quote, in integer math.
+minimum_output() {
+  python3 - "$1" <<'PYTHON'
+import sys
+amount = int(sys.argv[1])
+if amount <= 0:
+    raise ValueError("The quote must be positive")
+print(max(1, amount * 9950 // 10000))
+PYTHON
+}
+```
+
+::::
+
+The CLI tab needs a [Foundry release with Tempo support](/docs/sdk/foundry) and Python 3. The [CLI example](/docs/earn/examples/cli) sets up the test keystore and faucet funds.
+
+<span id="deposit-into-a-vault" />
 
 ## Deposit into a vault
 
-Each tab deposits 1 pathUSD (`1000000` base units) into the Moderato test vault. The tabs use values defined in the [Earn testnet example](/docs/earn/example), which sets up each tool:
-
-- **CLI (Cast).** Shell variables for the keystore (`KEYSTORE`), RPC URL (`TEMPO_RPC_URL`), `VAULT`, `ASSET_TOKEN`, `ASSET_AMOUNT`, and `ACCOUNT`, funded from the faucet.
-- **Viem.** A `client` created with `createClient` from `viem/tempo` on `tempoModerato`, with a funded account, plus `vault`, `assetToken`, and `assetAmount`.
-- **Wagmi.** A React component connected to a funded Moderato account (`address`), with the same constants and hook imports from `wagmi` and `wagmi/tempo`.
-
-Keep the signer and vault on the same network.
-
 :::::steps
 
-### Check the asset and access requirements
+<span id="check-the-asset-and-access-requirements" />
 
-Read the vault with the [Earn API](/docs/api/earn) `GET /v1/earn/vaults/{vaultId}` endpoint, adding `include=access,capabilities`. Save the vault address and network together. Before enabling the deposit action, check these fields:
+### Check the vault
 
-- **`assetToken`.** Matches the stablecoin the account holds.
-- **`access.status`.** `open` accepts any holder; `allowlisted` accepts only approved holders.
+Read the vault with `include=access,capabilities`. Turn on the deposit action only when all four checks pass:
+
+- **`assetToken.address`.** Matches the stablecoin that the account holds.
+- **`access.status`.** Is `open`, or the account is an approved holder of an `allowlisted` vault.
 - **`capabilities.deposit`.** Is `true`.
 - **`state.depositsPaused`.** Is `false`.
 
+<OpenApi.Playground operationId="getEarnVault" anchors={false} />
+
 <span id="prepare-the-deposit" />
 
-### Approve funds
+### Approve the stablecoins
 
-The vault pulls the stablecoin from the account, so the deposit simulation that follows needs an approval for the amount. Show the asset, amount, and vault before asking the account to sign. Cast pays the network fee in the vault's asset, pathUSD here, with `--tempo.fee-token`.
+The vault pulls the stablecoins from the account, so it needs an approval for the amount. Show the stablecoin, the amount, and the vault before the account signs.
 
 ::::code-group
 
@@ -72,41 +106,30 @@ cast erc20 approve "$ASSET_TOKEN" "$VAULT" "$ASSET_AMOUNT" \
   --tempo.fee-token "$ASSET_TOKEN"
 ```
 
-```tsx [Wagmi]
-const approval = Hooks.token.useApproveSync({
-  mutation: { onSuccess: () => setApproved(true) },
-})
-const approve = () => approval.mutateAsync({
-  token: assetToken, spender: vault, amount: assetAmount,
-})
-```
-
 ::::
 
-`shareAmountMin` is the fewest shares the vault may mint before it rejects the deposit, which protects the account if the share price moves before the deposit lands. After approval confirms, simulate the deposit with `shareAmountMin` set to 1, which only reads the quoted share amount. Then set `shareAmountMin` 0.5% below the quote: `EarnShares.minimumOutput(quotedShares, 50)` subtracts 50 basis points, and the Cast tab defines a `minimum_output` helper that does the same in integer math. `Actions`, `Abis`, and `EarnShares` come from `viem/tempo`.
+Cast pays the network fee in pathUSD with `--tempo.fee-token`.
+
+<span id="quote-the-shares" />
+
+### Quote the shares
+
+Simulate the deposit to read the number of shares that the vault issues now. Then set `shareAmountMin` 0.5% below that quote. The vault rejects the deposit if it would issue fewer shares than `shareAmountMin`. This protects the account if the share price moves before the deposit confirms.
 
 ::::code-group
 
 ```ts [Viem]
+import { Actions, EarnShares } from 'viem/tempo'
+
 const { result: quotedShares } = await Actions.earn.deposit.simulate(client, {
   vault,
   assetAmount,
-  shareAmountMin: 1n,
+  shareAmountMin: 1n, // Reads the quote only.
 })
-const shareAmountMin = EarnShares.minimumOutput(quotedShares, 50)
+const shareAmountMin = EarnShares.minimumOutput(quotedShares, 50) // 50 basis points
 ```
 
 ```bash [CLI (Cast)]
-minimum_output() {
-  python3 - "$1" <<'PYTHON'
-import sys
-amount = int(sys.argv[1])
-if amount <= 0:
-    raise ValueError("The quote must be positive")
-print(max(1, amount * 9950 // 10000))
-PYTHON
-}
-
 QUOTED_SHARES=$(cast call "$VAULT" \
   'deposit(uint256,address,uint256)(uint256)' \
   "$ASSET_AMOUNT" "$ACCOUNT" 1 --from "$ACCOUNT" \
@@ -115,28 +138,15 @@ QUOTED_SHARES=$(cast call "$VAULT" \
 MIN_SHARES=$(minimum_output "$QUOTED_SHARES")
 ```
 
-```tsx [Wagmi]
-const quote = useSimulateContract({
-  abi: Abis.earnVault, address: vault, account: address,
-  functionName: 'deposit', args: [assetAmount, address, 1n],
-  query: { enabled: approved },
-})
-const shareAmountMin = quote.data
-  ? EarnShares.minimumOutput(quote.data.result, 50)
-  : undefined
-```
-
 ::::
 
-Refresh the simulation if the customer waits before signing. In Wagmi, call `quote.refetch()` to refresh and keep the deposit button disabled until a positive quote is available.
-
-A deposit is a contract call; a direct transfer to the vault address doesn't create a position. The Earn API only reads data and doesn't submit deposits or withdrawals.
+The simulation needs the approval from the previous step. Get a new quote if the account waits before it signs.
 
 <span id="submit-and-verify-the-position" />
 
 ### Make a deposit
 
-Viem's `depositSync` and Wagmi's `Actions.earn.deposit.calls` send an approval and the deposit together as one atomic transaction, so in those tabs the earlier approval only enables the simulation. Cast sends the deposit alone and uses the earlier approval. The account receives shares, and the vault rejects the deposit if it would mint fewer than `shareAmountMin`. In Wagmi, `forceAtomic: true` requires the wallet to run both calls in one transaction.
+Submit the deposit with the minimum share amount.
 
 ::::code-group
 
@@ -155,48 +165,44 @@ cast send "$VAULT" 'deposit(uint256,address,uint256)' \
   --tempo.fee-token "$ASSET_TOKEN"
 ```
 
-```tsx [Wagmi]
-const deposit = useSendCallsSync()
-const submitDeposit = async () => {
-  if (!shareAmountMin) return
-  const calls = Actions.earn.deposit.calls({
-    vault, assetToken, assetAmount,
-    recipient: address, shareAmountMin,
-  })
-  return deposit.mutateAsync({ calls, forceAtomic: true })
-}
-```
-
 ::::
 
-Confirm the receipt succeeded. Save its transaction hash, the deposited amount, and the shares received, so you can match them against your own ledger later.
+Viem's `depositSync` sends the approval and the deposit together in one atomic transaction. Cast sends the deposit alone and uses the earlier approval.
 
-### Confirm your position
+Confirm that the receipt status is `success`. Save the transaction hash, the deposited amount, and the shares received. Use them to reconcile your ledger.
 
-Read the position with the Earn API `GET /v1/earn/vaults/{vaultId}/positions/{address}` endpoint. The request builder starts with the Moderato test vault as `vaultId` and `chainId` set to `testnet`. Set the `address` path parameter to your test account’s address; use a matching vault and network for other deposits. Use **Try** to read the position, or switch the request’s code language to copy an example.
+<span id="display-the-position" />
+<span id="build-the-earning-balance" />
+
+### Confirm the position
+
+Read the position with `GET /v1/earn/vaults/{vaultId}/positions/{address}`. Set `address` to the depositing account.
 
 <OpenApi.Playground operationId="getEarnVaultPosition" anchors={false} />
 
-In the response, read `shareBalance` for the shares held and `value` for their current value in the vault's stablecoin. Don't treat the share count as the same amount of stablecoins.
+`shareBalance` is the number of shares the account holds. `value` is their current value in the vault's stablecoin, in base units. Don't show the share count as a stablecoin amount.
 
 :::::
 
 <span id="show-rates-and-rewards-accurately" />
+<span id="handle-withdrawals" />
 
-## Display the earning balance
+## Show the position in your app
 
-Follow [Balances and earnings](/docs/earn/balances) to show position value, earnings, and rate measurement windows. Make [withdrawal behavior](/docs/earn/withdraw) visible before accepting the deposit.
+Show the position value as the account's earning balance. [Balances and earnings](/docs/earn/balances) explains how to read value, earnings, and rates. Show the vault's [withdrawal behavior](/docs/earn/withdraw) before the account deposits.
 
-## Track private Earn activity
+<span id="track-private-earn-activity" />
 
-A [Zone](/docs/zones) is a private stablecoin ledger connected to Tempo. A vault supports Zone positions when `capabilities.privateRouting` is `true`; request `include=zones` to read its Zone routes. Funds in a Zone reach a vault on Tempo through a [Zone withdrawal](/docs/zones/withdraw), so Zone-routed positions start from a withdrawal, not from the approval and deposit steps on this page. Tempo runs the Earn operation, then deposits the result back into the Zone.
+## Deposit from a Zone
 
-Each Zone withdrawal emits a `senderTag`, a 32-byte tag shared by withdrawals from one sender in one Zone transaction. Pass it to [`GET /v1/earn/transactions/{senderTag}`](/docs/api/earn#getearntransaction). The response reports the Earn execution on Tempo in `l1Execution` and the return deposit into the Zone in `zoneDeposit`. Show returned funds as available once `zoneDeposit.status` is `completed`.
-
-The Earn API's account position listing includes Zone positions, but it returns no earnings data for them.
+A Zone balance reaches a vault through a Zone withdrawal, not through the approval and deposit steps on this page. The vault must have `capabilities.privateRouting` set to `true`. [Private positions](/docs/earn/private) explains the private deposit flow.
 
 <span id="earn-api-operations" />
 
-## Read Earn data
+## Related
 
-The [Earn API](/docs/api/earn) covers vault discovery, positions, share prices, and earnings. Keep the network consistent across discovery, transactions, and reads. The API's `chainId` parameter takes `mainnet`, `testnet`, or a numeric chain ID.
+<Cards>
+  <Card title="Balances and earnings" description="Use for showing position value, earnings, and rates." to="/docs/earn/balances" icon="lucide:chart-line" />
+  <Card title="Withdraw" description="Use for returning stablecoins to the account." to="/docs/earn/withdraw" icon="lucide:arrow-up-right" />
+  <Card title="Viem example" description="Use for running deposit, position read, and withdrawal from one script." to="/docs/earn/example" icon="lucide:file-code" />
+</Cards>

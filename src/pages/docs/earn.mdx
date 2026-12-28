@@ -1,7 +1,7 @@
 ---
-title: "Tempo Earn"
-seoTitle: "Tempo Earn | Tempo Docs"
-description: Add an earning balance to your app. Choose a vault, deposit stablecoins, display earnings, and handle withdrawals.
+title: "Tempo Earn Platform"
+seoTitle: "Tempo Earn Platform | Tempo Docs"
+description: Add an earning balance to your app with Tempo Earn Platform vaults. Deposit stablecoins, show earnings, share revenue, and withdraw.
 ogImage: /og/2026-q4/og_2026-q4_docs_earn_shape-000_v02.jpg
 ---
 
@@ -10,66 +10,87 @@ import { DocsProductOverview } from '../../components/DocsProductOverview'
 
 <span id="offer-an-earning-balance" />
 
-<DocsProductOverview image="earn" alt="Illustrative Earn position: 1,200 vault shares valued at 1,250 OUSD. A historical chart illustrates position tracking, not a forecast of returns.">
+<DocsProductOverview image="earn" alt="Illustrative Earn Platform position: 1,200 vault shares valued at 1,250 OUSD. A historical chart illustrates position tracking, not a forecast of returns.">
 
-# Tempo Earn
+# Tempo Earn Platform
 
-Put stablecoin balances to work in your app. Customers deposit stablecoins into a vault, see their earnings, and withdraw funds.
+Give your customers an earning balance on their stablecoins. They deposit into a vault, see their earnings, and withdraw when they need to spend.
 
-[Try a testnet deposit →](/docs/earn/integrate#try-a-deposit)
+[Try a testnet deposit →](/docs/earn/test)
+
+[Choose a vault →](/docs/earn/vaults)
 
 </DocsProductOverview>
 
 :::warning
-Earn is in beta. [Contact Tempo](https://tempo.com/contact) to discuss access and the right integration for your application.
+The Earn Platform is in beta. [Contact Tempo](https://tempo.com/contact) to discuss access and the vaults that fit your product.
 :::
-
-## Earn capabilities
-
-| Capability | What it does |
-| --- | --- |
-| **Earning balances** | Customer stablecoins earn in a vault until they withdraw them to spend or send. |
-| **Strategies** | [Vaults](/docs/earn/vaults#where-yield-comes-from) earn from U.S. Treasuries, institutional credit, or collateralized lending. |
-| **Revenue share** | A vault can pay your platform a [share of returns](/docs/earn/how-it-works#fees-and-revenue-share), never principal. |
-| **Withdrawals** | Immediate or queued, depending on the vault's liquidity. |
-| **Access controls** | A vault's share token is open or allowlisted to approved holders. |
-| **Private positions** | Zone-routed vaults keep positions and activity [private](/docs/earn/integrate#track-private-earn-activity). |
 
 <span id="how-earning-balances-work" />
 
-## How Earn works
+## How the Earn Platform works
 
-A vault accepts stablecoin deposits and issues shares representing an account's position. The value of those shares changes with the underlying strategy's returns, losses, and fees. Your app shows the position's current asset value as an earning balance.
+A vault is a contract that accepts one stablecoin and earns from one strategy, such as U.S. Treasuries or collateralized lending. When an account deposits, the vault issues vault shares to that account. The value of the shares moves with the strategy's returns, losses, and fees.
 
-<span id="liquidity-and-withdrawals" />
-<span id="track-deposits-and-withdrawals" />
+Your app shows the current value of the shares as the account's earning balance. To spend, the account redeems shares and receives stablecoins. [How it works](/docs/earn/how-it-works) explains vaults, shares, engines, and liquidity.
 
-Design your program around its target return, liquidity needs, and customer eligibility, then choose vaults by accepted asset, access rules, strategy, and withdrawal behavior. Position value and the amount immediately available to withdraw can differ. [How Earn works](/docs/earn/how-it-works) explains the vault and share model.
+| Capability | What it does |
+| --- | --- |
+| **Earning balances** | Stablecoins earn in a vault until the account withdraws them. |
+| **Strategies** | Vaults earn from [U.S. Treasuries, institutional credit, or collateralized lending](/docs/earn/vaults#where-yield-comes-from). |
+| **Revenue share** | A vault can pay your platform a [share of its returns](/docs/earn/fees). Fees never touch deposited principal. |
+| **Withdrawals** | Immediate or queued, set by the vault's liquidity. |
+| **Access controls** | A vault's share token is open, or allowlisted to approved holders. |
+| **Private positions** | Zone-routed vaults keep positions and activity [private](/docs/earn/private). |
 
 <span id="choose-the-vault-integration" />
 <span id="choose-a-yield-source" />
+<span id="start-building" />
+
+## Choose your path
+
+The Earn Platform has two audiences. Start with the path that matches your role.
+
+<Cards>
+  <Card title="For platforms" description="Use for adding earning balances to a wallet, neobank, payroll, or treasury product." to="/docs/earn/setup" icon="lucide:wallet" />
+  <Card title="For partners" description="Use for making a strategy or a managed vault available to platforms on Tempo." to="/docs/earn/providers" icon="lucide:building-2" />
+</Cards>
+
 <span id="build-the-deposit-flow" />
 <span id="read-vaults-and-positions" />
 <span id="read-positions-and-earnings" />
+<span id="liquidity-and-withdrawals" />
+<span id="track-deposits-and-withdrawals" />
 
-## Start building
+## Build an Earn Platform integration
 
-Use an existing Tempo account and signer. Viem’s Earn actions submit deposits and supported withdrawals; the Earn API reads vaults, positions, and earnings.
+Each page in the platform guides covers one step. Read them in this order:
 
-<Cards>
-  <Card title="Vaults" description="Choose an asset, strategy, and withdrawal path." to="/docs/earn/vaults" icon="lucide:search" />
-  <Card title="Deposit" description="Try a testnet deposit with a vault and amount already selected." to="/docs/earn/integrate" icon="lucide:arrow-down-left" />
-  <Card title="Balances and earnings" description="Show position value and returns in your application." to="/docs/earn/balances" icon="lucide:chart-line" />
-  <Card title="Withdraw" description="Return funds to the account and track delivery." to="/docs/earn/withdraw" icon="lucide:arrow-up-right" />
-</Cards>
+1. [Try a deposit](/docs/earn/test) in the browser on testnet. The demo makes the same calls as the guides.
+2. [Set up the Earn Platform](/docs/earn/setup) with a Tempo account, a signer, and the Earn Platform API.
+3. [Choose a vault](/docs/earn/vaults) by asset, strategy, access rules, and withdrawal behavior.
+4. [Deposit](/docs/earn/integrate) stablecoins and confirm the share balance.
+5. [Show balances and earnings](/docs/earn/balances) in your app.
+6. [Withdraw](/docs/earn/withdraw) to return stablecoins to the account.
+7. [Set fees and revenue share](/docs/earn/fees) with Tempo for your Earn Platform program.
+
+To run the full flow from code, use the [Viem example](/docs/earn/example) or the [CLI example](/docs/earn/examples/cli).
 
 <span id="connect-earning-balances-to-payments" />
 <span id="use-earning-balances-for-payments" />
 
-To use an earning balance for a payment, withdraw the required stablecoins and confirm their arrival before [sending the payment](/docs/guide/payments/send-a-payment).
+## Use funds after a withdrawal
+
+Withdrawn stablecoins arrive in the account as a normal balance. The account can then [send a payment](/docs/guide/payments/send-a-payment). To fund an account from another network first, use [Tempo Routes](/docs/routes), then deposit. Routes doesn't deposit into a vault directly.
 
 <span id="yield-providers" />
 <span id="for-yield-providers" />
 <span id="connect-a-yield-source" />
 
-If you operate a yield strategy, see [Connect a strategy](/docs/earn/providers). For a Zone integration, check the vault's support for [private Earn activity](/docs/earn/integrate#track-private-earn-activity).
+## Related
+
+<Cards>
+  <Card title="How it works" description="Covers vaults, shares, engines, and the difference between value and liquidity." to="/docs/earn/how-it-works" icon="lucide:workflow" />
+  <Card title="Earn Platform API" description="Covers vault, position, earnings, share-price, and fee-accrual endpoints." to="/docs/api/earn" icon="lucide:code" />
+  <Card title="Partner overview" description="Covers the vault stack, fees, and controls that partners configure." to="/docs/earn/providers" icon="lucide:building-2" />
+</Cards>

@@ -285,7 +285,7 @@ Read the account's transfer history.
 
   test('describes the testnet Earn deposit flow for agent readers', async () => {
     const output = await render('<EarnDepositDemo />')
-    expect(output).toContain('create a testnet passkey account')
+    expect(output).toContain('Create a testnet passkey account')
     expect(output).toContain('choose a deposit amount (1 pathUSD by default)')
     expect(output).toContain('withdraw the test position')
     expect(output).not.toContain('<EarnDepositDemo')
@@ -559,7 +559,7 @@ No validator P2P or RPC port should be directly accessible from the internet.
   test('describes the approved mainnet and testnet vault inspector', async () => {
     const output = await render('<EarnVaultDemo />')
     expect(output).toContain('defaults to Sentora pathUSD on Tempo mainnet')
-    expect(output).toContain('[Earn API reference](/docs/api/earn)')
+    expect(output).toContain('[Earn Platform API reference](/docs/api/earn)')
   })
 
   test('describes the interactive Tempo MCP explorer', async () => {

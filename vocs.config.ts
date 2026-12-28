@@ -118,7 +118,7 @@ function boostSearchDocument(
 // the console.tempo.xyz sidebar.
 const apiTagGroups = [
   { name: 'Accounts', tags: ['Balances', 'Activities', 'Transactions', 'Transfers', 'Fee payer'] },
-  { name: 'Earn API', tags: ['Earn'] },
+  { name: 'Earn Platform API', tags: ['Earn'] },
   { name: 'Routes API', tags: ['Routes', 'Deposit Addresses', 'Route Transfers', 'Exchange'] },
   { name: 'Zones API', tags: ['Zones'] },
   {
@@ -151,7 +151,7 @@ const apiTagGroups = [
 ]
 // Single-tag sections render their operations directly under the section header,
 // so those tags carry the section name as their display name.
-const apiFlattenedGroups = ['Earn API', 'Zones API', 'MPP']
+const apiFlattenedGroups = ['Earn Platform API', 'Zones API', 'MPP']
 const apiTagMerges: Record<string, string> = {
   Members: 'Team',
   Invitations: 'Team',
@@ -166,7 +166,7 @@ const apiOperationTags: Record<string, string> = {
   getSponsorshipUsage: 'Fee payer',
 }
 const apiTags: Record<string, { displayName?: string; pagePath?: string }> = {
-  Earn: { displayName: 'Earn API', pagePath: 'earn' },
+  Earn: { displayName: 'Earn Platform API', pagePath: 'earn' },
   Zones: { displayName: 'Zones API', pagePath: 'zones' },
   MPP: { displayName: 'MPP', pagePath: 'mpp' },
   Routes: { displayName: 'Supported routes' },
@@ -311,7 +311,7 @@ export default defineConfig({
       cli: 'CLI',
       'developer-tools': 'DEVELOPER TOOLS',
       development: 'TEMPO EVM',
-      earn: 'EARN',
+      earn: 'EARN PLATFORM',
       ecosystem: 'ECOSYSTEM',
       'get-started': 'GET STARTED',
       guide: 'BUILD',
@@ -815,16 +815,37 @@ export default defineConfig({
     ]
     const earnSidebar = [
       {
-        text: 'Earn',
+        text: 'Earn Platform',
         items: [
           { text: 'Introduction', link: '/docs/earn' },
-          { text: 'Vaults', link: '/docs/earn/vaults' },
+          { text: 'Try a deposit', link: '/docs/earn/test' },
+          { text: 'How it works', link: '/docs/earn/how-it-works' },
+        ],
+      },
+      {
+        text: 'For platforms',
+        items: [
+          { text: 'Set up the Earn Platform', link: '/docs/earn/setup' },
+          { text: 'Choose a vault', link: '/docs/earn/vaults' },
           { text: 'Deposit', link: '/docs/earn/integrate' },
           { text: 'Balances and earnings', link: '/docs/earn/balances' },
           { text: 'Withdraw', link: '/docs/earn/withdraw' },
-          { text: 'How Earn works', link: '/docs/earn/how-it-works' },
-          { text: 'Connect a strategy', link: '/docs/earn/providers' },
-          { text: 'Testnet example', link: '/docs/earn/example' },
+          { text: 'Fees and revenue share', link: '/docs/earn/fees' },
+          { text: 'Private positions', link: '/docs/earn/private' },
+        ],
+      },
+      {
+        text: 'For partners',
+        items: [
+          { text: 'Partner overview', link: '/docs/earn/providers' },
+          { text: 'Deploy a vault', link: '/docs/earn/deploy' },
+        ],
+      },
+      {
+        text: 'Examples',
+        items: [
+          { text: 'Viem example', link: '/docs/earn/example' },
+          { text: 'CLI example', link: '/docs/earn/examples/cli' },
         ],
       },
     ]

@@ -1,28 +1,117 @@
 ---
-title: "Connect a strategy"
-seoTitle: "Connect a strategy | Tempo Docs"
-description: Define an Earn engine's asset, valuation, access rules, and deposit and redemption behavior with Tempo.
+title: "Partner overview"
+seoTitle: "Earn Platform partner overview | Tempo Docs"
+description: "How strategy providers and vault operators make vaults available on the Tempo Earn Platform: the vault stack, engines, controls, fees, and access."
 ogImage: /og/2026-q4/og_2026-q4_docs_earn-providers_title-f5_v03.png
 ---
 
-# Connect a strategy
+import { Cards, Card } from 'vocs'
 
+<span id="connect-a-strategy" />
 <span id="connect-a-yield-source" />
 
-An engine connects an Earn vault to its underlying yield strategy. If you operate a lending market, managed strategy, or liquidity pool, agree the engine interface and deployment with Tempo before integrating it.
+# Partner overview
 
-## Define the vault
+Make a strategy or a managed vault available to platforms on the Tempo Earn Platform.
 
-Specify the accepted stablecoin, strategy, share valuation, venue and [Earn fees](/docs/earn/how-it-works#fees-and-revenue-share), and account eligibility. Applications show these terms to customers. The [vault configuration](/docs/earn/vaults) exposes the asset, engine, access rules, and supported capabilities.
+Partners supply the vaults that platforms offer to their customers. Tempo works with each partner to deploy, review, and list the vault. [Contact Tempo](https://tempo.com/contact) to start.
 
-## Define deposits and withdrawals
+<span id="partner-roles" />
 
-Document the contract interface and approvals required to deposit, and how the vault issues shares. Define whether redemptions are immediate or queued, the liquidity available to serve them, and how applications track completion.
+## Partner roles
 
-Applications use [Viem’s Earn actions](/docs/earn/integrate) for supported vault operations and the [Earn API](/docs/api/earn) for discovery, positions, share prices, and earnings. Document any engine-specific restrictions or queued withdrawal requirements.
+| Role | Provides | Examples |
+| --- | --- | --- |
+| **Strategy provider** | The venue that earns returns: a lending market, a managed strategy, or a tokenized asset. | A lending vault, a tokenized treasury fund, a private credit pool. |
+| **Vault operator** | The Earn Platform vault over that venue. The operator sets the vault's fees, deposit cap, access policy, and emergency roles. | A curator, an asset manager, or the strategy provider itself. |
+| **Distributor** | A platform that offers the vault to its customers and earns a protected fee. | A wallet, a neobank, or a payroll product. |
 
-## Confirm the integration
+One partner can have more than one role. For example, a curator can operate a vault and distribute it in its own app.
 
-[Contact Tempo](https://tempo.com/contact) to agree the engine interface, deployment, and supported operations. Mention any planned Zone integration, since it adds routing, access, and tracking requirements.
+<span id="define-the-vault" />
+<span id="vault-stack" />
 
-See [How Earn works](/docs/earn/how-it-works) for the shared vault model and [Deposit](/docs/earn/integrate) for the application flow.
+## The vault stack
+
+Each vault is a stack of contracts, deployed together from a reviewed Earn Platform release:
+
+- **`EarnVault`.** Accepts deposits of one stablecoin and processes withdrawals.
+- **`EarnShare`.** The TIP-20 share token that holders receive.
+- **`EarnFees`.** Calculates fees on returns and holds the fee shares for each recipient.
+- **Engine.** Connects the vault to the venue and reports the value of the vault's assets.
+
+Platforms read the stack through the [Earn Platform API](/docs/api/earn) and use [Viem's Earn actions](/docs/earn/integrate) for deposits and withdrawals. A vault that follows the stack works with every platform integration without changes.
+
+<span id="engines" />
+
+## Engines
+
+The engine is the only part of the stack that knows the venue. Tempo provides an ERC-4626 engine for venues that follow the ERC-4626 vault standard. For other venues, such as tokenized assets in a liquidity pool, Tempo agrees an engine with the partner.
+
+The engine sets which operations the vault supports. The API reports them in `capabilities`:
+
+| Capability | Meaning |
+| --- | --- |
+| `deposit`, `redeem` | Deposits and immediate redemptions. |
+| `exactWithdraw` | Withdrawals of an exact stablecoin amount. |
+| `asyncRedeem` | Queued withdrawals: a request, then a later claim. |
+| `inKindDeposit` | Deposits of the venue's own shares. |
+| `privateRouting` | Deposits and withdrawals from Zones through a router. |
+
+<span id="define-deposits-and-withdrawals" />
+<span id="vault-controls" />
+
+## Vault controls
+
+The vault operator sets these controls at deployment. The operator can change most of them later.
+
+| Control | What it does |
+| --- | --- |
+| **Operator** | Owns the vault's configuration. A transfer to a new operator takes effect when the new operator accepts it. |
+| **Emergency guardian** | Can pause deposits. This role can't change any other setting. |
+| **Async janitor** | Can cancel stale queued withdrawal requests, so the queue keeps moving. |
+| **Maximum managed assets** | Caps the assets in the vault. Zero means no cap. |
+| **Engine migration mode** | Sets whether the operator can move the whole vault to a new engine (`operatorEnabled`), or not (`userOnly`, the default). It is fixed at deployment. |
+
+<span id="partner-fees" />
+
+## Fees
+
+A vault can charge up to four fixed fees and one excess-return fee on its returns. Fees apply only above the high-water mark, never to principal. When a vault names a distributor, the first fixed fee is the distributor's protected fee. The operator can change that fee only after a set delay.
+
+[Fees and revenue share](/docs/earn/fees) explains the fee types and how recipients claim fee shares.
+
+<span id="access-controls" />
+
+## Access controls
+
+A vault's access policy is a TIP-403 policy on its share token:
+
+- **Open.** Any account can receive shares. The share token uses the always-allow policy.
+- **Allowlisted.** Only approved accounts can receive shares or have shares issued to them. Holders can always send their shares and redeem them, so a holder can always exit.
+
+The API reports the policy as `access.status`: `open` or `allowlisted`. Use an allowlisted vault when a program limits holders, such as by region or by customer type.
+
+<span id="verified-registry" />
+
+## Verified registry
+
+Tempo curates a registry of verified vaults. The API returns `verified: true` for these vaults, and platforms can filter on it. Tempo reviews a vault before it adds it to the registry. A listing isn't a risk rating, and it doesn't guarantee a return.
+
+<span id="confirm-the-integration" />
+
+## Work with Tempo
+
+1. **Contact Tempo.** Describe the venue, the stablecoin it accepts, its liquidity, and its withdrawal terms. Mention any planned Zone routing.
+2. **Agree the vault terms.** Agree the engine, fees, distributor, access policy, and controls.
+3. **Deploy on testnet.** Deploy the stack on Moderato and test deposits and withdrawals. [Deploy a vault](/docs/earn/deploy) explains the sequence.
+4. **Deploy on mainnet.** Deploy from the same reviewed release.
+5. **List the vault.** Tempo reviews the vault and adds it to the verified registry.
+
+## Related
+
+<Cards>
+  <Card title="Deploy a vault" description="Covers the deployment sequence and the experimental Viem actions." to="/docs/earn/deploy" icon="lucide:rocket" />
+  <Card title="How it works" description="Covers vaults, shares, engines, and liquidity from the platform side." to="/docs/earn/how-it-works" icon="lucide:workflow" />
+  <Card title="Fees and revenue share" description="Covers fee types, the high-water mark, and fee accruals." to="/docs/earn/fees" icon="lucide:percent" />
+</Cards>

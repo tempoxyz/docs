@@ -1,50 +1,109 @@
 ---
 title: "Balances and earnings"
-seoTitle: "Balances and earnings | Tempo Docs"
-description: "Read Earn positions, show their asset value, and distinguish earnings from deposits and withdrawals."
+seoTitle: "Earn Platform balances and earnings | Tempo Docs"
+description: "Read Earn Platform positions, show their value as an earning balance, calculate earnings, and show rates and rewards accurately."
 ogImage: /og/2026-q4/og_2026-q4_docs_earn-balances_title-f5_v02.png
 ---
 
-import { OpenApi } from 'vocs'
+import { Cards, Card, OpenApi } from 'vocs'
 
 # Balances and earnings
 
-Display the current asset value of each account's position as its earning balance. Keep share balance, earnings, available withdrawals, and pending withdrawals distinct.
+Show each account's position value as its earning balance, and its earnings separately.
+
+The Earn Platform API reads positions and earnings from indexed chain data. Public-chain reads work without a key at the public quota. A key with `data:read` gives dedicated quotas. See [Set up the Earn Platform](/docs/earn/setup#earn-api-key-scopes).
+
+Keep these amounts distinct in your app:
+
+| Amount | Source | Notes |
+| --- | --- | --- |
+| **Share balance** | `shareBalance` | Number of shares. It isn't a stablecoin amount. |
+| **Position value** | `value` | Current value of the shares in the vault's stablecoin. Show this as the earning balance. |
+| **Earnings** | Earnings endpoint | Change in value over a period. Excludes deposits, withdrawals, and share transfers. |
+| **Available to withdraw** | A withdrawal quote | Can be less than position value. See [Withdraw](/docs/earn/withdraw). |
+| **Pending withdrawal** | Your records | A queued withdrawal not yet claimed. |
 
 ## Read a position
 
-Use `GET /v1/earn/addresses/{address}/positions` to list an account's positions, or `GET /v1/earn/vaults/{vaultId}/positions/{address}` for one vault. Keep `chainId` consistent with the network used for the deposit.
-
-The API example starts with the [deposit demo’s vault](/docs/earn/integrate#try-a-deposit) on `testnet`. Replace `address` with your depositor address, or change both the vault and network to read another position. Use **Try** to read the position or switch the request’s code language to copy an example.
+Read one account's position in one vault with `GET /v1/earn/vaults/{vaultId}/positions/{address}`. Use the same network as the deposit. The request builder starts with the testnet vault.
 
 <OpenApi.Playground operationId="getEarnVaultPosition" anchors={false} />
 
-The single-position response includes `shareBalance`, `value`, and `valueToken`. Format the asset value using the token's decimals. The share count isn't a stablecoin amount.
+The response includes `shareBalance`, `value`, and `valueToken`. Format `value` with the decimals of `valueToken`. To read a position at a past time, add `asOf` with an ISO 8601 timestamp.
 
-For public-chain data, these endpoints support anonymous reads. Use [API authentication](/docs/api/authentication) for dedicated quotas; an API key requires `data:read` access.
+In Viem, `client.earn.getPosition({ vault })` reads the share balance and value directly from the chain.
+
+<span id="list-positions" />
+
+### List all positions for an account
+
+Use `GET /v1/earn/addresses/{address}/positions` to list every vault where the account holds shares. Each entry includes `shareAmount` and `assetAmount`, with formatted values.
+
+- Add `include=earnings` to return lifetime deposits and withdrawals for each position.
+- Add `verified=true` to list only positions in verified vaults.
+- Add `valuation.currency`, such as `USD`, to return each position's value in that currency.
 
 <span id="distinguish-earnings-from-balance-changes" />
 
 ## Calculate earnings
 
-Use `GET /v1/earn/vaults/{vaultId}/earnings/{address}` for earnings over a selected period. Deposits, withdrawals, and share transfers change a balance without being earnings. When the response reports `status: incomplete_cost_basis`, show earnings as unavailable, rather than zero.
+Read an account's earnings in one vault with `GET /v1/earn/vaults/{vaultId}/earnings/{address}`. Set `period` to the window you want:
 
-Choose the measurement window with the same account, vault, and network:
+| `period` | Returns |
+| --- | --- |
+| `lifetime` | `lifetimeEarnings`: current value plus withdrawals, minus deposits, over the full history. |
+| `active` | `activeEarnings`: current value minus the cost of the shares the account still holds. |
+| `7d`, `30d` | `windowEarnings` over the trailing 7 or 30 days. |
+| `custom` | `windowEarnings` between `start` and `end`. Both are required. |
 
 <OpenApi.Playground operationId="getEarnVaultEarnings" anchors={false} />
 
+<span id="earnings-status" />
+
+### Earnings status
+
+Read `status` before you show earnings. Only `complete` gives a reliable amount.
+
+| `status` | Meaning | What to show |
+| --- | --- | --- |
+| `complete` | The cost basis is complete. | The earnings amount. |
+| `incomplete_cost_basis` | Indexed history can't rebuild the cost basis for the period. | Earnings as unavailable. |
+| `pending_redemption` | A queued withdrawal is still open. | Earnings as unavailable until it settles. |
+
+Don't show unavailable earnings as zero.
+
 <span id="show-rates-and-rewards-accurately" />
 
-### Show rates and rewards
+## Show rates and rewards
 
-Vault responses can include an `apy` object with observed vault returns, reward information, and a measurement window. It can be `null` when no component is measurable. Display unavailable data as unavailable, rather than as zero.
+The vault's `apy` object reports observed returns over a measurement window. Request a window with `apy.window`. Without it, the API uses `7d`, or `1h` when 7 days of data aren't available. `apy` is `null` when no rate is measurable. Show a `null` rate as unavailable, not as zero.
 
-Request account-specific APY from the [position endpoint](/docs/api/earn#getearnvaultposition) when showing an account's effective rate. Reward qualification can lag a new deposit or transfer, and a boost can apply to only part of the balance. Keep temporary reward terms separate from observed vault returns.
+- **Vault rate.** `apy.vault` is the observed rate after Earn Platform fees and venue fees.
+- **Rewards.** `apy.rewards` lists reward programs, such as a depositor boost. Rewards have temporary terms. Show them separately from the vault rate.
+- **Account rate.** Add `include=apy` to the position request for the account's effective rate. A boost can apply to only part of a balance, and qualification can lag a new deposit.
+- **Reward state.** Add `include=rewards` to the position request for the account's earned, paid, and pending rewards.
 
-For charts, use the [share-price history endpoint](/docs/api/earn#getearnvaultshareprices) for vault share prices and the [earnings endpoint](/docs/api/earn#getearnvaultearnings) for an account's earnings. Label each chart for the metric it shows.
+A depositor boost pays only registered accounts. Register accounts with `POST /v1/earn/rewards/eligibility`, which needs the `rewards:write` scope. Tempo turns on this scope for your organization.
+
+<span id="charts" />
+
+### Charts
+
+Use the right source for each chart, and label each chart with its metric:
+
+- **Share price over time.** `GET /v1/earn/vaults/{vaultId}/share-prices` with `from` and `to`.
+- **An account's earnings.** The earnings endpoint with a `custom` period for each data point.
+
+<span id="read-private-positions" />
 
 ## Read private positions
 
-Account position listing supports private Zones, but earnings data is unavailable for those positions. See [private Earn tracking](/docs/earn/integrate#track-private-earn-activity).
+The single-vault position read includes Zone-routed balances in `privateAssetBalance`. To list an account's positions inside a Zone, set `chainId` to the Zone's chain ID. Earnings aren't available for Zone positions. See [Private positions](/docs/earn/private).
 
-For schema details, see the [Earn API](/docs/api/earn).
+## Related
+
+<Cards>
+  <Card title="Withdraw" description="Use for quoting and returning stablecoins to the account." to="/docs/earn/withdraw" icon="lucide:arrow-up-right" />
+  <Card title="Fees and revenue share" description="Covers how fees affect the share price and observed rates." to="/docs/earn/fees" icon="lucide:percent" />
+  <Card title="Earn Platform API" description="Covers every request parameter and response field." to="/docs/api/earn" icon="lucide:code" />
+</Cards>

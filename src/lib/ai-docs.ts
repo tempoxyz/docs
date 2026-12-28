@@ -7,14 +7,14 @@ import {
 } from './docs-sections'
 
 export const aiDocsDescription =
-  'Build stablecoin products with Accounts, Earn, Routes, Zones, and Machine Payments, or build on Tempo EVM. Find API references, SDKs, CLI tools, and partner integrations.'
+  'Build stablecoin products with Accounts, the Earn Platform, Routes, Zones, and Machine Payments, or build on Tempo EVM. Find API references, SDKs, CLI tools, and partner integrations.'
 
 const sectionDescriptions: Partial<Record<DocsSection['id'], string>> = {
   overview:
     'Choose a starting point, send a test payment, get testnet funds, connect a coding agent, find the SDKs and CLI, and use the resource guides to plan payment workflows, liquidity, provider selection, and partner integrations.',
   accounts:
     'Create accounts, set up signing methods, policies, access keys, key rotation, and fees, and follow guides for users, automations, agents, and teams.',
-  earn: 'Choose a vault, deposit stablecoins, read positions, and withdraw. Earn is in beta; see the introduction for access.',
+  earn: 'Choose a vault, deposit stablecoins, read positions and earnings, withdraw, and set revenue share. Partners deploy vaults. The Earn Platform is in beta; see the introduction for access.',
   routes:
     'Move stablecoins between Tempo and other networks: try a route, set up API access, choose a supported route, quote it, accept deposits or make a transfer, and track delivery. Routes is in beta; see the introduction for access.',
   zones:

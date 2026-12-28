@@ -143,9 +143,11 @@ To stop payouts, have the signers [revoke the key](/docs/accounts/access-keys/re
 - **New Payees:** To add a payee, the signers update the key's [scopes](/docs/accounts/access-keys/scopes#change-allowed-calls).
 - **Expiry:** An expiry can't be extended. [Authorize a replacement key](/docs/accounts/access-keys/expiry#renew-an-expiring-key) before it passes.
 
-## Move Idle Funds Into Earn
+<span id="move-idle-funds-into-earn" />
 
-Balances waiting for the next payout run can sit in an [Earn](/docs/earn) vault. Use a separate key scoped to the vault's `approve` and `deposit` calls, so the payout key still pays only payees. Follow [Deposit](/docs/earn/integrate) for the vault checks.
+## Move Idle Funds Into the Earn Platform
+
+Balances waiting for the next payout run can sit in an [Earn Platform](/docs/earn) vault. Use a separate key scoped to the vault's `approve` and `deposit` calls, so the payout key still pays only payees. Follow [Deposit](/docs/earn/integrate) for the vault checks.
 
 ## Related
 

@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 
-const depositPage = '/docs/earn/integrate#try-a-deposit'
+const depositPage = '/docs/earn/test#try-a-deposit'
 const vaultEndpoint =
   'https://api.tempo.xyz/v1/earn/vaults/0x20147491b5701dea880263241c335caca9be326d?**'
 const corsHeaders = { 'access-control-allow-origin': '*' }
@@ -212,13 +212,13 @@ test('withdrawal demo explains the shared test account and never fabricates a po
       body: '{}',
     }),
   )
-  await page.goto('/docs/earn/withdraw#try-a-withdrawal')
+  await page.goto('/docs/earn/test#try-a-withdrawal')
   const demo = page.getByTestId('earn-withdraw-demo')
   await expect(demo).toBeVisible()
   await expect(demo.getByRole('button', { name: 'Withdraw test position' })).toBeDisabled()
   await expect(demo.getByRole('link', { name: 'Make a test deposit' })).toHaveAttribute(
     'href',
-    '/docs/earn/integrate#try-a-deposit',
+    '/docs/earn/test#try-a-deposit',
   )
   await expect(demo).toContainText('restores that account and selects all its shares')
   await expect(demo.getByRole('button', { name: 'Create test account' })).toHaveCount(0)

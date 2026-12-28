@@ -23,7 +23,7 @@ export const ogSectionMap: Record<string, string> = {
   cli: 'CLI',
   'developer-tools': 'DEVELOPER TOOLS',
   development: 'TEMPO EVM',
-  earn: 'EARN',
+  earn: 'EARN PLATFORM',
   ecosystem: 'ECOSYSTEM',
   'get-started': 'GET STARTED',
   guide: 'BUILD',

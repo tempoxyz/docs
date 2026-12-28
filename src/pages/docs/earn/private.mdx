@@ -1,0 +1,116 @@
+---
+title: "Private positions"
+seoTitle: "Private Earn Platform positions with Zones | Tempo Docs"
+description: "Deposit from a Zone into an Earn Platform vault, keep the position private, and track the deposit and its return to the Zone."
+---
+
+import { Cards, Card, OpenApi } from 'vocs'
+
+<span id="track-private-earn-activity" />
+
+# Private positions
+
+Earn on a Zone balance without showing the position or its activity on public Tempo.
+
+A [Zone](/docs/zones) is a private stablecoin ledger connected to Tempo. A Zone-routed vault accepts deposits from a Zone and returns the vault shares to the Zone. The vault runs on public Tempo, but the account's position stays in the Zone.
+
+<span id="private-routing-requirements" />
+
+## Prepare a private deposit
+
+Before you start, have:
+
+- **A vault with private routing.** The vault's `capabilities.privateRouting` is `true`.
+- **A Zone route.** Request the vault with `include=zones`. Each entry in `zones` names a Zone, its `chainId`, its router (`earnRouter`), and the tokens it accepts and returns.
+- **Two clients.** A Tempo client for the vault, and a Zone client for the account in the Zone. See [Zones](/docs/zones) for Zone access.
+
+<span id="private-deposit-flow" />
+
+## How a private deposit works
+
+1. **Withdraw from the Zone.** The account signs one Zone withdrawal. The withdrawal carries an encrypted instruction to deposit into the vault.
+2. **Deposit on Tempo.** The Zone route's router deposits the stablecoins into the vault on Tempo.
+3. **Return to the Zone.** The router deposits the resulting shares back into the Zone, to the encrypted recipient.
+
+The Zone transaction confirms only that the Zone accepted the withdrawal. The position exists after the return deposit into the Zone completes.
+
+<span id="deposit-from-a-zone" />
+
+## Deposit from a Zone
+
+:::::steps
+
+### Prepare the deposit
+
+Prepare the deposit with the Tempo client. Set `gateway` to the route's `earnRouter`, and `zoneId` to the Zone's ID.
+
+```ts [Viem]
+const prepared = await tempoClient.earn.privateDeposit.prepare({
+  vault,
+  gateway,                    // The route's earnRouter
+  zoneId,
+  assetAmount: 100_000_000n,  // 100 stablecoins, 6 decimals
+  shareAmountMin,             // From a deposit quote, as in Deposit
+  recipient,                  // Receives the shares in the Zone
+  tempoRefundRecipient,       // Receives funds on Tempo if the return fails
+})
+```
+
+### Submit the Zone withdrawal
+
+Submit the prepared request with the Zone client. The result includes the Zone receipt and a `senderTag`.
+
+```ts [Viem]
+const { receipt, senderTag } = await zoneClient.earn.privateDepositSync(prepared)
+```
+
+### Wait for the deposit on Tempo
+
+Wait for the router to complete the vault deposit on Tempo.
+
+```ts [Viem]
+import { Actions } from 'viem/tempo'
+
+const result = await Actions.earn.waitForPrivateDeposit(tempoClient, {
+  actionId: prepared.actionId,
+  fromBlock: prepared.fromBlock,
+  gateway,
+  vault,
+})
+// result.shares: the shares returned to the Zone
+```
+
+:::::
+
+To withdraw from a private position, use `privateRedeem.prepare` and `privateRedeemSync` in the same way. The router redeems the shares on Tempo and returns stablecoins to the Zone.
+
+<span id="track-a-private-action" />
+
+## Track a private action
+
+Read the status of one private deposit or withdrawal with `GET /v1/earn/transactions/{senderTag}`. Pass the `senderTag`, the prepared `actionId`, and the Zone's `chainId`. This endpoint requires an API key with `data:read`.
+
+<OpenApi.Playground operationId="getEarnTransaction" anchors={false} />
+
+The response reports two outcomes:
+
+- **`l1Execution`.** The deposit or redemption on Tempo.
+- **`zoneDeposit`.** The return deposit into the Zone.
+
+Show the returned funds as available only when `zoneDeposit.status` is `completed`.
+
+<span id="read-private-positions" />
+
+## Read private positions
+
+- **One vault.** The position read includes Zone-routed balances in `privateAssetBalance`.
+- **All vaults.** To list positions inside a Zone, set `chainId` to the Zone's chain ID.
+- **Earnings.** The earnings endpoint doesn't support Zone positions.
+
+## Related
+
+<Cards>
+  <Card title="Zones" description="Covers private ledgers, Zone access, and Zone deposits and withdrawals." to="/docs/zones" icon="lucide:lock" />
+  <Card title="Balances and earnings" description="Use for reading public positions and earnings." to="/docs/earn/balances" icon="lucide:chart-line" />
+  <Card title="Choose a vault" description="Use for checking a vault's private routing support." to="/docs/earn/vaults" icon="lucide:search" />
+</Cards>

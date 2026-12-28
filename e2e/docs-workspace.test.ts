@@ -3,7 +3,7 @@ import { expect, type Locator, test } from '@playwright/test'
 const sectionLabels = [
   'Get Started',
   'Accounts',
-  'Earn',
+  'Earn Platform',
   'Routes',
   'Zones',
   'Machine Payments',
@@ -87,7 +87,7 @@ test('seven sections expose product tasks and expandable developer chapters', as
       ],
     },
     {
-      label: 'Earn',
+      label: 'Earn Platform',
       path: '/docs/earn',
       links: [
         '/docs/earn/vaults',
@@ -177,7 +177,7 @@ for (const section of [
     ],
   },
   {
-    label: 'Earn',
+    label: 'Earn Platform',
     overview: '/docs/earn',
     paths: ['/docs/earn/vaults', '/docs/earn/integrate', '/docs/earn/providers'],
   },
@@ -338,7 +338,7 @@ test('Earn task pages and API reference remain distinct', async ({ page }) => {
   await page.goto('/docs/earn')
   const sidebar = page.locator('[data-v-gutter-left] [data-v-sidebar-container]')
   for (const [label, path] of [
-    ['Vaults', '/docs/earn/vaults'],
+    ['Choose a vault', '/docs/earn/vaults'],
     ['Deposit', '/docs/earn/integrate'],
     ['Balances and earnings', '/docs/earn/balances'],
     ['Withdraw', '/docs/earn/withdraw'],
@@ -656,7 +656,7 @@ test('mobile documentation menu restores focus and navigates to another section'
   await expect(menu).not.toBeVisible()
   await expect(trigger).toBeFocused()
   for (const [label, path] of [
-    ['Earn', '/docs/earn'],
+    ['Earn Platform', '/docs/earn'],
     ['Accounts', '/docs/accounts'],
     ['Machine Payments', '/docs/agents'],
     ['Tempo EVM', '/docs/development'],

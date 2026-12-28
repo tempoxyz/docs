@@ -1,83 +1,42 @@
 ---
-title: "Earn testnet example"
-seoTitle: "Earn testnet example | Tempo Docs"
-description: "Run a complete pathUSD deposit, position read, and redemption against a verified Earn vault on Moderato."
+title: "Viem example"
+seoTitle: "Earn Platform Viem example | Tempo Docs"
+description: "Run a complete testnet deposit, position read, and withdrawal against a verified Earn Platform vault with one Viem script, plus a Wagmi hook for React apps."
 ogImage: /og/2026-q4/og_2026-q4_docs_earn-example_title-f5_v02.png
 ---
 
-# Earn testnet example
+import { Cards, Card } from 'vocs'
 
-Use CLI, Viem, or Wagmi to deposit 1 pathUSD into a verified Moderato vault, read the position, and redeem the shares. For the short [Deposit](/docs/earn/integrate) and [Withdraw](/docs/earn/withdraw) snippets, start with your tool’s setup below. All examples use testnet assets and a six-decimal pathUSD vault.
+<span id="earn-testnet-example" />
 
-## Set up the CLI
+# Viem example
 
-Install the [current upstream Foundry release](/docs/sdk/foundry) with Tempo support, plus Python 3 for exact integer calculations. The write commands use `--tempo.fee-token` to pay fees in pathUSD.
+Deposit 1 pathUSD into a verified test vault on Moderato, read the position, and redeem the shares, from one script.
 
-Create a dedicated test keystore. Cast prompts for its password when signing; never use this test account for production funds.
+The script runs every step of [Deposit](/docs/earn/integrate) and [Withdraw](/docs/earn/withdraw). Those guides explain each step. This page keeps the code together. It uses testnet funds only.
 
-```bash
-cast wallet new ~/.foundry/keystores tempo-earn-test
-```
+<span id="set-up-the-cli" />
 
-Set the variables used in [Deposit](/docs/earn/integrate) and [Withdraw](/docs/earn/withdraw):
+For a terminal version with Cast, use the [CLI example](/docs/earn/examples/cli).
 
-```bash
-set -euo pipefail
-KEYSTORE=tempo-earn-test
-TEMPO_RPC_URL=https://rpc.moderato.tempo.xyz
-VAULT=0x20147491b5701dea880263241c335caca9be326d
-ASSET_TOKEN=0x20c0000000000000000000000000000000000000
-SHARE_TOKEN=0x20c0000000000000000000006ac30cbdea0747fa
-ASSET_AMOUNT=1000000
-ACCOUNT=$(cast wallet address --account "$KEYSTORE")
-```
-
-Confirm the chain is `42431`, the asset and share token match those above, and deposits are not paused:
-
-```bash
-cast chain-id --rpc-url "$TEMPO_RPC_URL"
-cast call "$VAULT" 'asset()(address)' --rpc-url "$TEMPO_RPC_URL"
-cast call "$VAULT" 'earnShare()(address)' --rpc-url "$TEMPO_RPC_URL"
-cast call "$VAULT" 'depositsPaused()(bool)' --rpc-url "$TEMPO_RPC_URL"
-```
-
-Request test funds. Wait for the returned faucet transactions to confirm before approving or depositing:
-
-```bash
-cast rpc tempo_fundAddress "$ACCOUNT" --rpc-url "$TEMPO_RPC_URL"
-```
-
-The quote snippets use this helper to set a positive minimum output 0.5% below the quote, without floating-point arithmetic:
-
-```bash
-minimum_output() {
-  python3 - "$1" <<'PYTHON'
-import sys
-amount = int(sys.argv[1])
-if amount <= 0:
-    raise ValueError("The quote must be positive")
-print(max(1, amount * 9950 // 10000))
-PYTHON
-}
-```
-
-After depositing, read the shares held by this account. The withdrawal example redeems this full balance; set a smaller positive `SHARE_AMOUNT` for a partial withdrawal.
-
-```bash
-SHARE_AMOUNT=$(cast erc20 balance "$SHARE_TOKEN" "$ACCOUNT" \
-  --rpc-url "$TEMPO_RPC_URL")
-```
+<span id="run-the-viem-example" />
 
 ## Run the Viem example
 
-Install Viem 2.57.4 or later and a TypeScript runner in your example project:
+:::::steps
 
-```bash
+### Install the packages
+
+Install Viem 2.57.4 or later and a TypeScript runner:
+
+```bash [Terminal]
 pnpm add viem
 pnpm add -D tsx
 ```
 
-Save the following as `earn.ts`. The vault accepts six-decimal pathUSD on Moderato (`42431`). The script checks its deployed asset and engine, approves only the deposit amount, and simulates before signing with a 0.5% output bound. The deposit and redemption actions each include their required approval.
+### Save the script
+
+Save the script as `earn.ts`. It generates a test key, funds it from the faucet, and checks the vault before it signs anything. It approves only the deposit amount and accepts at most 0.5% less than each quote.
 
 ```ts [earn.ts]
 import { generatePrivateKey } from 'viem/accounts'
@@ -124,19 +83,23 @@ if (withdrawal.receipt.status !== 'success') throw new Error('Withdrawal failed.
 console.log('Withdrawal:', withdrawal.receipt.transactionHash)
 ```
 
-Run the script:
+### Run the script
 
-```bash
+```bash [Terminal]
 pnpm exec tsx earn.ts
 ```
 
-A successful run prints the deposit and withdrawal transaction hashes. The generated key stays in process memory and is discarded when the script exits. Use only faucet funds with this example.
+The script prints the deposit and withdrawal transaction hashes. The generated key stays in memory. The script discards it when it exits.
 
-## Set up Wagmi
+:::::
 
-Use the [Wagmi setup](/docs/sdk/typescript#wagmi-sdk-for-tempo) with a Tempo Wallet connector and `tempoModerato` in the chain config. Wrap your React app with `WagmiProvider` and `QueryClientProvider`, then connect and [fund](/docs/quickstart/faucet) a test account.
+<span id="set-up-wagmi" />
 
-The main guide's Wagmi snippets run inside a connected React component. Import the real Wagmi contract hooks and Viem Earn call builders:
+## Use Wagmi in a React app
+
+Set up [Wagmi for Tempo](/docs/sdk/typescript#wagmi-sdk-for-tempo) with a Tempo Wallet connector and `tempoModerato` in the chain config. Wrap your app with `WagmiProvider` and `QueryClientProvider`. Then connect and [fund](/docs/quickstart/faucet) a test account.
+
+Add the imports and the vault values:
 
 ```tsx [Earn.tsx]
 import { useState } from 'react'
@@ -151,7 +114,7 @@ const shareToken = '0x20c0000000000000000000006ac30cbdea0747fa'
 const assetAmount = 1_000_000n
 ```
 
-Pass the connected `address` and the shares to redeem into this hook. Mount its component only on Moderato, and remount it when the account changes (for example, with `key={address}`). This resets account-specific approval and quote state.
+Pass the connected `address` and the shares to redeem into this hook. Mount its component only on Moderato. Remount it when the account changes, for example with `key={address}`. This resets the approval and quote state for each account.
 
 ```tsx [Earn.tsx]
 export function useEarn(address: Address, shareAmount: bigint) {
@@ -200,14 +163,23 @@ export function useEarn(address: Address, shareAmount: bigint) {
 }
 ```
 
-Call the returned actions from buttons, catch and display their errors, and disable submission while a mutation is pending or its quote is unavailable. Show the quoted output before requesting a signature. Each quote exposes `refetch()` for a refresh button; refresh the account's share and stablecoin balances after a successful transaction.
+Call the returned actions from buttons, and show their errors. Turn off submission while a mutation is pending or a quote is unavailable. Show the quoted output before you request a signature. After a successful transaction, refresh the share and stablecoin balances.
 
-Wagmi's batched action requires a wallet that supports `wallet_sendCalls`, such as Tempo Wallet. The call builders supply the asset or share-token approval and the vault operation together.
+The batched calls need a wallet that supports `wallet_sendCalls`, such as Tempo Wallet. The call builders add the approval and the vault call in one atomic transaction.
 
-## Use your application's signer
+<span id="use-your-applications-signer" />
 
-Replace the generated test account with your application's [signer](/docs/accounts/keys), and select a vault on the same network. Check its accepted asset, eligibility, capabilities, fees, and withdrawal behavior before enabling writes.
+## Move to production
 
-Ask the customer to confirm the displayed quote before submission. Refresh a stale quote and apply a positive minimum output. A quote doesn't reserve liquidity, and queued withdrawals use the vault's request-and-claim flow.
+- **Signer.** Replace the generated key with your application's [signer](/docs/accounts/keys).
+- **Vault.** Select a vault on the same network as the signer. Check its asset, access, capabilities, fees, and withdrawal behavior first. See [Choose a vault](/docs/earn/vaults).
+- **Quotes.** Show each quote to the customer before submission. Refresh a stale quote, and keep a positive minimum output.
+- **Queued withdrawals.** A quote doesn't reserve liquidity. Vaults with queued withdrawals use a request-and-claim flow. See [Withdraw](/docs/earn/withdraw#queued-withdrawals).
 
-For hosted API reads with generated request code, use [Balances and earnings](/docs/earn/balances). The Earn API does not sign deposits or withdrawals.
+## Related
+
+<Cards>
+  <Card title="CLI example" description="Use for running the same flow from a terminal with Cast." to="/docs/earn/examples/cli" icon="lucide:terminal" />
+  <Card title="Balances and earnings" description="Use for reading positions and earnings through the API." to="/docs/earn/balances" icon="lucide:chart-line" />
+  <Card title="Try a deposit" description="Use for running the flow in your browser without code." to="/docs/earn/test" icon="lucide:play" />
+</Cards>
