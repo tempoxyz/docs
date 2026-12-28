@@ -13,7 +13,7 @@ ogImage: /og/2026-q4/og_2026-q4_docs_protocol-tips-tip-1015_title-f5_v03.png
 
 ## Abstract
 
-This TIP extends the TIP-403 policy registry to support **compound policies** that allow token issuers to specify different authorization rules for senders, recipients, and mint recipients. A compound policy references three simple policies: one for sender authorization, one for recipient authorization, and one for mint recipient authorization. Compound policies are structurally immutable once created — their constituent policy ID references cannot be changed. However, the referenced simple policies themselves remain mutable and can be modified by their respective admins, which will affect the compound policy's effective authorization behavior.
+This TIP extends the TIP-403 policy registry to support **compound policies** that allow token issuers to specify different authorization rules for senders, recipients, and mint recipients. A compound policy references three simple or built-in policies: one for sender authorization, one for recipient authorization, and one for mint recipient authorization. Compound policies are structurally immutable once created — their constituent policy ID references cannot be changed. However, the referenced simple policies themselves remain mutable and can be modified by their respective admins, which will affect the compound policy's effective authorization behavior.
 
 ## Motivation
 
@@ -44,7 +44,7 @@ enum PolicyType {
 
 ### Compound Policy Structure
 
-A compound policy references three existing simple policies by their policy IDs:
+A compound policy references three existing simple policies or built-in policies by their policy IDs:
 
 ```solidity
 struct CompoundPolicyData {
@@ -54,7 +54,7 @@ struct CompoundPolicyData {
 }
 ```
 
-All three referenced policies MUST be simple policies (WHITELIST or BLACKLIST), not compound policies. This prevents circular references and unbounded recursion.
+All three referenced policies MUST be existing simple policies (WHITELIST or BLACKLIST) or built-in policies (`0` or `1`), which count as simple for this validation. An unknown ID reverts with `PolicyNotFound()`; a compound ID reverts with `PolicyNotSimple()`. This prevents circular references and unbounded recursion.
 
 ### Storage Layout
 
@@ -367,7 +367,7 @@ This TIP is fully backward compatible:
 
 ## Invariants
 
-1. **Simple Policy Constraint**: All three policy IDs in a compound policy MUST reference simple policies (WHITELIST or BLACKLIST). Compound policies cannot reference other compound policies.
+1. **Simple Policy Constraint**: All three policy IDs in a compound policy MUST reference simple policies (WHITELIST or BLACKLIST) or built-in policies. Compound policies cannot reference other compound policies.
 
 2. **Structural Immutability**: Once created, a compound policy's constituent policy ID references cannot be changed. The compound policy itself has no admin. Note that the referenced simple policies remain mutable by their respective admins.
 
