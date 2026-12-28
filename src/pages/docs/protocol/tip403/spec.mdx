@@ -49,7 +49,7 @@ TIP-403 supports three policy types:
 
 * **Whitelist Policies:** Only addresses in the whitelist can transfer tokens. All other addresses are blocked
 * **Blacklist Policies:** Addresses in the blacklist are blocked from transferring tokens. All other addresses can transfer
-* **Compound Policies:** Separate sub-policies authorize senders, transfer recipients, and mint recipients. `createCompoundPolicy(senderPolicyId, recipientPolicyId, mintRecipientPolicyId)` creates immutable references; admins can still update the underlying simple policies.
+* **Compound Policies:** Separate sub-policies authorize senders, transfer recipients, and mint recipients. `createCompoundPolicy(senderPolicyId, recipientPolicyId, mintRecipientPolicyId)` creates immutable references to three existing simple policies or built-in IDs (`0` and `1`). It reverts with `PolicyNotFound()` for an unknown ID or `PolicyNotSimple()` for a compound ID. Admins can still update the underlying simple policies.
 
 ### Storage and State
 
