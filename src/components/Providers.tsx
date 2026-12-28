@@ -19,18 +19,21 @@ export default function Providers({
   children,
   mipd,
   accessKey = true,
+  walletConnectors = false,
 }: {
   children: React.ReactNode
   mipd?: boolean
   accessKey?: boolean
+  walletConnectors?: boolean
 }) {
   const config = React.useMemo(
     () =>
       WagmiConfig.getConfig({
         multiInjectedProviderDiscovery: Boolean(mipd),
         accessKey,
+        walletConnectors,
       }),
-    [mipd, accessKey],
+    [mipd, accessKey, walletConnectors],
   )
 
   return (

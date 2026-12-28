@@ -18,13 +18,13 @@ import {
   useConfig,
   useConnect,
   useConnection,
+  useConnections,
   useDisconnect,
   useReadContract,
   useSendTransactionSync,
 } from 'wagmi'
 import { cx } from 'zyzz'
 import {
-  connectEvmAccount,
   evmTokenTransfer,
   sendEvmCall,
   useEvmWallets,
@@ -99,6 +99,7 @@ import { inherited } from '../styles/inherited'
 import { style, vars as tokens } from '../styles/theme'
 import { tempoChainIds, tempoIdConnectorId, useTempoIdConnector } from '../wagmi.config'
 import { type ApiCall, ApiLog, CopyButton } from './ApiLog'
+import { type ConnectedWallet, ConnectWalletDialog } from './ConnectWalletDialog'
 import { Container } from './Container'
 import * as Demo from './guides/Demo'
 import { RouteCanvas, type RouteProgress } from './RouteCanvas'
@@ -133,6 +134,8 @@ const pickOf = (route: TestRoute): RoutePick => ({
   destinationChain: route.destinationChain.id,
   destinationToken: route.destinationToken.tokenKey,
 })
+/** The EVM address fields' one wallet choice, which opens the connect dialog. */
+const evmDialogId = 'evm-connect-dialog'
 // The same route can be listed with and without a key, so match it by its endpoints.
 const routeKey = (route: TestRoute) => Object.values(pickOf(route)).join('|')
 
@@ -488,20 +491,38 @@ function RouteLifecycle({
   const [walletId, setWalletId] = useState('')
   const pick = <T extends { name: string }>(list: readonly T[], key: (w: T) => string) =>
     list.find((w) => key(w) === walletId) ?? list[0]
-  const evmWallet = pick(evmWallets, (w) => w.id)
+  // An EVM source signs with the wallet the reader connected in the connect dialog, or one that is
+  // still connected from earlier in this tab. With neither, the demo asks the reader to connect.
+  const connections = useConnections()
+  const evmWallet =
+    evmWallets.find((w) => w.id === walletId) ??
+    connections.map((c) => c.connector).find((c) => evmWallets.some((w) => w.uid === c.uid))
+  const [evmDialogOpen, setEvmDialogOpen] = useState(false)
+  const evmDialogResult = useRef<(wallet: ConnectedWallet | undefined) => void>(undefined)
+  /** Opens the connect dialog and resolves with the wallet the reader connects, if any. */
+  const chooseEvmWallet = () =>
+    new Promise<ConnectedWallet | undefined>((resolve) => {
+      evmDialogResult.current?.(undefined)
+      evmDialogResult.current = resolve
+      setEvmDialogOpen(true)
+    })
+  const connectEvmWallet = async () => {
+    const wallet = await chooseEvmWallet()
+    if (wallet) setWalletId(wallet.connector.id)
+    return wallet?.address
+  }
   const tronWallet = pick(tronWallets, (w) => w.id)
   const solanaWallet = pick(solanaWallets, (w) => w.name)
   const stellarWallet = pick(stellarWallets, (w) => w.id)
+  // EVM wallets are chosen in the connect dialog instead.
   const walletOptions =
-    family === 'evm'
-      ? evmWallets.map((w) => ({ id: w.id, name: w.name }))
-      : family === 'tron'
-        ? tronWallets.map((w) => ({ id: w.id, name: w.name }))
-        : family === 'solana'
-          ? solanaWallets.map((w) => ({ id: w.name, name: w.name }))
-          : family === 'stellar'
-            ? stellarWallets.map((w) => ({ id: w.id, name: w.name }))
-            : []
+    family === 'tron'
+      ? tronWallets.map((w) => ({ id: w.id, name: w.name }))
+      : family === 'solana'
+        ? solanaWallets.map((w) => ({ id: w.name, name: w.name }))
+        : family === 'stellar'
+          ? stellarWallets.map((w) => ({ id: w.id, name: w.name }))
+          : []
   const walletName =
     family === 'tempo'
       ? 'Tempo'
@@ -1177,11 +1198,7 @@ function RouteLifecycle({
         connect: () => connectStellarAccount(w),
       }))
     if (chainId.startsWith('eip155:'))
-      return evmWallets.map((w) => ({
-        id: w.id,
-        name: w.name,
-        connect: () => connectEvmAccount(wagmiConfig, w),
-      }))
+      return [{ id: evmDialogId, name: 'a wallet', connect: connectEvmWallet }]
     return []
   }
   const addressField = (options: {
@@ -1204,7 +1221,8 @@ function RouteLifecycle({
     const fill = (wallet: FieldWallet) =>
       task(async () => {
         setChoosingWallet(undefined)
-        setWalletId(wallet.id)
+        // The connect dialog sets the EVM wallet once the reader picks one.
+        if (wallet.id !== evmDialogId) setWalletId(wallet.id)
         const address = await wallet.connect()
         if (!address) return
         options.onChange(address)
@@ -1301,6 +1319,16 @@ function RouteLifecycle({
       {connect.isPending ? 'Check prompt' : 'Sign in with Tempo'}
     </Demo.Button>
   )
+  const connectWalletButton = (
+    <Demo.Button
+      variant="accent"
+      type="button"
+      disabled={busy}
+      onClick={() => void connectEvmWallet()}
+    >
+      Connect wallet
+    </Demo.Button>
+  )
   // A choice only when this browser has more than one wallet for the source network.
   const walletPicker = walletOptions.length > 1 && (
     <Dropdown
@@ -1329,6 +1357,8 @@ function RouteLifecycle({
     </Demo.Button>
   ) : family === 'tempo' && !tempoAccount ? (
     tempoSignIn
+  ) : family === 'evm' && !evmWallet ? (
+    connectWalletButton
   ) : (
     <Demo.Button
       variant="accent"
@@ -1397,6 +1427,20 @@ function RouteLifecycle({
 
   return (
     <div {...stepsLayout({ className: 'routes-test-lifecycle' })}>
+      <ConnectWalletDialog
+        open={evmDialogOpen}
+        onOpenChange={(open) => {
+          setEvmDialogOpen(open)
+          if (open) return
+          // Closing without a wallet resolves with nothing; onConnect resolves first otherwise.
+          evmDialogResult.current?.(undefined)
+          evmDialogResult.current = undefined
+        }}
+        onConnect={(wallet) => {
+          evmDialogResult.current?.(wallet)
+          evmDialogResult.current = undefined
+        }}
+      />
       <div {...cx(stepList(), stepColumn())}>
         <Demo.Step
           number={2}
@@ -1625,6 +1669,8 @@ function RouteLifecycle({
                       {walletPicker}
                       {family === 'tempo' && !tempoAccount ? (
                         tempoSignIn
+                      ) : family === 'evm' && !evmWallet ? (
+                        connectWalletButton
                       ) : walletName ? (
                         <Demo.Button
                           variant="accent"

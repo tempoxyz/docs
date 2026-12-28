@@ -1000,6 +1000,16 @@ global({
   },
 })
 
+// TDS dialogs portal into <body> without the TDS theme that sets their z-index, so the docs
+// header and the Ask AI bar would cover them. A dialog marked `data-docs-dialog` lifts its
+// portal, with its scrim, above both.
+global({
+  'body > div:has([data-docs-dialog])': {
+    position: 'relative',
+    zIndex: tokens.zIndex.dialog,
+  },
+})
+
 global({
   html: {
     WebkitFontSmoothing: 'antialiased',

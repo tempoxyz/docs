@@ -217,10 +217,15 @@ async function mockQuoteProxy(page: Page, replies: Reply[]) {
  */
 async function mockBrowserWallet(
   page: Page,
-  { reject = false, failSend = 0, wallets = ['Browser wallet'] } = {},
+  {
+    reject = false,
+    failSend = 0,
+    wallets = ['Browser wallet'],
+    rdns = {} as Record<string, string>,
+  } = {},
 ) {
   await page.addInitScript(
-    ({ account, reject, failSend, wallets }) => {
+    ({ account, reject, failSend, wallets, rdns }) => {
       const byName: Record<string, { method: string; params?: unknown[] }[]> = {}
       const wallet = (calls: { method: string; params?: unknown[] }[]) => {
         let sent = 0
@@ -251,7 +256,7 @@ async function mockBrowserWallet(
         const info = {
           uuid: `wallet-${index}`,
           name,
-          rdns: `com.example.${name.toLowerCase().replace(/\s+/g, '')}`,
+          rdns: rdns[name] ?? `com.example.${name.toLowerCase().replace(/\s+/g, '')}`,
           icon: 'data:image/svg+xml;base64,PHN2Zy8+',
         }
         return { info, provider: wallet(byName[name]) }
@@ -268,7 +273,7 @@ async function mockBrowserWallet(
       })
       announce()
     },
-    { account: sender, reject, failSend, wallets },
+    { account: sender, reject, failSend, wallets, rdns },
   )
   await page.route('https://mainnet.base.org/**', (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
@@ -603,10 +608,21 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 /** A funding method in the Transfer / Deposit address segmented control. */
 const method = (page: Page, name: string) => page.getByRole('radio', { name, exact: true })
 
-async function quoteBaseTransfer(page: Page) {
+/** The EVM connect dialog, open. */
+const connectDialog = (page: Page) => page.getByRole('dialog', { name: 'Connect Wallet' })
+/** Picks a wallet in the open connect dialog and waits for it to close. */
+async function chooseInDialog(page: Page, wallet: string) {
+  await connectDialog(page).getByRole('button', { name: wallet, exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+}
+
+/** Quotes a Base transfer whose sender comes from a browser wallet in the connect dialog. */
+async function quoteBaseTransfer(page: Page, wallet = 'Browser wallet') {
   await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
   await page.getByLabel('Amount (USDC)').fill('1')
-  await page.getByLabel('Sender on Base').fill(sender)
+  await lifecycle(page).getByRole('button', { name: '(Connect)' }).first().click()
+  await chooseInDialog(page, wallet)
+  await expect(page.getByLabel('Sender on Base')).toHaveValue(sender)
   await page.getByLabel('Recipient on Tempo').fill(tempoRecipient)
   await button(page, 'Get quote').click()
   await expect(lifecycle(page)).toContainText('0.9991 USDC.e')
@@ -725,13 +741,22 @@ test.describe('Routes demo', () => {
   })
 
   test('connects the wallet the reader chooses when several are installed', async ({ page }) => {
-    await mockBrowserWallet(page, { wallets: ['Rabby', 'MetaMask'] })
+    await mockBrowserWallet(page, { wallets: ['Rabby', 'Rainbow'] })
     await mockRoutesApi(page, { 'GET /v1/routes': [directory] })
     await openDemo(page)
     await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
     await lifecycle(page).getByRole('button', { name: '(Connect)' }).first().click()
-    await expect(lifecycle(page)).toContainText('Sender on Base · Connect with Rabby · MetaMask')
-    await lifecycle(page).getByRole('button', { name: 'MetaMask', exact: true }).click()
+    await expect(connectDialog(page).getByRole('button')).toHaveText([
+      'MetaMask',
+      'Coinbase Wallet',
+      'Phantom',
+      'Rabby',
+      'Rainbow',
+      'Other Wallets',
+      // The icon-only Close button.
+      '',
+    ])
+    await chooseInDialog(page, 'Rainbow')
     await expect(page.getByLabel('Sender on Base')).toHaveValue(sender)
 
     const prompted = await page.evaluate(() =>
@@ -745,11 +770,64 @@ test.describe('Routes demo', () => {
         ]),
       ),
     )
-    expect(prompted).toEqual({ Rabby: false, MetaMask: true })
+    expect(prompted).toEqual({ Rabby: false, Rainbow: true })
+  })
+
+  test('lists Phantom and at most two other browser wallets', async ({ page }) => {
+    await mockBrowserWallet(page, {
+      wallets: ['Phantom', 'Rabby', 'Rainbow', 'Zerion'],
+      rdns: { Phantom: 'app.phantom' },
+    })
+    await mockRoutesApi(page, { 'GET /v1/routes': [directory] })
+    await openDemo(page)
+    await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
+    await lifecycle(page).getByRole('button', { name: '(Connect)' }).first().click()
+    await expect(connectDialog(page).getByRole('button')).toHaveText([
+      'MetaMask',
+      'Coinbase Wallet',
+      'Phantom',
+      'Rabby',
+      'Rainbow',
+      'Other Wallets',
+      // The icon-only Close button.
+      '',
+    ])
+    // Phantom's extension connects through EIP-6963.
+    await chooseInDialog(page, 'Phantom')
+    await expect(page.getByLabel('Sender on Base')).toHaveValue(sender)
+  })
+
+  test('shows QR codes for Phantom without its extension and for other wallets', async ({
+    page,
+  }) => {
+    await mockRoutesApi(page, { 'GET /v1/routes': [directory] })
+    await openDemo(page)
+    await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
+    await lifecycle(page).getByRole('button', { name: '(Connect)' }).first().click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Phantom', exact: true }).click()
+    await expect(dialog.getByRole('heading')).toHaveText('Scan with Phantom')
+    // The QR code opens this page in Phantom's in-app browser.
+    await expect(dialog.getByRole('img', { name: 'QR code to connect Phantom' })).toBeVisible()
+    await expect(dialog.getByRole('link', { name: 'Get Phantom' })).toHaveAttribute(
+      'href',
+      'https://phantom.com/download',
+    )
+    await dialog.getByRole('button', { name: 'Back' }).click()
+    await dialog.getByRole('button', { name: 'Other Wallets', exact: true }).click()
+    await expect(dialog.getByRole('heading')).toHaveText('Scan with Phone')
+    await expect(dialog.getByRole('button', { name: 'Copy to Clipboard' })).toBeVisible()
+    // A desktop scans the code, so only touch screens get a link into the wallet.
+    await expect(dialog.getByRole('link', { name: 'Open Wallet' })).toHaveCount(0)
+    await dialog.getByRole('button', { name: 'Back' }).click()
+    await expect(dialog.getByRole('heading')).toHaveText('Connect Wallet')
+    await dialog.getByRole('button', { name: 'Close' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByLabel('Sender on Base')).toHaveValue('')
   })
 
   test('signs with the wallet the reader picks when several are installed', async ({ page }) => {
-    await mockBrowserWallet(page, { wallets: ['Rabby', 'MetaMask'] })
+    await mockBrowserWallet(page, { wallets: ['Rabby', 'Rainbow'] })
     await mockRoutesApi(page, {
       'GET /v1/routes': [directory],
       'GET /v1/routes/transfers/quote': [{ body: transferQuote }],
@@ -762,12 +840,9 @@ test.describe('Routes demo', () => {
       ],
     })
     await openDemo(page)
-    await quoteBaseTransfer(page)
+    await quoteBaseTransfer(page, 'Rainbow')
     await button(page, 'Create').click()
-    await page.locator('#routes-wallet').click()
-    const wallets = page.getByRole('listbox').getByRole('option')
-    await expect(wallets).toHaveText(['Rabby', 'MetaMask'])
-    await wallets.filter({ hasText: 'MetaMask' }).click()
+    await expect(lifecycle(page)).toContainText('Rainbow signs 2 transactions from the sender')
     await button(page, 'Sign and send').click()
     await expect(lifecycle(page)).toContainText('Delivered 0.9991 USDC.e.')
 
@@ -782,7 +857,7 @@ test.describe('Routes demo', () => {
         ]),
       ),
     )
-    expect(sent).toEqual({ Rabby: 0, MetaMask: 2 })
+    expect(sent).toEqual({ Rabby: 0, Rainbow: 2 })
   })
 
   test('shows a subsidized transfer quote at 1:1 with no fee line', async ({ page }) => {
@@ -1173,9 +1248,10 @@ test.describe('Routes demo wallets', () => {
         .last()
         .getByRole('button', { name: '(Connect)' })
 
-    // Base: a wagmi browser wallet, without switching its network.
+    // Base: a wagmi browser wallet from the connect dialog, without switching its network.
     await chooseRoute(page, ['Base', 'USDC'], ['Tempo', 'USDC.e'])
     await connectFor('Sender on Base').click()
+    await chooseInDialog(page, 'Browser wallet')
     await expect(page.getByLabel('Sender on Base')).toHaveValue(sender)
     await expect(lifecycle(page)).toContainText('Sender on Base (Connected)')
     // An explicit Connect opens the wallet's account picker, even for a site it already knows.
@@ -1207,6 +1283,7 @@ test.describe('Routes demo wallets', () => {
     })
     await openDemo(page)
     await createBaseDepositAddress(page)
+    // wagmi reconnects a wallet that already shares an account with the page, so it sends.
     await button(page, 'Send with Browser wallet').click()
     await expect(button(page, 'Sent')).toBeVisible()
 
