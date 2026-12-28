@@ -92,6 +92,8 @@ function rebalanceSwap(
 
 Executes rebalancing swaps from `validatorToken` to `userToken` at fixed rate of 1.0015 (user token per validator token). Can be executed by anyone. Calculates `amountIn = floor(amountOut * N / SCALE) + 1` (adds one base unit even when the division is exact). Updates reserves immediately. Emits `RebalanceSwap` event.
 
+Reverts with `InvalidAmount()` if `amountOut` exceeds the pool’s user-token reserve, or `InsufficientReserves()` if adding `amountIn` overflows its validator-token reserve.
+
 ```solidity
 function mint(
     address userToken,
